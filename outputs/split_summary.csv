@@ -1,0 +1,4 @@
+split,n_records,n_positive,positive_rate,n_unique_patterns,n_all_zero,n_records_in_dup_groups
+train,10060,4412,0.4385685884691849,8969,726,1203
+val,2156,945,0.4383116883116883,2156,0,0
+test,2155,945,0.4385150812064965,2155,0,0

@@ -1,0 +1,290 @@
+{
+  "A_full_90": {
+    "n": 2155,
+    "accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "balanced_accuracy": 1.0,
+    "items_mean": 90.0
+  },
+  "B1_fixed_lr_K5": {
+    "n": 2155,
+    "accuracy": 0.8668213457076566,
+    "sensitivity": 0.8560846560846561,
+    "specificity": 0.8752066115702479,
+    "balanced_accuracy": 0.8656456338274521,
+    "items_mean": 5.0
+  },
+  "B1_fixed_lr_K6": {
+    "n": 2155,
+    "accuracy": 0.8779582366589327,
+    "sensitivity": 0.8761904761904762,
+    "specificity": 0.8793388429752066,
+    "balanced_accuracy": 0.8777646595828414,
+    "items_mean": 6.0
+  },
+  "B1_fixed_lr_K7": {
+    "n": 2155,
+    "accuracy": 0.8774941995359629,
+    "sensitivity": 0.9047619047619048,
+    "specificity": 0.856198347107438,
+    "balanced_accuracy": 0.8804801259346714,
+    "items_mean": 7.0
+  },
+  "B1_fixed_lr_K8": {
+    "n": 2155,
+    "accuracy": 0.8830626450116009,
+    "sensitivity": 0.8835978835978836,
+    "specificity": 0.8826446280991735,
+    "balanced_accuracy": 0.8831212558485286,
+    "items_mean": 8.0
+  },
+  "B1_fixed_lr_K10": {
+    "n": 2155,
+    "accuracy": 0.8974477958236659,
+    "sensitivity": 0.8899470899470899,
+    "specificity": 0.903305785123967,
+    "balanced_accuracy": 0.8966264375355284,
+    "items_mean": 10.0
+  },
+  "B1_fixed_lr_K12": {
+    "n": 2155,
+    "accuracy": 0.8951276102088167,
+    "sensitivity": 0.9142857142857143,
+    "specificity": 0.8801652892561983,
+    "balanced_accuracy": 0.8972255017709563,
+    "items_mean": 12.0
+  },
+  "B1_fixed_lr_K15": {
+    "n": 2155,
+    "accuracy": 0.9030162412993039,
+    "sensitivity": 0.9026455026455027,
+    "specificity": 0.903305785123967,
+    "balanced_accuracy": 0.9029756438847348,
+    "items_mean": 15.0
+  },
+  "B1_fixed_lr_K20": {
+    "n": 2155,
+    "accuracy": 0.9197215777262181,
+    "sensitivity": 0.9047619047619048,
+    "specificity": 0.9314049586776859,
+    "balanced_accuracy": 0.9180834317197953,
+    "items_mean": 20.0
+  },
+  "B1_fixed_lr_K25": {
+    "n": 2155,
+    "accuracy": 0.9345707656612529,
+    "sensitivity": 0.9407407407407408,
+    "specificity": 0.9297520661157025,
+    "balanced_accuracy": 0.9352464034282216,
+    "items_mean": 25.0
+  },
+  "B1_fixed_lr_K30": {
+    "n": 2155,
+    "accuracy": 0.9401392111368909,
+    "sensitivity": 0.9523809523809523,
+    "specificity": 0.9305785123966942,
+    "balanced_accuracy": 0.9414797323888233,
+    "items_mean": 30.0
+  },
+  "B1_fixed_lr_K40": {
+    "n": 2155,
+    "accuracy": 0.9415313225058005,
+    "sensitivity": 0.9407407407407408,
+    "specificity": 0.9421487603305785,
+    "balanced_accuracy": 0.9414447505356596,
+    "items_mean": 40.0
+  },
+  "B1_fixed_lr_K50": {
+    "n": 2155,
+    "accuracy": 0.9461716937354988,
+    "sensitivity": 0.9386243386243386,
+    "specificity": 0.9520661157024793,
+    "balanced_accuracy": 0.945345227163409,
+    "items_mean": 50.0
+  },
+  "B1_fixed_lr_K60": {
+    "n": 2155,
+    "accuracy": 0.9475638051044084,
+    "sensitivity": 0.9439153439153439,
+    "specificity": 0.9504132231404959,
+    "balanced_accuracy": 0.9471642835279199,
+    "items_mean": 60.0
+  },
+  "B1_fixed_lr_K70": {
+    "n": 2155,
+    "accuracy": 0.945707656612529,
+    "sensitivity": 0.9354497354497354,
+    "specificity": 0.9537190082644628,
+    "balanced_accuracy": 0.9445843718570991,
+    "items_mean": 70.0
+  },
+  "B1_fixed_lr_K80": {
+    "n": 2155,
+    "accuracy": 0.9489559164733179,
+    "sensitivity": 0.9386243386243386,
+    "specificity": 0.9570247933884297,
+    "balanced_accuracy": 0.9478245660063842,
+    "items_mean": 80.0
+  },
+  "B1_fixed_lr_K90": {
+    "n": 2155,
+    "accuracy": 0.951276102088167,
+    "sensitivity": 0.9417989417989417,
+    "specificity": 0.9586776859504132,
+    "balanced_accuracy": 0.9502383138746775,
+    "items_mean": 90.0
+  },
+  "B2_fixed_tree_K5": {
+    "n": 2155,
+    "accuracy": 0.8668213457076566,
+    "sensitivity": 0.855026455026455,
+    "specificity": 0.8760330578512396,
+    "balanced_accuracy": 0.8655297564388473,
+    "items_mean": 5.0
+  },
+  "B2_fixed_tree_K6": {
+    "n": 2155,
+    "accuracy": 0.8533642691415313,
+    "sensitivity": 0.8772486772486773,
+    "specificity": 0.8347107438016529,
+    "balanced_accuracy": 0.8559797105251651,
+    "items_mean": 6.0
+  },
+  "B2_fixed_tree_K7": {
+    "n": 2155,
+    "accuracy": 0.8654292343387471,
+    "sensitivity": 0.8825396825396825,
+    "specificity": 0.8520661157024794,
+    "balanced_accuracy": 0.8673028991210809,
+    "items_mean": 7.0
+  },
+  "B2_fixed_tree_K8": {
+    "n": 2155,
+    "accuracy": 0.8682134570765662,
+    "sensitivity": 0.8645502645502645,
+    "specificity": 0.8710743801652893,
+    "balanced_accuracy": 0.8678123223577769,
+    "items_mean": 8.0
+  },
+  "B2_fixed_tree_K10": {
+    "n": 2155,
+    "accuracy": 0.8519721577726218,
+    "sensitivity": 0.91005291005291,
+    "specificity": 0.8066115702479338,
+    "balanced_accuracy": 0.8583322401504219,
+    "items_mean": 10.0
+  },
+  "B2_fixed_tree_K12": {
+    "n": 2155,
+    "accuracy": 0.8728538283062645,
+    "sensitivity": 0.8507936507936508,
+    "specificity": 0.8900826446280992,
+    "balanced_accuracy": 0.8704381477108749,
+    "items_mean": 12.0
+  },
+  "B2_fixed_tree_K15": {
+    "n": 2155,
+    "accuracy": 0.8733178654292343,
+    "sensitivity": 0.8571428571428571,
+    "specificity": 0.8859504132231405,
+    "balanced_accuracy": 0.8715466351829988,
+    "items_mean": 15.0
+  },
+  "B2_fixed_tree_K20": {
+    "n": 2155,
+    "accuracy": 0.8774941995359629,
+    "sensitivity": 0.8857142857142857,
+    "specificity": 0.8710743801652893,
+    "balanced_accuracy": 0.8783943329397874,
+    "items_mean": 20.0
+  },
+  "B2_fixed_tree_K25": {
+    "n": 2155,
+    "accuracy": 0.8793503480278422,
+    "sensitivity": 0.8984126984126984,
+    "specificity": 0.8644628099173554,
+    "balanced_accuracy": 0.8814377541650269,
+    "items_mean": 25.0
+  },
+  "B2_fixed_tree_K30": {
+    "n": 2155,
+    "accuracy": 0.8733178654292343,
+    "sensitivity": 0.8740740740740741,
+    "specificity": 0.8727272727272727,
+    "balanced_accuracy": 0.8734006734006734,
+    "items_mean": 30.0
+  },
+  "B2_fixed_tree_K40": {
+    "n": 2155,
+    "accuracy": 0.8649651972157772,
+    "sensitivity": 0.9111111111111111,
+    "specificity": 0.8289256198347107,
+    "balanced_accuracy": 0.8700183654729109,
+    "items_mean": 40.0
+  },
+  "B2_fixed_tree_K50": {
+    "n": 2155,
+    "accuracy": 0.871461716937355,
+    "sensitivity": 0.8804232804232804,
+    "specificity": 0.8644628099173554,
+    "balanced_accuracy": 0.8724430451703179,
+    "items_mean": 50.0
+  },
+  "B2_fixed_tree_K60": {
+    "n": 2155,
+    "accuracy": 0.8696055684454757,
+    "sensitivity": 0.8973544973544973,
+    "specificity": 0.8479338842975207,
+    "balanced_accuracy": 0.872644190826009,
+    "items_mean": 60.0
+  },
+  "B2_fixed_tree_K70": {
+    "n": 2155,
+    "accuracy": 0.8700696055684455,
+    "sensitivity": 0.8857142857142857,
+    "specificity": 0.8578512396694215,
+    "balanced_accuracy": 0.8717827626918535,
+    "items_mean": 70.0
+  },
+  "B2_fixed_tree_K80": {
+    "n": 2155,
+    "accuracy": 0.8668213457076566,
+    "sensitivity": 0.8857142857142857,
+    "specificity": 0.8520661157024794,
+    "balanced_accuracy": 0.8688902007083825,
+    "items_mean": 80.0
+  },
+  "B2_fixed_tree_K90": {
+    "n": 2155,
+    "accuracy": 0.8668213457076566,
+    "sensitivity": 0.8857142857142857,
+    "specificity": 0.8520661157024794,
+    "balanced_accuracy": 0.8688902007083825,
+    "items_mean": 90.0
+  },
+  "C_dynamic_tree": {
+    "n": 2155,
+    "accuracy": 0.8867749419953597,
+    "sensitivity": 0.8941798941798942,
+    "specificity": 0.8809917355371901,
+    "balanced_accuracy": 0.8875858148585422,
+    "items_mean": 8.637587006960556
+  },
+  "D_bound_fixed": {
+    "n": 2155,
+    "accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "balanced_accuracy": 1.0,
+    "items_mean": 67.88584686774942
+  },
+  "D_bound_balanced": {
+    "n": 2155,
+    "accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0,
+    "balanced_accuracy": 1.0,
+    "items_mean": 70.02784222737819
+  }
+}

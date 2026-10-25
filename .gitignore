@@ -1,0 +1,23 @@
+# 个体级输出（逐人作答、划分明细、逐人预测）——含行号即可回指原始答卷，不入库
+outputs/errors.csv
+outputs/test_predictions.csv
+outputs/*_predictions.csv
+outputs/splits_*.csv
+outputs/*_runs_raw.csv
+
+# 原始数据若被复制进目录，也不入库
+*.csv.tmp
+Data_collegestudent*.csv
+analysis_ready*.csv
+
+# 缓存与临时
+__pycache__/
+*.py[cod]
+.pytest_cache/
+cache/
+*.log
+.DS_Store
+
+# 环境
+.venv/
+venv/
