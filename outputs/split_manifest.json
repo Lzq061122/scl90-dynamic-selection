@@ -1,0 +1,41 @@
+{
+  "seed": 20261021,
+  "fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "n_records": 14371,
+  "n_pattern_groups": 13280,
+  "label": "R0 = C1(total>=70) OR C2(pst>43) OR C3(max factor mean>=1)",
+  "analysis_ready_sha256": "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c",
+  "split_counts": [
+    {
+      "split": "train",
+      "n_records": 10060,
+      "n_positive": 4412,
+      "positive_rate": 0.4385685884691849,
+      "n_unique_patterns": 8969,
+      "n_all_zero": 726,
+      "n_records_in_dup_groups": 1203
+    },
+    {
+      "split": "val",
+      "n_records": 2156,
+      "n_positive": 945,
+      "positive_rate": 0.4383116883116883,
+      "n_unique_patterns": 2156,
+      "n_all_zero": 0,
+      "n_records_in_dup_groups": 0
+    },
+    {
+      "split": "test",
+      "n_records": 2155,
+      "n_positive": 945,
+      "positive_rate": 0.4385150812064965,
+      "n_unique_patterns": 2155,
+      "n_all_zero": 0,
+      "n_records_in_dup_groups": 0
+    }
+  ]
+}
