@@ -1,0 +1,2 @@
+﻿n_total,n_zero_total,n_zero_test,zero_test_pos,recall_with,recall_without,specificity_with,specificity_without,delta_recall_pp,delta_specificity_pp
+14371,726,0,0,0.9132275132275133,0.9132275132275133,0.8173553719008264,0.8173553719008264,0.0,0.0

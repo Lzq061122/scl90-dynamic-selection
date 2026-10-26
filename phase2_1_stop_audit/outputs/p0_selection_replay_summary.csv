@@ -1,0 +1,7 @@
+﻿grid,target,n_seeds,feasible_rate_legacy,feasible_rate_v2,legacy_sel_test_recall_legacy,legacy_sel_test_recall_v2,legacy_sel_test_cost,v2_sel_test_recall_v2,v2_sel_test_cost
+declared_THRS,0.9,10,1.0,1.0,0.8983068783068784,0.8983068783068784,4.169837587006961,0.8983068783068784,4.169837587006961
+declared_THRS,0.95,10,0.0,0.0,,,,,
+declared_THRS,0.98,10,0.0,0.0,,,,,
+evaluate_default,0.9,10,1.0,1.0,0.8975661375661375,0.8975661375661375,4.335127610208817,0.8975661375661375,4.335127610208817
+evaluate_default,0.95,10,0.0,0.0,,,,,
+evaluate_default,0.98,10,0.0,0.0,,,,,

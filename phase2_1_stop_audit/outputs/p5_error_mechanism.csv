@@ -1,0 +1,2 @@
+﻿n_test,n_pos,recall,specificity,n_fn,n_fp,fn_single_rule,fn_mean_cost,fn_early_negative_rate,fn_budget_rate,fn_mean_total,fn_mean_max_factor,fn_band_total_70_79,fn_band_pst_44_48,fn_band_factor_1_0_1_1,fp_mean_cost,fp_cost_le3_rate,fp_early_positive_rate,fp_mean_total,tp_mean_cost
+2155,945,0.9132275132275133,0.8173553719008264,82,221,72,10.012195121951219,0.7804878048780488,0.21951219512195122,46.329268292682926,1.2176188987164598,2,0,21,2.9638009049773757,0.8687782805429864,0.9909502262443439,27.669683257918553,2.149478563151796
