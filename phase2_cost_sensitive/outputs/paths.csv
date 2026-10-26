@@ -1,0 +1,21 @@
+﻿sample_id,true_label,prediction,probability,cost,stop_reason,items,answers
+test-0,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
+test-1,1,1,0.6023,3,policy_stop,55 46 3,1 1 1
+test-2,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
+test-3,0,0,0.0366,4,policy_stop,55 46 86 45,0 0 1 0
+test-4,1,0,0.4688,20,item_limit,55 46 3 41 36 31 51 69 26 9 32 88 28 10 57 45 38 85 34 80,1 1 0 1 0 1 1 0 1 1 1 2 1 1 1 1 0 1 1 1
+test-5,0,0,0.0373,5,policy_stop,55 46 45 86 26,1 0 0 0 0
+test-6,1,0,0.0489,11,policy_stop,55 46 38 36 45 9 28 14 56 86 80,0 1 1 1 1 0 1 1 0 1 0
+test-7,0,0,0.0416,5,policy_stop,55 46 38 36 45,0 1 0 0 1
+test-8,0,0,0.0373,5,policy_stop,55 46 45 86 26,1 0 0 0 0
+test-9,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
+test-10,0,0,0.0577,20,item_limit,55 46 3 41 36 80 51 31 37 29 88 33 69 68 54 30 77 56 87 71,1 1 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 1 0
+test-11,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
+test-12,1,1,0.7976,2,policy_stop,55 46,0 3
+test-13,0,0,0.0419,14,policy_stop,55 46 3 41 36 80 68 77 88 31 33 62 90 2,1 1 0 0 0 0 0 0 0 1 0 0 0 0
+test-14,1,1,0.9668,1,policy_stop,55,3
+test-15,1,1,0.9512,2,policy_stop,55 46,1 4
+test-16,1,1,0.9512,2,policy_stop,55 46,1 4
+test-17,1,0,0.0344,8,policy_stop,55 46 45 86 26 85 38 36,1 0 0 0 1 0 0 0
+test-18,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
+test-19,0,0,0.0455,3,policy_stop,55 46 86,0 0 0
