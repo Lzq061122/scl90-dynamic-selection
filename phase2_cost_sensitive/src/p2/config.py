@@ -13,12 +13,7 @@ PHASE1_SRC = PHASE1_ROOT / "src"
 if str(PHASE1_SRC) not in sys.path:
     sys.path.insert(0, str(PHASE1_SRC))
 
-ANALYSIS_READY = Path(
-    os.environ.get(
-        "SCL90_ANALYSIS_READY",
-        PHASE1_ROOT.parent / "phase1_audit" / "outputs" / "analysis_ready.csv",
-    )
-)
+from scl90ml.config import ANALYSIS_READY  # noqa: E402
 
 OUTPUT_DIR = PHASE2_ROOT / "outputs"
 MODEL_DIR = PHASE2_ROOT / "model"

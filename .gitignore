@@ -18,6 +18,11 @@ cache/
 *.log
 .DS_Store
 
+# Phase 2 轨迹缓存、模型与逐条误判：可按需重建，且含逐人概率序列
+phase2_cost_sensitive/outputs/*.npz
+phase2_cost_sensitive/outputs/*.joblib
+phase2_cost_sensitive/outputs/errors_phase2.csv
+
 # 环境
 .venv/
 venv/

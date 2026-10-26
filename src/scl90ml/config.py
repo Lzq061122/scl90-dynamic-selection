@@ -3,12 +3,40 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 SCL90_DIR = BASE_DIR.parent
-RAW_DATA = SCL90_DIR / "scl90-research" / "Data_collegestudent.csv"
-ANALYSIS_READY = SCL90_DIR / "phase1_audit" / "outputs" / "analysis_ready.csv"
+
+
+def _locate(relative: tuple[str, ...]) -> Path:
+    """在仓库上一级目录里定位只读输入文件。
+
+    先看“直接相邻”的位置，再看“上两级嵌套”的位置，使整体复制仓库后
+    默认路径仍然有效；找不到时返回直接相邻路径，便于报错定位。
+    """
+    direct = SCL90_DIR.joinpath(*relative)
+    if direct.exists():
+        return direct
+    for depth in (2, 3):
+        pattern = "/".join(["*"] * (depth - 1) + list(relative))
+        hits = sorted(SCL90_DIR.glob(pattern))
+        if hits:
+            return hits[0]
+    return direct
+
+
+def _locate_analysis_ready() -> Path:
+    """`SCL90_ANALYSIS_READY` 优先，否则按 `_locate` 查找。"""
+    override = os.environ.get("SCL90_ANALYSIS_READY")
+    if override:
+        return Path(override)
+    return _locate(("phase1_audit", "outputs", "analysis_ready.csv"))
+
+
+RAW_DATA = _locate(("scl90-research", "Data_collegestudent.csv"))
+ANALYSIS_READY = _locate_analysis_ready()
 
 MODEL_DIR = BASE_DIR / "model"
 OUTPUT_DIR = BASE_DIR / "outputs"

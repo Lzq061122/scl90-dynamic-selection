@@ -6,8 +6,11 @@ from . import config  # noqa: F401  确保 Phase 1 的 src 在 sys.path 上
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
+from scl90ml.baselines import fit_fixed_lr, fixed_lr_proba
 from scl90ml.baselines import rank_items_by_auc
 from scl90ml.baselines import rank_items_by_auc as single_item_order  # noqa: F401
 from scl90ml.metrics import binary_metrics
@@ -16,9 +19,50 @@ from scl90ml.tree_models import tune_threshold
 
 from .config import PHASE1_TREE
 
+DEFAULT_THRS = (0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70)
+
+
+def fixed_lr_curve(
+    X_tr: np.ndarray,
+    y_tr: np.ndarray,
+    X_va: np.ndarray,
+    y_va: np.ndarray,
+    order: list[int],
+    ks,
+    thrs=DEFAULT_THRS,
+    seed: int = 0,
+) -> list[dict]:
+    """固定题序取前 K 题 + 逻辑回归，在验证集上扫描阈值；每个 K 单独训练。"""
+    rows = []
+    for k in ks:
+        k = int(k)
+        if k < 1 or k > len(order):
+            continue
+        model = fit_fixed_lr(X_tr, y_tr, order, k, seed)
+        p_va = fixed_lr_proba(model, X_va, order, k)
+        for thr in thrs:
+            m = binary_metrics(y_va, (p_va >= thr).astype(int))
+            rows.append(
+                {
+                    "k": k,
+                    "thr": float(thr),
+                    "cost_mean": float(k),
+                    "recall": m["sensitivity"],
+                    "specificity": m["specificity"],
+                    "balanced_accuracy": m["balanced_accuracy"],
+                }
+            )
+    return rows
+
 
 def _fit_lr(X: np.ndarray, y: np.ndarray) -> LogisticRegression:
-    return LogisticRegression(max_iter=1000, solver="liblinear", C=1.0).fit(X, y)
+    """与 `scl90ml.baselines.fit_fixed_lr` 同构（标准化 + lbfgs），保证选序与最终模型一致。"""
+    return Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("lr", LogisticRegression(max_iter=1000, solver="lbfgs")),
+        ]
+    ).fit(X, y)
 
 
 def greedy_forward_order(
@@ -63,7 +107,7 @@ def l1_order(
     best_model, best_c, best_score = None, None, -1.0
     for C in Cs:
         model = LogisticRegression(
-            penalty="l1", solver="liblinear", C=C, max_iter=2000
+            penalty="l1", solver="liblinear", C=C, max_iter=2000, random_state=0
         ).fit(X_tr, y_tr)
         score = binary_metrics(y_val, model.predict(X_val))["balanced_accuracy"]
         if score > best_score:

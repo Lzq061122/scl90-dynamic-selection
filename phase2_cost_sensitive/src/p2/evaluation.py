@@ -61,6 +61,8 @@ def apply_stop(
     limit = min(rule.max_items if max_items is None else max_items, k_total)
     if rule.mode == "dynamic":
         hit = (PS >= rule.hi) | (PS <= rule.lo)
+        if rule.min_items:
+            hit[:, : rule.min_items] = False
         first = np.where(hit.any(axis=1), hit.argmax(axis=1), k_total)
         cost = np.minimum(first, limit)
     else:
@@ -87,8 +89,9 @@ def sweep_stop(
     item_cap: int,
     thrs=(0.35, 0.40, 0.45, 0.50, 0.55, 0.60),
     budgets=BUDGET_GRID,
+    min_items_grid=(0,),
 ):
-    """在验证集上枚举 (hi, lo, thr, max_items)，产出所有可行点。"""
+    """在验证集上枚举 (hi, lo, thr, max_items, min_items)，产出所有可行点。"""
     rows = []
     for max_items in budgets:
         if max_items > item_cap:
@@ -97,23 +100,29 @@ def sweep_stop(
             for lo in LO_GRID:
                 if lo >= hi:
                     continue
-                rule = StoppingRule("dynamic", max_items, hi=hi, lo=lo)
-                cost, _ = apply_stop(PS, rule)
-                for thr in thrs:
-                    pred = (PS[np.arange(len(y)), cost] >= thr).astype(int)
-                    m = binary_metrics(y, pred)
-                    rows.append(
-                        {
-                            "hi": hi,
-                            "lo": lo,
-                            "thr": thr,
-                            "max_items": max_items,
-                            "cost_mean": float(cost.mean()),
-                            "recall": m["sensitivity"],
-                            "specificity": m["specificity"],
-                            "balanced_accuracy": m["balanced_accuracy"],
-                        }
+                for min_items in min_items_grid:
+                    if min_items > max_items:
+                        continue
+                    rule = StoppingRule(
+                        "dynamic", max_items, hi=hi, lo=lo, min_items=min_items
                     )
+                    cost, _ = apply_stop(PS, rule)
+                    for thr in thrs:
+                        pred = (PS[np.arange(len(y)), cost] >= thr).astype(int)
+                        m = binary_metrics(y, pred)
+                        rows.append(
+                            {
+                                "hi": hi,
+                                "lo": lo,
+                                "thr": thr,
+                                "max_items": max_items,
+                                "min_items": min_items,
+                                "cost_mean": float(cost.mean()),
+                                "recall": m["sensitivity"],
+                                "specificity": m["specificity"],
+                                "balanced_accuracy": m["balanced_accuracy"],
+                            }
+                        )
     return rows
 
 

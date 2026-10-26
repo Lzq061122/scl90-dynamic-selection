@@ -148,6 +148,18 @@ def main() -> None:
             }
         )
 
+    def record_infeasible(name, target):
+        results.append(
+            {
+                "method": name,
+                "recall_target": target,
+                "spec_floor": SPEC_FLOOR,
+                "feasible": False,
+                "params": "",
+                "n": int(len(y_te)),
+            }
+        )
+
     selected_d_rule = None
     for target in RECALL_TARGETS:
         best = select_constrained(rows["dyn_stop"], target, SPEC_FLOOR)
@@ -159,6 +171,8 @@ def main() -> None:
             record("D_dynamic_stop", target, best, y_te, pred, cost)
             if target == 0.90:
                 selected_d_rule = rule
+        else:
+            record_infeasible("D_dynamic_stop", target)
 
         best = select_constrained(rows["dyn_k"], target, SPEC_FLOOR)
         if best:
@@ -167,6 +181,8 @@ def main() -> None:
             )
             cost, pred = apply_stop(PS_te, rule, thr=best["thr"])
             record("C_dynamic_fixed_k", target, best, y_te, pred, cost)
+        else:
+            record_infeasible("C_dynamic_fixed_k", target)
 
         best = select_constrained(rows["fix_stop"], target, SPEC_FLOOR)
         if best:
@@ -176,18 +192,24 @@ def main() -> None:
             cost, _ = apply_stop(FS_te, rule)
             pred = (FS_te[np.arange(len(y_te)), cost] >= best["thr"]).astype(int)
             record("B_fixed_stop", target, best, y_te, pred, cost)
+        else:
+            record_infeasible("B_fixed_stop", target)
 
         best = select_constrained(rows["fix_k"], target, SPEC_FLOOR)
         if best:
             k = int(best["k"])
             pred = (FS_te[:, k] >= best["thr"]).astype(int)
             record("A_fixed_k_l1", target, best, y_te, pred, np.full(len(y_te), k))
+        else:
+            record_infeasible("A_fixed_k_l1", target)
 
         best = select_constrained(rows["lr_k"], target, SPEC_FLOOR)
         if best:
             k = int(best["k"])
             pred = (fixed_lr_proba(lr_models[k], X_te, order_auc, k) >= best["thr"]).astype(int)
             record("B1_fixed_lr", target, best, y_te, pred, np.full(len(y_te), k))
+        else:
+            record_infeasible("B1_fixed_lr", target)
 
     # 四组消融：在 10 题预算下区分“选题”与“停止”的独立作用
     K_ABL = 10

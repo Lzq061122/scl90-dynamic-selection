@@ -12,9 +12,10 @@ class StoppingRule:
     hi: float = 1.01
     lo: float = -0.01
     thr: float = 0.5
+    min_items: int = 0  # 概率早停的题量下限；题量预算不受它约束
 
     def decide(self, p: float, n_answered: int) -> tuple[str, int | None]:
-        if self.mode == "dynamic":
+        if self.mode == "dynamic" and n_answered >= self.min_items:
             if p >= self.hi:
                 return "STOP", 1
             if p <= self.lo:
