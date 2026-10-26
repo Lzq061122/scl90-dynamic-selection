@@ -1,0 +1,134 @@
+{
+  "0.9": {
+    "D": {
+      "feasible": 10,
+      "meets": 4,
+      "cost_mean": 4.09,
+      "recall_mean": 0.8979,
+      "spec_mean": 0.8314,
+      "fn_total": 965
+    },
+    "B1": {
+      "feasible": 10,
+      "meets": 7,
+      "cost_mean": 5.6,
+      "recall_mean": 0.9108,
+      "spec_mean": 0.8085,
+      "fn_total": 843
+    },
+    "G": {
+      "feasible": 10,
+      "meets": 9,
+      "cost_mean": 6.1,
+      "recall_mean": 0.9188,
+      "spec_mean": 0.8111,
+      "fn_total": 767
+    },
+    "F_greedy": {
+      "feasible": 10,
+      "meets": 7,
+      "cost_mean": 6.2,
+      "recall_mean": 0.9125,
+      "spec_mean": 0.8209,
+      "fn_total": 827
+    },
+    "B2": {
+      "feasible": 10,
+      "meets": 6,
+      "cost_mean": 6.3,
+      "recall_mean": 0.9042,
+      "spec_mean": 0.8193,
+      "fn_total": 905
+    },
+    "F_auc": {
+      "feasible": 10,
+      "meets": 9,
+      "cost_mean": 6.5,
+      "recall_mean": 0.9109,
+      "spec_mean": 0.8171,
+      "fn_total": 842
+    },
+    "F_l1": {
+      "feasible": 10,
+      "meets": 8,
+      "cost_mean": 8.4,
+      "recall_mean": 0.905,
+      "spec_mean": 0.8721,
+      "fn_total": 898
+    },
+    "D0": {
+      "feasible": 10,
+      "meets": 4,
+      "cost_mean": 17.9,
+      "recall_mean": 0.8967,
+      "spec_mean": 0.8945,
+      "fn_total": 976
+    }
+  },
+  "0.95": {
+    "B2": {
+      "feasible": 10,
+      "meets": 4,
+      "cost_mean": 12.7,
+      "recall_mean": 0.9491,
+      "spec_mean": 0.8751,
+      "fn_total": 481
+    },
+    "B1": {
+      "feasible": 10,
+      "meets": 3,
+      "cost_mean": 17.4,
+      "recall_mean": 0.946,
+      "spec_mean": 0.8469,
+      "fn_total": 510
+    },
+    "F_l1": {
+      "feasible": 10,
+      "meets": 7,
+      "cost_mean": 17.5,
+      "recall_mean": 0.9519,
+      "spec_mean": 0.8928,
+      "fn_total": 455
+    },
+    "F_auc": {
+      "feasible": 10,
+      "meets": 6,
+      "cost_mean": 20.2,
+      "recall_mean": 0.9526,
+      "spec_mean": 0.8528,
+      "fn_total": 448
+    },
+    "G": {
+      "feasible": 10,
+      "meets": 7,
+      "cost_mean": 20.9,
+      "recall_mean": 0.9525,
+      "spec_mean": 0.8659,
+      "fn_total": 449
+    },
+    "F_greedy": {
+      "feasible": 8,
+      "meets": 2,
+      "cost_mean": 21.5,
+      "recall_mean": 0.9463,
+      "spec_mean": 0.8722,
+      "fn_total": 406
+    },
+    "D": {
+      "feasible": 0,
+      "meets": 0,
+      "cost_mean": null,
+      "recall_mean": null,
+      "spec_mean": null,
+      "fn_total": 0
+    },
+    "D0": {
+      "feasible": 0,
+      "meets": 0,
+      "cost_mean": null,
+      "recall_mean": null,
+      "spec_mean": null,
+      "fn_total": 0
+    }
+  }
+}

@@ -23,6 +23,11 @@ phase2_cost_sensitive/outputs/*.npz
 phase2_cost_sensitive/outputs/*.joblib
 phase2_cost_sensitive/outputs/errors_phase2.csv
 
+# Phase 2.2 遮蔽轨迹缓存：含逐人概率序列，可用 build_trajectories.py 重建
+phase2_2_fair_baseline/outputs/_cache/
+phase2_2_fair_baseline/outputs/*.npz
+
 # 环境
 .venv/
 venv/
+phase2_2_fair_baseline/outputs/_build*.log
