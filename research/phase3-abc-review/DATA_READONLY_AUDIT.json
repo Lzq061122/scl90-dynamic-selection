@@ -1,0 +1,42 @@
+{
+  "method": "stdlib csv read-only audit; no model fit or historical output writes",
+  "files": {
+    "raw": {
+      "sha256_before": "73a5aaa00cbc02f242228369508754f9d1277f590ce3c3cb108487f9ea17179a",
+      "sha256_after": "73a5aaa00cbc02f242228369508754f9d1277f590ce3c3cb108487f9ea17179a",
+      "bytes": 4632933,
+      "rows": 14372,
+      "columns": 113,
+      "valid_rows": 14371,
+      "invalid_rows": 1,
+      "missing_or_unparseable_cells": 0,
+      "noninteger_cells": 0,
+      "unique_patterns": 13280,
+      "all_zero": 726,
+      "duplicate_groups": 112,
+      "records_in_duplicate_groups": 1203,
+      "positive_R0": 6302,
+      "negative_R0": 8069,
+      "positive_rate_R0": 0.4385220235195881
+    },
+    "analysis": {
+      "sha256_before": "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c",
+      "sha256_after": "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c",
+      "bytes": 5449052,
+      "rows": 14371,
+      "columns": 122,
+      "valid_rows": 14371,
+      "invalid_rows": 0,
+      "missing_or_unparseable_cells": 0,
+      "noninteger_cells": 0,
+      "unique_patterns": 13280,
+      "all_zero": 726,
+      "duplicate_groups": 112,
+      "records_in_duplicate_groups": 1203,
+      "positive_R0": 6302,
+      "negative_R0": 8069,
+      "positive_rate_R0": 0.4385220235195881
+    }
+  },
+  "clean_matches_valid_raw_multiset": true
+}

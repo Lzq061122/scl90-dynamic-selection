@@ -1,0 +1,141 @@
+{
+  "source_head": "c7a919ed84f328579d19ba0e07c617cc8a680430",
+  "tree_sha": "76d917ad7ad44093b21fec1ee0bf8bb38f698078",
+  "files_read": [
+    {
+      "path": ".gitignore",
+      "blob_sha": "443df973b08cd7b9c0a72071d49623cb5270fc02",
+      "size": 874
+    },
+    {
+      "path": "README.md",
+      "blob_sha": "a71f772564b1198eabefe7333b379a0c79ff746b",
+      "size": 6885
+    },
+    {
+      "path": "RESEARCH_OBJECTIVE.md",
+      "blob_sha": "1ef11ede4e904dc8338bfb62a2059750aba7a9cd",
+      "size": 8399
+    },
+    {
+      "path": "data_audit.md",
+      "blob_sha": "91b57ead3873fc31edf50fec2c1224b3b175ef2c",
+      "size": 6275
+    },
+    {
+      "path": "phase2_1_stop_audit/src/p21/stop_semantics.py",
+      "blob_sha": "1d0764c44e97886a59c26dd9875b0a65a7906a38",
+      "size": 5728
+    },
+    {
+      "path": "phase2_2_fair_baseline/PHASE2_2_RESEARCH_REPORT.md",
+      "blob_sha": "8bb9703a66068ccaf744a991ba535be1d002f9a5",
+      "size": 13343
+    },
+    {
+      "path": "phase2_2_fair_baseline/PROTOCOL_AUDIT.md",
+      "blob_sha": "3569fc938c3555f30f28b609696b70fb43918233",
+      "size": 5114
+    },
+    {
+      "path": "phase2_2_fair_baseline/outputs/fair_key_numbers.json",
+      "blob_sha": "453de76553438f79249ea8bf6bb87e50fc38f9cd",
+      "size": 2620
+    },
+    {
+      "path": "phase2_2_fair_baseline/outputs/fair_summary.csv",
+      "blob_sha": "de29ebe2061bc1b0ec5ec997175a8bbed154e21c",
+      "size": 2004
+    },
+    {
+      "path": "phase2_2_fair_baseline/outputs/supp_fixed_early_stop.csv",
+      "blob_sha": "71312241e51f77fda96afb297b921c161d85ddd7",
+      "size": 7306
+    },
+    {
+      "path": "phase2_2_fair_baseline/scripts/run_supp_early_stop.py",
+      "blob_sha": "786e5f11c4a6ca962f6943ef91a80257194e4b72",
+      "size": 4235
+    },
+    {
+      "path": "phase2_2_fair_baseline/src/p22/evaluate.py",
+      "blob_sha": "c68faf19e32fb212297845c5ab0c4d2e716904c2",
+      "size": 4966
+    },
+    {
+      "path": "phase2_2_fair_baseline/src/p22/orders.py",
+      "blob_sha": "922f4161108da601b7e9c7a39716cd1372ffdb3b",
+      "size": 5494
+    },
+    {
+      "path": "phase2_2_fair_baseline/src/p22/protocol.py",
+      "blob_sha": "0a53e82839bf273565b5be95568d53f63e01b977",
+      "size": 1198
+    },
+    {
+      "path": "phase2_2_fair_baseline/src/p22/trajectories.py",
+      "blob_sha": "a919a8a19152c9c20d82f69564dd0a0f8647154a",
+      "size": 1706
+    },
+    {
+      "path": "phase2_cost_sensitive/src/p2/evaluation.py",
+      "blob_sha": "0c43e4bdcbf1b14cf2b2918eddc1158d3bd9c4b5",
+      "size": 5818
+    },
+    {
+      "path": "phase2_cost_sensitive/src/p2/labels.py",
+      "blob_sha": "821ae3de412665541c2d9ca03af9d5c12c9cff75",
+      "size": 1496
+    },
+    {
+      "path": "phase2_cost_sensitive/src/p2/partial_response_model.py",
+      "blob_sha": "d8e2be72d6d6853377cba567de220f617b9aa419",
+      "size": 3600
+    },
+    {
+      "path": "phase2_cost_sensitive/src/p2/question_selector.py",
+      "blob_sha": "ecc52fda631b40bbfda140343f9e129931ed14cc",
+      "size": 5037
+    },
+    {
+      "path": "phase2_cost_sensitive/src/p2/simulator.py",
+      "blob_sha": "c9f688b5f7d501e9669ccd93250814b481176f14",
+      "size": 3466
+    },
+    {
+      "path": "requirements.txt",
+      "blob_sha": "fd5b1ec06c8c1169ca932421c197bafe92fa069e",
+      "size": 108
+    },
+    {
+      "path": "research/phase3-sequential-policy-learning/DECISION_MODEL_V0_2.md",
+      "blob_sha": "3243188cef67b8b0c36358d1eb84c548a3b1ddc6",
+      "size": 9212
+    },
+    {
+      "path": "research/phase3-sequential-policy-learning/EXPERIMENT_DESIGN.md",
+      "blob_sha": "9e9ed9a79e442965b8b83c3292a60db9606d960e",
+      "size": 7874
+    },
+    {
+      "path": "src/scl90ml/config.py",
+      "blob_sha": "742e47fe60dd67f0df1ef732c1f799c3090e1d15",
+      "size": 3809
+    },
+    {
+      "path": "src/scl90ml/data.py",
+      "blob_sha": "24c06f9028ff9be232188e98c5dcfca773039301",
+      "size": 3196
+    },
+    {
+      "path": "src/scl90ml/replay.py",
+      "blob_sha": "468ea04f36a353e2bcb80f4b3db2865df7bad29a",
+      "size": 5343
+    },
+    {
+      "path": "src/scl90ml/splits.py",
+      "blob_sha": "fe06a243a210ebe7f325bd06506a79e98ed7ce87",
+      "size": 2573
+    }
+  ]
+}
