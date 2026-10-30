@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**203 passed**，退出码 0。逐文件覆盖：
+结果：**210 passed**（198.88 s），退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -50,7 +50,9 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_review_round2.py` | 9 | 批量扫描与逐步 `decide` 在含 `min_items` 时逐前缀一致；被截断前缀不全判；`Ledger.plan` 只分配完整预算；墙钟到点后矩阵调用次数停止增长；逐 episode 循环到点即退；主/次/开发工作点写进 `config.constraints`；`max_predictions` 为独立上限 |
 | `tests/test_review_round3.py` | 9 | 预计算额度在执行前检查（超限时矩阵调用 0 次）；`reserve_predictions` 的 15/16/17 边界；自适应题序逐受测者逐题检查墙钟；中断轨迹（首题后、末题前、最后一次预测）以 `partial_episodes` / `partial_asks` 单列而完整指标为 NA；拟合前已过期则不再新开拟合 |
 | `tests/test_smoke.py` | 15 | 只 fit 一次、`outer_test="not_used"`、策略齐全（含三条强固定序）、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励、`order_fingerprint` 与题序生成耗时入报告、强序走同一停止器与预算、强序不可用时登记而不崩溃 |
-| `tests/test_scripts.py` | 9 | 四个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标 |
+| `tests/test_scripts.py` | 10 | 四个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标；`smoke_baselines.py` 在剔除 `PYTHONPATH` 的干净子进程里也能导入（曾漏加 `p22` 等路径而启动即退） |
+| `tests/test_bounded_run.py` | 2 | 进程级超时包装：长命令到点被终止并记 `timed_out=true`、`exit_code=124`；快命令不误报 |
+| `tests/test_report_fields.py` | 4 | 结果表字段：`role` 区分五主比较与辅助、`n_subjects`、`median/p95`、`tp/fn/tn/fp`、`zero_ask_rate`、`hit_budget_rate` 与 `constraints` 一致 |
 | `tests/test_q_independence.py` | 10 | 独立题在无关作答后保持自身边际（连乘旧版复现 0.9411758 的反例被击穿）；无已答=边际；完全关联塌缩到观测值；矛盾作答仍归一；top-3 平均与 `conditioning_items` 一致；0 与未答不同；稀疏表无 NaN/负权重；`q_matrix` 已答行清零 |
 | `tests/test_strong_orders.py` | 14 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、指纹含 p22/p3 源码 SHA 与 fit 行号哈希（内容相同而行号不同即不同指纹）、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
 | `tests/test_q_diagnostics.py` | 10 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数、重复状态只计 `n_unique_states` 且 `independent_units="subject"` |
@@ -209,25 +211,44 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
   正式对照前需先裁剪或重新报备额度。
 - 缓存指纹 `orders_fingerprint_detail` 记录 fit 内容哈希、`fit_index_sha256`（行号，防止把别的种子的
   order 当同一次 fit 复用）、`p22_source_sha256`（`orders.py` + `config.py`）、`p3_source_sha256`；
-  算法版本串 `p22.orders/auc+l1+greedy/1`。真实数据上的指纹值尚未产生（本轮未运行）。
+  算法版本串 `p22.orders/auc+l1+greedy/1`。真实数据上的指纹值见 `DIAGNOSTIC_1e338b9.md`。
 - 强序生成的计算量级（真实 8.5k 行、40 步）：AUC 1 次全特征打分；L1 = 4C×5 折 + 全量 = 21 次 LR；
   固定 Greedy ≈ 40 × 平均 70 ≈ 2,800 次 LR（每次 1–40 特征）。这是三条强序中最重的一项，
   须与 `max_predictions` 分开预留。
 - q 诊断的 `overall` 另报 `n_unique_states` / `n_subjects` / `independent_units="subject"`：
   重复作答模式产生的相同状态不当作独立人群。
-- 本轮**未运行真实诊断**：强序与 q 诊断无真实数字，只有合成对齐测试与 CLI 冒烟。
+
+## 4.6 执行包装与放行后的真实运行（`83f6832`）
+
+对应审查裁定 `reviews/REVIEW_1cc05a1_NEXT_RUN.md`。本轮代码改动只服务于"把成本管住"和
+"把成本记清"，不改变任何策略算法或停止语义：
+
+- `scripts/run_bounded.py`：整次进程由**外层可终止进程**监管（`subprocess` + 超时杀进程树），
+  这样强序的 2,841 次 LR 拟合也落在 7,200 s 之内，不再被当作"单次不可中断拟合"豁免。
+- `src/p3/strong_orders.py`：`orders_for_fit_with_stats` 通过临时替换 `p22_orders.LogisticRegression`
+  实测计数（不改 p22 源码），报告 `l1_lr_fits` / `greedy_lr_fits` / `lr_fits` / `lr_fits_upper_bound`
+  与分项耗时。
+- `src/p3/smoke.py`：结果行新增 `role`、`n_subjects`、`median_asks`、`p95_asks`、`tp/fn/tn/fp`、
+  `zero_ask_rate`、`hit_budget_rate`；`config` 写 `order_fingerprint_detail`，`limits` 写强序计数。
+- 执行字节为 `83f6832`（`1e338b9` 加 smoke CLI 的 `p22` 路径修复——独立进程不继承 pytest 的
+  `sys.path`，首次启动即 `ModuleNotFoundError`；失败记录留在 `outputs/smoke-1e338b9/bound.prestart-import-failure.json`）。
+- 实测（256 行，`primary` 0.95/0.80）：进程 4,409.59 s 未超时，`stopped_by=completed`，
+  3,072 episodes、37,094 ASK、148,480 预计算揭示、LR 拟合 **2,841**（与上界相等）、
+  强序生成 24.00 s。五条主比较中只有 `eig` 同时满足 AND（召回 0.9500 恰等阈值、特异 0.8162），
+  `dynamic_greedy` 在 inner 无可行配置（`val_infeasible`），其余三条各缺一项。
+  完整表与边界见 `phase3_policy_learning/DIAGNOSTIC_1e338b9.md`，本报告不重复。
 
 ## 5. 已知限制（不得当作 PASS）
 
-1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节），
-   没有 512 行全量烟测、没有重复运行、没有置信区间；`fixed_balanced` / `fixed_desc`
-   在 0.95 召回下不可行，方法集合不齐，因此结果表不能用于方法优劣排序。
-2. 强基线缺口本轮已补到**代码层**：`fixed_auc` / `fixed_l1` / `fixed_greedy` 复用 `p22.orders`
-   在 fit 分区上生成，并通过与 p22 逐位对齐的合成测试；但**尚未在真实数据上运行**，
-   因此仍不能对强基线作任何真实表现结论。`fixed_asc/balanced/desc` 依旧只是简单序。
+1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节与 4.6 节），
+   没有 512 行全量烟测、没有重复运行、没有置信区间；`fixed_balanced` / `fixed_desc` /
+   `dynamic_greedy` 在 0.95 召回下不可行，方法集合不齐，因此结果表不能用于方法优劣排序。
+2. 强基线已补到**代码层并在真实数据上运行过一次**：`fixed_auc` / `fixed_l1` / `fixed_greedy`
+   复用 `p22.orders` 在 fit 分区生成题序，与 p22 逐位对齐有合成测试；但只有一次 256 行、
+   单一工作点，不能据此称"最强基线已复现"。`fixed_asc/balanced/desc` 依旧只是简单序。
 3. `q(k|s,j)` 已由连乘改为 p2 的两两条件平均（独立题不再被重复强化），EIG 与动态 Greedy 共用；
-   但第 3.1 节的诊断结果是旧 q 产出的，不能与新版混比；q 多类诊断本轮只交付模块与 CLI，
-   真实数据诊断未运行。
+   随机 mask 诊断已在真实 inner 上运行一次（Brier 0.3802 vs 边际 0.4475，log loss 0.7180 vs 0.8510），
+   但第 3.1 节旧表仍由旧 q 产出，不可与新版混比；策略路径上的条件分布质量只作 inner 开发诊断。
 4. `λ_FN = λ_FP = c = 1` 只是机制参数：此时 `L(s) ≤ 1` 而问一题花 1，
    一步动态 Greedy 的 `U ≤ 0` 属尺度必然，不能据此判断方法无收益。
 5. 单一人群、单一数据文件、单一种子、单一 λ 配置；未做多折。
@@ -244,5 +265,5 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 未训练 RL/DQN；未做正式多折；未大规模搜索；未修改 R0 定义或标签；未上传逐人资料；
 未从 test 选配置；未改历史代码、结果、模型、报告；未新增前端、服务或部署；
 未在放行的 256 行诊断之外追加运行、扩样或重调工作点。
-本轮（A/B 准备）未运行任何真实诊断、未重跑 256 行、未扩样、未多折；
-强固定题序与 q 诊断只在合成数据与 CLI 冒烟上验证。
+本轮（`83f6832`）只执行了裁定允许的一次 q 诊断与一次 256 行主对照，
+没有扩到 512 行、没有多折、没有按结果回调配置；`smoke-cc0cb90/` 旧产物保留未覆盖。

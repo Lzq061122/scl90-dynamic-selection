@@ -127,6 +127,16 @@
 18. q 诊断：随机 mask 探针只依赖 shape 与 seed、目标题不在已答集、`n=0` 用边际、
     多类 log loss/Brier 可手算、与 fit 边际的配对差等于均值差、分层计数守恒。
 19. 强序不可用（折内单类）时如实登记 `order_unavailable`，不伪造题序也不静默丢基线。
+20. 整次运行的墙钟由**外部可终止进程**监管（`scripts/run_bounded.py`）：到期终止进程树并记
+    `timed_out=True`、`exit_code=124`，不把强序的约 2,841 次 LR 拟合链当成"单次不可中断拟合"豁免；
+    内部 Ledger 的逐步检查同时保留，二者不是替代关系。
+21. 强序的 LR 拟合**实测计数**（不是推算）与 AUC/L1/Greedy 分段耗时写进 `limits.order_lr_stats`，
+    并给出理论上界；默认参数下上界为 `4C×5 折 + 1 + Σ(90-i)`。
+22. 结果行带 `role`（`primary` 五条 / `auxiliary` 十条），并报 `tp/fn/tn/fp`、`median/p90/p95` 题数、
+    `zero_ask_rate`、`hit_budget_rate`、`n_subjects`；未跑完的方法进 `skipped_policies` 而非伪造数值。
+23. q 诊断单列：`n ≤ 1536` 探针（`--max-probes`），`inner` 子集与探针数写进 manifest 指纹，
+    单次墙钟上限 300 秒；q 相对边际的 Brier 与 log loss 同时更差、或出现非有限/非法概率时，
+    报告并暂停主对照，不在同一 inner 上改 q 后继续。
 
 ## failure modes
 
