@@ -14,6 +14,7 @@ q 与 fit 无条件边际在同一受测者、同一目标上配对比较。输�
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 from pathlib import Path
 
@@ -40,11 +41,17 @@ from p3.split import build_splits  # noqa: E402
 MANIFEST_KEYS = ("data_sha256", "data_bytes", "data_rows")
 
 
+def _index_sha256(index) -> str:
+    text = ",".join(str(int(value)) for value in index)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="SCL-90 Phase3 q(k|s,j) diagnostics")
     parser.add_argument("--data", required=True)
     parser.add_argument("--seed", type=int, default=SPLIT_SEED)
     parser.add_argument("--max-subjects", type=int, default=256)
+    parser.add_argument("--max-probes", type=int, default=1536)
     parser.add_argument("--out", required=True)
     parser.add_argument("--expect-sha256", default=None)
     args = parser.parse_args(argv)
@@ -80,6 +87,8 @@ def main(argv=None) -> int:
 
     tables = TrainAnswers(fit_X)
     probes = probe_states(inner_X, seed=args.seed, n_values=Q_N_VALUES, max_subjects=limit)
+    if len(probes) > int(args.max_probes):
+        probes = tuple(probes[: int(args.max_probes)])
     report = score_probes(probes, tables, inner_X, scope=SCOPE_RANDOM_MASK)
     report = {
         "config": {
@@ -101,6 +110,13 @@ def main(argv=None) -> int:
             "data_bytes": target.stat().st_size,
             "data_sha256": digest,
             "data_rows": int(X.shape[0]),
+            "fit_rows": int(len(splits.fit)),
+            "fit_index_sha256": _index_sha256(splits.fit),
+            "inner_index_sha256": _index_sha256(splits.inner_val[:limit]),
+            "inner_index_min": int(splits.inner_val[:limit].min()),
+            "inner_index_max": int(splits.inner_val[:limit].max()),
+            "probe_count": int(len(probes)),
+            "max_probes": int(args.max_probes),
         },
     }
 

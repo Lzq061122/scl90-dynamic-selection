@@ -14,9 +14,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
+import p22.orders as p22_orders
 
 from p22.orders import (
     greedy_order_inner,
@@ -82,6 +85,65 @@ def _greedy_is_feasible(y, groups, seed: int, val_frac: float) -> bool:
     return len(np.unique(np.asarray(y)[in_val])) >= 2
 
 
+class _FitCounter:
+    """统计某段代码里 `LogisticRegression.fit` 被调用的次数。"""
+
+    def __init__(self):
+        self.count = 0
+
+
+@contextmanager
+def _count_lr_fits():
+    """局部替换 `p22.orders` 里的 LR 名称，只计数，不改算法参数。
+
+    `p22.orders` 通过模块级名称调用 `LogisticRegression`，因此替换模块属性即可；
+    上下文结束后原对象恢复，`p22` 源码本身不被修改。
+    """
+    counter = _FitCounter()
+    original = p22_orders.LogisticRegression
+
+    class _CountingLR(original):  # type: ignore[misc, valid-type]
+        def fit(self, *args, **kwargs):
+            counter.count += 1
+            return super().fit(*args, **kwargs)
+
+    _CountingLR.__name__ = getattr(original, "__name__", "LogisticRegression")
+    p22_orders.LogisticRegression = _CountingLR
+    try:
+        yield counter
+    finally:
+        p22_orders.LogisticRegression = original
+
+
+def orders_for_fit_with_stats(
+    X_fit,
+    y_fit,
+    *,
+    seed: int,
+    groups=None,
+    greedy_steps: int = MAX_STEPS,
+    l1_cs: tuple[float, ...] = L1_CS,
+    n_folds: int = N_FOLDS,
+    val_frac: float = GREEDY_INNER_VAL_FRAC,
+    skip_unavailable: bool = False,
+) -> tuple[dict[str, tuple[int, ...]], dict]:
+    """同 `orders_for_fit`，额外返回 LR 拟合次数与三条序各自的耗时。"""
+    stats: dict = {}
+    orders = orders_for_fit(
+        X_fit,
+        y_fit,
+        seed=seed,
+        groups=groups,
+        greedy_steps=greedy_steps,
+        l1_cs=l1_cs,
+        n_folds=n_folds,
+        val_frac=val_frac,
+        skip_unavailable=skip_unavailable,
+        stats=stats,
+    )
+    return orders, stats
+
+
 def orders_for_fit(
     X_fit,
     y_fit,
@@ -93,6 +155,7 @@ def orders_for_fit(
     n_folds: int = N_FOLDS,
     val_frac: float = GREEDY_INNER_VAL_FRAC,
     skip_unavailable: bool = False,
+    stats: dict | None = None,
 ) -> dict[str, tuple[int, ...]]:
     """在 fit 分区上生成三条强固定题序，返回 1-based 全排列。
 
@@ -108,29 +171,65 @@ def orders_for_fit(
         raise ValueError("groups must align with fit rows")
 
     n_items = int(X.shape[1])
+    l1 = greedy = None
+    started = time.perf_counter()
     auc = rank_items_by_auc(X, y)
+    auc_seconds = time.perf_counter() - started
+    l1_counter = _FitCounter()
+    l1_seconds = 0.0
     if _l1_is_feasible(y, groups, int(n_folds), int(seed)):
-        l1, _, _ = l1_order_train_cv(
-            X, y, groups, seed, cs=tuple(l1_cs), n_folds=int(n_folds)
-        )
-    elif skip_unavailable:
-        l1 = None
-    else:
+        with _count_lr_fits() as l1_counter:
+            started = time.perf_counter()
+            l1, _, _ = l1_order_train_cv(
+                X, y, groups, seed, cs=tuple(l1_cs), n_folds=int(n_folds)
+            )
+            l1_seconds = time.perf_counter() - started
+    elif not skip_unavailable:
         raise OrderUnavailable("l1: a fold contains a single class")
+    l1_fits = l1_counter.count
+
+    greedy_counter = _FitCounter()
+    greedy_seconds = 0.0
     if _greedy_is_feasible(y, groups, int(seed), float(val_frac)):
-        greedy, _ = greedy_order_inner(
-            X,
-            y,
-            groups,
-            seed,
-            auc_fallback=auc,
-            k_max=int(greedy_steps),
-            val_frac=float(val_frac),
-        )
+        with _count_lr_fits() as greedy_counter:
+            started = time.perf_counter()
+            greedy, _ = greedy_order_inner(
+                X,
+                y,
+                groups,
+                seed,
+                auc_fallback=auc,
+                k_max=int(greedy_steps),
+                val_frac=float(val_frac),
+            )
+            greedy_seconds = time.perf_counter() - started
     elif skip_unavailable:
-        greedy = None
+        greedy_counter.count = 0
+        greedy_seconds = 0.0
     else:
         raise OrderUnavailable("greedy: the inner split contains a single class")
+    greedy_fits = greedy_counter.count
+    if stats is not None:
+        greedy_bound = sum(
+            max(n_items - step, 0) for step in range(min(int(greedy_steps), n_items))
+        )
+        l1_bound = len(tuple(l1_cs)) * int(n_folds) + 1 if l1 is not None else 0
+        stats.update(
+            {
+                "n_items": n_items,
+                "greedy_steps": int(greedy_steps),
+                "l1_cs": list(tuple(l1_cs)),
+                "n_folds": int(n_folds),
+                "auc_seconds": round(auc_seconds, 4),
+                "l1_seconds": round(l1_seconds, 4),
+                "greedy_seconds": round(greedy_seconds, 4),
+                "l1_lr_fits": l1_fits,
+                "greedy_lr_fits": greedy_fits,
+                "lr_fits": l1_fits + greedy_fits,
+                "lr_fits_upper_bound": l1_bound + greedy_bound,
+                "lr_fits_counted_not_estimated": True,
+            }
+        )
     orders = {
         "auc": _validate_order(auc, n_items, "auc"),
         "l1": None if l1 is None else _validate_order(l1, n_items, "l1"),
@@ -228,6 +327,7 @@ __all__ = [
     "ALGORITHM_VERSION",
     "OrderUnavailable",
     "orders_for_fit",
+    "orders_for_fit_with_stats",
     "orders_fingerprint",
     "orders_fingerprint_detail",
 ]

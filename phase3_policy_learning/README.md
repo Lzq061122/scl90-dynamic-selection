@@ -82,8 +82,15 @@ python phase3_policy_learning/scripts/audit_data.py --data "$env:SCL90_ANALYSIS_
 
 python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 512 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --out phase3_policy_learning/outputs/smoke
 
-python phase3_policy_learning/scripts/q_diagnostics.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --max-subjects 256 --out phase3_policy_learning/outputs/q_diagnostics
+python phase3_policy_learning/scripts/q_diagnostics.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --max-subjects 256 --max-probes 1536 --out phase3_policy_learning/outputs/q_diagnostics
+
+# 真实运行必须以进程级上限包住整次命令（含模型拟合、强序生成、选参与报告）
+python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3_policy_learning/outputs/smoke-main/bound.json -- python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 256 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --out phase3_policy_learning/outputs/smoke-main/report.json --csv phase3_policy_learning/outputs/smoke-main/results.csv
 ```
+
+`run_bounded.py` 到期直接终止整个进程树（退出码 124），并把 `timed_out`/`elapsed_seconds`/
+`stdout_tail` 写进 `bound.json`；内部 Ledger 的逐步墙钟检查仍然保留，两者不是替代关系。
+强序生成（约 2,841 次 LR 拟合）属于这条命令的一部分，不能当成"单次不可中断拟合"豁免。
 
 `SCL90_ANALYSIS_READY` 必须显式指向 `analysis_ready.csv`；空路径不会自动搜索其他副本。
 `audit_data.py` 支持 `--expect-sha256`，摘要不符会记为 `hard_failures` 并以退出码 1 结束。
@@ -98,7 +105,10 @@ python phase3_policy_learning/scripts/q_diagnostics.py --data "$env:SCL90_ANALYS
 - `outputs/synthetic/env.json`：解释器、依赖版本、常量与数据可用性。
 - `outputs/smoke.json` / `outputs/smoke.csv`：策略对照结果、每方法停止工作点、校准诊断
   （`calibration.by_method` 与 `calibration.fit_prior_baseline`，作用域仅 inner-val）、
-  `config.order_fingerprint` 与 `limits.order_generation_seconds`、额度账本与诊断。
+  `config.order_fingerprint` / `config.order_fingerprint_detail`、
+  `limits.order_generation_seconds` 与 `limits.order_lr_stats`（AUC/L1/Greedy 各自耗时与实测 LR 拟合次数）、
+  额度账本与诊断。结果行带 `role`（`primary` 五条 / `auxiliary` 十条），并报 `tp/fn/tn/fp`、
+  `median_asks`/`p90_asks`/`p95_asks`、`zero_ask_rate`、`hit_budget_rate`、`n_subjects`。
 - `outputs/q_diagnostics.json`：q 的多类诊断（`scope="random_mask"`），
   仅聚合指标，不含逐人答卷。
 - `outputs/` 已被 `.gitignore` 忽略，不进入提交。

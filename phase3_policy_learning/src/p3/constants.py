@@ -66,6 +66,21 @@ SMOKE_WALL_SECONDS = 7200.0
 # 强固定题序里 Greedy 先生成的题数，其余候选按 fit 分区的 AUC 序补齐。
 STRONG_ORDER_GREEDY_STEPS = 40
 
+# 主比较只有这五条；其余十条例入辅助诊断，不参与“最强固定基线”选择。
+PRIMARY_METHODS = ("fixed_auc", "fixed_l1", "fixed_greedy", "eig", "dynamic_greedy")
+AUXILIARY_METHODS = (
+    "fixed_asc",
+    "fixed_balanced",
+    "fixed_desc",
+    "fixedK_10",
+    "fixedK_20",
+    "fixedK_30",
+    "fixedK_40",
+    "all_positive",
+    "all_negative",
+    "all_ask_r0",
+)
+
 __all__ = [
     "ACTION_ASK",
     "ACTION_STOP_POS",
@@ -78,9 +93,11 @@ __all__ = [
     "ITEM_COLS",
     "MAIN_FACTORS",
     "MAX_ANSWER",
+    "AUXILIARY_METHODS",
     "MIN_ANSWER",
     "N_ITEMS",
     "N_VALUES",
+    "PRIMARY_METHODS",
     "PST_THRESHOLD",
     "REASON_ASK",
     "REASON_BUDGET",

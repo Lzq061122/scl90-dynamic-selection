@@ -43,12 +43,23 @@ from p3.smoke import run_smoke  # noqa: E402
 
 CSV_FIELDS = [
     "policy",
+    "role",
     "n_episodes",
+    "n_subjects",
     "partial_episodes",
+    "partial_asks",
     "mean_reward",
     "mean_asks",
+    "median_asks",
     "p90_asks",
+    "p95_asks",
     "total_asks",
+    "zero_ask_rate",
+    "hit_budget_rate",
+    "tp",
+    "fn",
+    "tn",
+    "fp",
     "recall",
     "specificity",
     "ppv",
@@ -180,6 +191,8 @@ def main(argv=None) -> int:
         greedy_steps=args.greedy_steps,
     )
 
+    config = report["config"]
+    detail = config.get("order_fingerprint_detail") or {}
     report["manifest"] = {
         "data_path": str(target),
         "data_bytes": target.stat().st_size,
@@ -190,6 +203,20 @@ def main(argv=None) -> int:
         "numpy_version": np.__version__,
         "sklearn_version": _package_version("scikit-learn"),
         "git_commit": _git_commit(),
+        "model_params_hash": config.get("model_params_hash"),
+        "order_fingerprint": config.get("order_fingerprint"),
+        "order_fingerprint_detail": detail,
+        "fit_rows": detail.get("fit_rows"),
+        "fit_index_sha256": detail.get("fit_index_sha256"),
+        "fit_content_sha256": detail.get("fit_content_sha256"),
+        "p22_source_sha256": detail.get("p22_source_sha256"),
+        "p3_source_sha256": detail.get("p3_source_sha256"),
+        "order_lr_fits": report["limits"].get("order_lr_fits"),
+        "order_lr_fits_upper_bound": report["limits"].get("order_lr_fits_upper_bound"),
+        "order_generation_seconds": report["limits"].get("order_generation_seconds"),
+        "limits": report["limits"],
+        "workpoint": config.get("workpoint"),
+        "seed": int(args.seed),
     }
 
     write_json(report, args.out)

@@ -15,6 +15,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 
 import numpy as np
@@ -26,6 +28,7 @@ from .constants import (
     ASK_COST,
     DEFAULT_BUDGET,
     DEFAULT_WORKPOINT,
+    PRIMARY_METHODS,
     REASON_BUDGET,
     REASON_EARLY_NEGATIVE,
     REASON_EARLY_POSITIVE,
@@ -54,7 +57,12 @@ from .split import build_splits
 from .state import empty_state
 from .stop import StopPolicy, decide
 from .stop_selection import select_constrained
-from .strong_orders import orders_fingerprint, orders_for_fit
+from .strong_orders import (
+    orders_fingerprint,
+    orders_fingerprint_detail,
+    orders_for_fit,
+    orders_for_fit_with_stats,
+)
 
 
 def terminal_reward(
@@ -316,6 +324,7 @@ def _simulate_sequential(
     asks: list[int] = []
     rewards: list[float] = []
     complete: list[bool] = []
+    subjects_list: list[int] = []
     reasons: dict[int, int] = {}
     truncated = False
 
@@ -374,6 +383,7 @@ def _simulate_sequential(
             + terminal_reward(prediction, int(y_block[i]), lambda_fn, lambda_fp, p_pos, p_neg)
         )
         complete.append(True)
+        subjects_list.append(int(i))
         reasons[reason] = reasons.get(reason, 0) + 1
         ledger.episodes += 1
 
@@ -387,12 +397,15 @@ def _simulate_sequential(
             "rewards": np.asarray(rewards, dtype=float),
             "reasons": reasons,
             "complete": np.asarray(complete, dtype=bool),
+            "subjects": np.asarray(subjects_list, dtype=np.int64),
         },
         "truncated": truncated,
     }
 
 
-def _summarise(policy: str, run: dict, labels: np.ndarray) -> dict:
+def _summarise(
+    policy: str, run: dict, labels: np.ndarray, *, budget: int | None = None
+) -> dict:
     """只统计完整 episode；不完整者单列 ``partial_episodes``，不产生指标。"""
     predictions = np.asarray(run["predictions"], dtype=np.int64)
     complete = run.get("complete")
@@ -405,22 +418,38 @@ def _summarise(policy: str, run: dict, labels: np.ndarray) -> dict:
     partial = int(len(predictions) - len(idx))
     asks_all = np.asarray(run["asks"], dtype=np.int64)
     partial_asks = int(np.sum(asks_all[~mask]))
+    reasons = {str(k): int(v) for k, v in sorted(run["reasons"].items())}
+    subjects = run.get("subjects")
+    if subjects is None:
+        # 每个 episode 对应一行受测者；固定序与固定 K 段按行分配，天然一对多。
+        subjects = np.arange(len(predictions), dtype=np.int64)
+    subjects = np.asarray(subjects, dtype=np.int64)
     if len(idx) == 0:
         return {
             "policy": policy,
+            "role": "primary" if policy in PRIMARY_METHODS else "auxiliary",
             "n_episodes": 0,
             "partial_episodes": partial,
             "partial_asks": partial_asks,
+            "n_subjects": 0,
             "mean_reward": None,
             "mean_asks": None,
+            "median_asks": None,
             "p90_asks": None,
+            "p95_asks": None,
             "total_asks": 0,
+            "zero_ask_rate": None,
+            "hit_budget_rate": None,
+            "tp": None,
+            "fn": None,
+            "tn": None,
+            "fp": None,
             "recall": None,
             "specificity": None,
             "ppv": None,
             "npv": None,
             "balanced_accuracy": None,
-            "stop_reasons": {str(k): int(v) for k, v in sorted(run["reasons"].items())},
+            "stop_reasons": reasons,
         }
     labels = np.asarray(labels, dtype=np.int64)[idx]
     predictions = predictions[idx]
@@ -428,21 +457,33 @@ def _summarise(policy: str, run: dict, labels: np.ndarray) -> dict:
     rewards = np.asarray(run["rewards"], dtype=float)[idx]
     table = confusion(predictions, labels)
     metrics = metrics_from_confusion(table)
+    hit_budget = None if budget is None else float(np.mean(asks >= int(budget)))
+    n_subjects = len({int(value) for value in subjects[idx]})
     return {
         "policy": policy,
+        "role": "primary" if policy in PRIMARY_METHODS else "auxiliary",
         "n_episodes": int(len(idx)),
         "partial_episodes": partial,
         "partial_asks": partial_asks,
+        "n_subjects": n_subjects,
         "mean_reward": float(np.mean(rewards)),
         "mean_asks": float(np.mean(asks)),
+        "median_asks": float(np.median(asks)),
         "p90_asks": float(np.percentile(asks, 90)),
+        "p95_asks": float(np.percentile(asks, 95)),
         "total_asks": int(np.sum(asks)),
+        "zero_ask_rate": float(np.mean(asks == 0)),
+        "hit_budget_rate": hit_budget,
+        "tp": int(table.tp),
+        "fn": int(table.fn),
+        "tn": int(table.tn),
+        "fp": int(table.fp),
         "recall": metrics["recall"],
         "specificity": metrics["specificity"],
         "ppv": metrics["ppv"],
         "npv": metrics["npv"],
         "balanced_accuracy": metrics["balanced_accuracy"],
-        "stop_reasons": {str(k): int(v) for k, v in sorted(run["reasons"].items())},
+        "stop_reasons": reasons,
     }
 
 
@@ -703,6 +744,8 @@ def run_smoke(
     # 拟合本身不可中断，是软时限的最大可超时粒度；已过期则不再新开拟合。
     order_generation_seconds = 0.0
     order_fingerprint = None
+    order_lr_stats: dict = {}
+    order_fingerprint_detail: dict | None = None
     if ledger.wall_hit():
         ledger.stopped_by = "wall"
         model = None
@@ -736,7 +779,7 @@ def run_smoke(
         else:
             if strong_orders is None:
                 order_started = now()
-                strong_orders = orders_for_fit(
+                strong_orders, order_stats = orders_for_fit_with_stats(
                     fit_X,
                     fit_y,
                     seed=seed,
@@ -744,15 +787,19 @@ def run_smoke(
                     skip_unavailable=True,
                 )
                 order_generation_seconds = now() - order_started
+                order_lr_stats = dict(order_stats)
             else:
                 strong_orders = {key: tuple(int(v) for v in order) for key, order in strong_orders.items()}
-            order_fingerprint = orders_fingerprint(
+            order_fingerprint_detail = orders_fingerprint_detail(
                 fit_X,
                 fit_y,
                 seed=seed,
                 greedy_steps=int(greedy_steps),
                 fit_index=splits.fit,
             )
+            order_fingerprint = hashlib.sha256(
+                json.dumps(order_fingerprint_detail, sort_keys=True).encode("utf-8")
+            ).hexdigest()
 
         def eig_chooser(state, p):
             return eig_select(state, p, model, tables)
@@ -855,7 +902,7 @@ def run_smoke(
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
         ledger.subjects.update(range(n_ep))
-        results.append(_summarise(name, run, y_eval[:n_ep]))
+        results.append(_summarise(name, run, y_eval[:n_ep], budget=effective_budget))
 
     for k in (10, 20, 30, 40):
         if k > effective_budget:
@@ -888,7 +935,7 @@ def run_smoke(
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
         ledger.subjects.update(range(n_ep))
-        results.append(_summarise(name, run, y_eval[:n_ep]))
+        results.append(_summarise(name, run, y_eval[:n_ep], budget=effective_budget))
 
     for name, chooser in (("eig", eig_chooser), ("dynamic_greedy", greedy_chooser)):
         chosen = stop_for(name)
@@ -917,7 +964,7 @@ def run_smoke(
         except WallClockExpired:
             break
         run = outcome["run"]
-        results.append(_summarise(name, run, y_eval[: len(run["predictions"])]))
+        results.append(_summarise(name, run, y_eval[: len(run["predictions"])], budget=effective_budget))
         if outcome["truncated"] and ledger.stopped_by is None:
             ledger.stopped_by = "asks"
 
@@ -948,7 +995,7 @@ def run_smoke(
             }
             ledger.episodes += n_ep
             ledger.subjects.update(range(n_ep))
-            results.append(_summarise(name, zero_run, labels))
+            results.append(_summarise(name, zero_run, labels, budget=effective_budget))
 
         if ledger.stopped_by is None:
             n_ep = min(len(eval_idx), ledger.max_episodes - ledger.episodes)
@@ -970,7 +1017,7 @@ def run_smoke(
             ledger.episodes += n_ep
             ledger.subjects.update(range(n_ep))
             reference_rows = n_ep
-            results.append(_summarise("all_ask_r0", full_run, labels))
+            results.append(_summarise("all_ask_r0", full_run, labels, budget=90))
 
     elapsed = now() - started
     if elapsed >= wall_seconds and ledger.stopped_by is None:
@@ -1000,6 +1047,7 @@ def run_smoke(
             "model_params": (model.params() if model is not None else dict(model_params or {})),
             "model_params_hash": (model.params_hash() if model is not None else None),
             "order_fingerprint": order_fingerprint,
+            "order_fingerprint_detail": order_fingerprint_detail,
             "greedy_steps": int(greedy_steps),
         },
         "diagnostics": {
@@ -1066,6 +1114,11 @@ def run_smoke(
             "reference_asks_counted": False,
             "elapsed_seconds": float(elapsed),
             "order_generation_seconds": float(order_generation_seconds),
+            "order_lr_fits": int(order_lr_stats.get("lr_fits", 0)),
+            "order_lr_fits_upper_bound": int(
+                order_lr_stats.get("lr_fits_upper_bound", 0)
+            ),
+            "order_lr_stats": dict(order_lr_stats),
             "stopped_by": ledger.stopped_by or "completed",
             "complete": bool(complete),
             "skipped_policies": list(ledger.skipped),
