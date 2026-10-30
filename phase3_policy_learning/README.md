@@ -19,7 +19,14 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 5. `src/p3/split.py`：按答卷模式分组的 train/val/test 划分，并在 train 内再切 fit / inner-val。
    **split 先于 mask 与轨迹生成，外层 test 全程不读。**
 6. `src/p3/exact.py`：2–8 题的独立递归最优解，用于合成环境对拍（`γ=1`，terminal bootstrap=0）。
-7. `src/p3/smoke.py`：受限真实烟测编排（固定序 / 固定 K / EIG / 动态 Greedy / 全阳 / 全阴 / 全答 R0）。
+7. `src/p3/model.py`：共同预测器（`HistGradientBoostingClassifier`），fit 分区内做**随机遮蔽训练**
+   （`k ∈ {0,1,5,10,20,40}` 题可见，其余置缺失），未答任何题时统一返回 fit 集阳性率先验。
+8. `src/p3/calibration.py`：Brier、log loss、可靠性分箱与按题数分层的校准诊断（含边际基线）。
+9. `src/p3/stop_selection.py`：约束式停止器选参——同一 80 组网格下，每个方法在自己的
+   inner-val 前缀矩阵上筛 `recall ≥ min_recall`、`specificity ≥ min_specificity`，
+   再取最省题配置；无可行解报 `infeasible`，不静默放宽。
+10. `src/p3/smoke.py`：受限真实烟测编排（固定序 / 固定 K / EIG / 动态 Greedy / 全阳 / 全阴 / 全答 R0），
+    含 `Ledger` 额度账本：只 fit 一次、每策略执行前分配额度、`stopped_by ∈ {asks, episodes, wall, completed}`。
 
 ## 2. 契约摘要
 
@@ -29,6 +36,10 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 - 非法动作（越界 / 重复 / bool / 小数 / 字符串 / 预算耗尽 / terminal 之后再 step）抛 `ActionError`，
   不静默纠正，且不改变状态。
 - R0 标签冻结：总分 ≥ 70，或正分题数 > 43，或任一主因子分数和 ≥ 该因子题数；附加 7 题只进总分与正分题数。
+- 停止器工作点**按方法各自选择**（同一网格、同一约束），共享阈值只作消融对照；
+  主方案 `min_items=0`，另报 `min_items=1` 敏感性。
+- 额度口径分三类：`asks_used`（真实揭示）、`predicted_reveals`（选参与敏感性对照的前缀计算）、
+  `reference_asks = 90 × 受测者数`（全答参考成本，不计入 `max_asks`）。
 
 完整契约见 `SPEC.md`。
 
@@ -65,7 +76,7 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANAL
   其中停止器与 p21 逐点对拍、R0 与 `scl90ml.data.compute_r0_labels` 逐位对拍。
 - 真实层是**受限烟测**，证明管线在真实数据上可运行、上限与分区纪律被遵守，
   **不证明** Phase3 有学习收益。动态 Greedy 无收益不能推出长期无收益。
-- 已知限制：本轮共同预测器（`HistGradientModel`）对「尚未回答任何题」的全缺失输入输出极低概率
-  （`outputs/smoke.json` 的 `diagnostics.empty_state_probability`，远低于 `train_prior`），
-  而停止器 `min_items=0`，因此任何 `lo > 0` 的停止器都会在第 0 题判阴，自适应策略退化为 0 题停止。
-  这是**预测器未校准未答状态**导致的，不是停止器或环境实现的偏差；本轮不修改该口径以免改变方法定义。
+- 已知限制：首版真实烟测中共同预测器对「尚未回答任何题」的全缺失输入输出极低概率
+  （`diagnostics.empty_state_probability` 远低于 `train_prior`），使自适应策略在第 0 题判阴。
+  该问题已在本轮整改：fit 分区加入随机遮蔽训练，空状态统一回退 fit 先验；
+  **但真实烟测未获授权重跑，因此旧结果不再代表当前实现**，也不据此宣称方法收益。

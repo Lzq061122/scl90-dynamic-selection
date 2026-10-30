@@ -7,7 +7,7 @@ import pytest
 
 from p3.cache import CacheMismatch, build_fingerprint, load_model, save_model
 from p3.constants import N_ITEMS
-from p3.model import HistGradientModel
+from p3.model import HistGradientModel, masked_rows
 from p3.state import empty_state
 
 
@@ -120,3 +120,56 @@ def test_fingerprint_is_sensitive_to_every_ingredient():
     assert build_fingerprint(**{**base, "train_index_sha256": "d" * 64}) != reference
     assert build_fingerprint(**{**base, "params": {"x": 2}}) != reference
     assert build_fingerprint(**{**base, "seed": 8}) != reference
+
+
+def test_empty_state_probability_is_the_training_prior():
+    X, y = make_data(seed=3)
+    model = HistGradientModel.fit(X, y, seed=7, max_iter=15)
+    assert model.probability(empty_state()) == pytest.approx(float(np.mean(y)))
+
+
+def test_batch_and_single_agree_on_empty_state():
+    X, y = make_data(seed=4)
+    model = HistGradientModel.fit(X, y, seed=7, max_iter=15)
+    batch = model.probabilities_batch([empty_state(), empty_state()])
+    assert batch[0] == pytest.approx(model.probability(empty_state()))
+    assert batch[1] == pytest.approx(batch[0])
+
+
+def test_predict_matrix_uses_prior_for_all_missing_rows():
+    X, y = make_data(seed=5)
+    model = HistGradientModel.fit(X, y, seed=7, max_iter=15)
+    rows = np.full((4, N_ITEMS), np.nan)
+    probs = model.predict_matrix(rows)
+    np.testing.assert_allclose(probs, np.full(4, float(np.mean(y))))
+
+
+def test_masked_training_makes_partial_states_informative():
+    X, y = make_data(seed=6, n=800)
+    model = HistGradientModel.fit(X, y, seed=7, max_iter=80)
+    low = empty_state()
+    for item in (1, 2, 3):
+        low = low.with_answer(item, 0)
+    high = empty_state()
+    for item in (1, 2, 3):
+        high = high.with_answer(item, 4)
+    assert model.probability(high) - model.probability(low) > 0.2
+
+
+def test_mask_config_is_recorded_in_params():
+    X, y = make_data()
+    first = HistGradientModel.fit(X, y, seed=7, max_iter=15)
+    second = HistGradientModel.fit(X, y, seed=7, max_iter=15, mask_config={"k_grid": (0, 5), "repeats": 1, "seed": 11})
+    assert first.params()["mask"]["k_grid"] == (0, 1, 5, 10, 20, 40)
+    assert second.params()["mask"]["k_grid"] == (0, 5)
+    assert first.params_hash() != second.params_hash()
+
+
+def test_masking_ignores_labels():
+    X, _ = make_data(seed=8, n=50)
+    flipped = np.ones(50, dtype=np.int64)
+    a_rows, _ = masked_rows(X, k_grid=(0, 3), repeats=2, seed=13)
+    b_rows, b_labels = masked_rows(X, flipped, k_grid=(0, 3), repeats=2, seed=13)
+    np.testing.assert_array_equal(a_rows, b_rows)
+    assert b_labels[-1] == 1
+

@@ -14,8 +14,8 @@ from p3.state import empty_state
 def synthetic(n_rows: int = 600, seed: int = 0):
     rng = np.random.default_rng(seed)
     X = rng.integers(0, 5, size=(n_rows, N_ITEMS))
-    score = X[:, :8].sum(axis=1) + 0.1 * X[:, 8:].sum(axis=1)
-    y = (score >= np.median(score)).astype(np.int64)
+    score = (X[:, :6] >= 3).sum(axis=1)
+    y = (score >= 3).astype(np.int64)
     return X, y
 
 
@@ -23,11 +23,13 @@ def smoke_kwargs(**overrides):
     base = dict(
         seed=3,
         max_subjects=24,
-        max_episodes=24,
-        max_asks=5000,
+        max_episodes=400,
+        max_asks=50000,
         wall_seconds=300.0,
         budget=12,
         model_params={"max_iter": 30},
+        min_recall=0.5,
+        min_specificity=0.5,
     )
     base.update(overrides)
     return base
@@ -52,7 +54,6 @@ def test_all_policies_are_reported(report):
     expected = {
         "fixed_asc",
         "fixed_balanced",
-        "fixed_desc",
         "fixedK_10",
         "eig",
         "dynamic_greedy",
@@ -61,14 +62,26 @@ def test_all_policies_are_reported(report):
         "all_ask_r0",
     }
     assert expected <= names
+    # 倒序序前 12 题全是噪声题：约束下无可行工作点时应如实登记，不得伪造结果。
+    skipped = set(report["limits"]["skipped_policies"])
+    assert "fixed_desc" in names or "fixed_desc" in skipped
 
 
 def test_stop_selection_comes_from_inner_val(report):
     info = report["stop_selection"]
     assert info["grid_size"] == 80
-    assert 0.0 <= info["lo"] <= info["hi"] <= 1.0
-    assert 0.0 <= info["thr"] <= 1.0
-    assert info["max_items"] == 12
+    shared = info["shared"]["policy"]
+    assert 0.0 <= shared["lo"] <= shared["hi"] <= 1.0
+    assert 0.0 <= shared["thr"] <= 1.0
+    assert shared["max_items"] == 12
+    assert set(info["per_method"]) == {
+        "fixed_asc",
+        "fixed_balanced",
+        "fixed_desc",
+        "eig",
+        "dynamic_greedy",
+    }
+    assert info["constraints"] == {"min_recall": 0.5, "min_specificity": 0.5}
 
 
 def test_prefix_probability_at_zero_items_equals_empty_state():
@@ -84,6 +97,15 @@ def test_report_records_empty_state_diagnostics(report):
     assert 0.0 <= diag["empty_state_probability"] <= 1.0
     assert 0.0 < diag["train_prior"] < 1.0
     assert isinstance(diag["zero_ask_policies"], list)
+
+
+def test_min_items_sensitivity_is_reported(report):
+    sens = report["stop_selection"]["sensitivity_min_items"]
+    assert sens["min_items"] == 1
+    assert sens["status"] in {"ok", "infeasible"}
+    if sens["status"] == "ok":
+        assert sens["policy"]["min_items"] == 1
+        assert sens["inner"]["mean_asks"] >= 1.0
 
 
 def test_confusion_baselines_use_label_conditional_reward(report):
@@ -104,8 +126,9 @@ def test_confusion_baselines_use_label_conditional_reward(report):
 def test_limits_are_respected(report):
     limits = report["limits"]
     assert limits["asks_used"] >= 0
-    assert limits["episodes_used"] <= 24
-    assert limits["stopped_by"] in {"completed", "wall"}
+    assert limits["episodes_used"] <= 400
+    assert limits["stopped_by"] in {"completed", "wall", "asks", "episodes"}
+    assert limits["complete"] is (limits["stopped_by"] == "completed")
 
 
 def test_mean_asks_never_exceed_budget_for_adaptive_policies(report):
