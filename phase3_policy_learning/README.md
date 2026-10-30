@@ -26,9 +26,17 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 9. `src/p3/stop_selection.py`：约束式停止器选参——同一 80 组网格下，每个方法在自己的
    inner-val 前缀矩阵上筛 `recall ≥ min_recall`、`specificity ≥ min_specificity`，
    再按 `(最省题, 更高召回, 更高特异, hi, lo, thr)` 取第一个；无可行解报 `infeasible`，不静默放宽。
-10. `src/p3/smoke.py`：受限真实烟测编排（固定序 / 固定 K / EIG / 动态 Greedy / 全阳 / 全阴 / 全答 R0），
+10. `src/p3/smoke.py`：受限真实烟测编排（固定序 / 固定 K / 强固定序 / EIG / 动态 Greedy / 全阳 / 全阴 / 全答 R0），
     含 `Ledger` 额度账本：只 fit 一次、每策略执行前分配额度、
     `stopped_by ∈ {asks, episodes, wall, predictions, completed}`。
+11. `src/p3/assoc.py`：`q(k|s,j)` 的两两条件平均实现（对齐 p2 语义）——无已答回边际，
+    否则按互信息取至多 3 个已答项、对各自的条件分布取算术平均再归一；旧连乘版本作为
+    `q_for_product` 保留，仅供对照，不再被 EIG / 动态 Greedy 使用。
+12. `src/p3/strong_orders.py`：强固定题序适配（AUC / L1 / 固定 Greedy），算法与参数直接复用
+    `p22.orders`，输入只有 fit 分区（`seed` 为本场 seed，`greedy_steps=40`，其余候选按 fit AUC 补齐），
+    并给出可缓存的 `orders_fingerprint`。折内只有单一类别时该序不可用，如实登记而非伪造。
+13. `src/p3/q_diagnostics.py`：多类 q 诊断（log loss / Brier / 可靠性分箱 / 与 fit 边际的配对差），
+    策略无关的随机 mask 探针路径，按已答题数与罕见度分层。
 
 ## 2. 契约摘要
 
@@ -71,6 +79,8 @@ python phase3_policy_learning/scripts/verify_environment.py --out phase3_policy_
 python phase3_policy_learning/scripts/audit_data.py --data "$env:SCL90_ANALYSIS_READY" --out phase3_policy_learning/outputs/audit
 
 python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 512 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --out phase3_policy_learning/outputs/smoke
+
+python phase3_policy_learning/scripts/q_diagnostics.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --max-subjects 256 --out phase3_policy_learning/outputs/q_diagnostics
 ```
 
 `SCL90_ANALYSIS_READY` 必须显式指向 `analysis_ready.csv`；空路径不会自动搜索其他副本。
@@ -86,7 +96,9 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANAL
 - `outputs/synthetic/env.json`：解释器、依赖版本、常量与数据可用性。
 - `outputs/smoke.json` / `outputs/smoke.csv`：策略对照结果、每方法停止工作点、校准诊断
   （`calibration.by_method` 与 `calibration.fit_prior_baseline`，作用域仅 inner-val）、
-  额度账本与诊断。
+  `config.order_fingerprint` 与 `limits.order_generation_seconds`、额度账本与诊断。
+- `outputs/q_diagnostics.json`：q 的多类诊断（`scope="random_mask"`），
+  仅聚合指标，不含逐人答卷。
 - `outputs/` 已被 `.gitignore` 忽略，不进入提交。
 
 ## 5. 结论边界
@@ -100,5 +112,12 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANAL
   修复后按限定复核放行跑过一次 256 行诊断（`DIAGNOSTIC_cc0cb90.md`）：零题概率等于 fit 先验，
   自适应方法恢复工作，管线按冻结额度跑完。该诊断只检查管线与校准，
   **不证明**方法优劣，也没有 512 行全量或重复运行。
-- 固定序 `asc`/`balanced`/`desc` 只是简单顺序基线，**不能**当作已复现的 AUC/L1/Greedy 强基线；
-  强基线适配属于下一轮比较准备范围。
+- 固定序 `asc`/`balanced`/`desc` 只是简单顺序基线，**不能**当作已复现的 AUC/L1/Greedy 强基线。
+  强固定题序（`fixed_auc`/`fixed_l1`/`fixed_greedy`）已按 p22 算法在 fit 分区上适配并通过合成对齐测试，
+  但**尚未在真实数据上运行**；其真实表现仍属下一轮放行范围。
+- `q(k|s,j)` 已从连乘写法改为 p2 的「两两条件分布平均」，独立题不再被重复强化；
+  EIG 与动态 Greedy 共用这一份 q。旧诊断结果是用旧 q 产出的，不能与新版混比。
+- 资源估算（15 个策略：6 条固定序 + 4 条固定 K + 2 条自适应 + 3 条零询问/全答参考）：
+  256 评价行 ≈ 3,840 episodes，仍在 5,000 上限内；强序各 40 题满跑时额外约 30,720 ASK。
+  512 行 × 15 = 7,680 episodes > 5,000，**必然截断**，因此正式对照前需先按策略裁剪或提高 episode 上限
+  并重新报备，不能默认旧额度够用。

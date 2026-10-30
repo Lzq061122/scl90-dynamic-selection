@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**165 passed**，退出码 0。逐文件覆盖：
+结果：**200 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -49,8 +49,11 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_stop_selection.py` | 6 | 约束下最省题；无解报 `infeasible` 不静默放宽；约束胜过原始奖励；`min_items=1` 强制至少问一题；评估次数等于网格 |
 | `tests/test_review_round2.py` | 9 | 批量扫描与逐步 `decide` 在含 `min_items` 时逐前缀一致；被截断前缀不全判；`Ledger.plan` 只分配完整预算；墙钟到点后矩阵调用次数停止增长；逐 episode 循环到点即退；主/次/开发工作点写进 `config.constraints`；`max_predictions` 为独立上限 |
 | `tests/test_review_round3.py` | 9 | 预计算额度在执行前检查（超限时矩阵调用 0 次）；`reserve_predictions` 的 15/16/17 边界；自适应题序逐受测者逐题检查墙钟；中断轨迹（首题后、末题前、最后一次预测）以 `partial_episodes` / `partial_asks` 单列而完整指标为 NA；拟合前已过期则不再新开拟合 |
-| `tests/test_smoke.py` | 12 | 只 fit 一次、`outer_test="not_used"`、策略齐全、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励 |
-| `tests/test_scripts.py` | 8 | 三个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告 |
+| `tests/test_smoke.py` | 15 | 只 fit 一次、`outer_test="not_used"`、策略齐全（含三条强固定序）、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励、`order_fingerprint` 与题序生成耗时入报告、强序走同一停止器与预算、强序不可用时登记而不崩溃 |
+| `tests/test_scripts.py` | 9 | 四个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标 |
+| `tests/test_q_independence.py` | 10 | 独立题在无关作答后保持自身边际（连乘旧版复现 0.9411758 的反例被击穿）；无已答=边际；完全关联塌缩到观测值；矛盾作答仍归一；top-3 平均与 `conditioning_items` 一致；0 与未答不同；稀疏表无 NaN/负权重；`q_matrix` 已答行清零 |
+| `tests/test_strong_orders.py` | 12 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
+| `tests/test_q_diagnostics.py` | 9 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数 |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -189,22 +192,49 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 - 真实数据上的校准数字见 `DIAGNOSTIC_cc0cb90.md` 第 6 节：仍标 `inner_val_only`，
   与选参共用同一批 inner，属**开发诊断**，不是独立验证。
 
+### 4.5 强固定题序与 q 修正（本轮，仅代码与合成验收）
+
+- `src/p3/strong_orders.py`：`orders_for_fit` 直接把 fit 分区交给 `p22.orders` 的
+  `rank_items_by_auc` / `l1_order_train_cv` / `greedy_order_inner`，参数沿用 `p22.config`
+  （`L1_CS`、`N_FOLDS=5`、`GREEDY_INNER_VAL_FRAC=0.20`、贪心 40 步），返回 1-based 全排列；
+  折内单类时该序不可用（默认抛 `OrderUnavailable`，烟测允许跳过并登记）。
+- 烟测新策略 `fixed_auc` / `fixed_l1` / `fixed_greedy` 复用同一预测器、同一 `q`、同一停止器、
+  同一预算与工作点，只改变提问顺序；报告新增 `config.order_fingerprint`、`config.greedy_steps`、
+  `limits.order_generation_seconds`。
+- `src/p3/assoc.py` 的 `q_for` 改为 p2 语义（互信息取至多 3 个已答项、条件分布算术平均再归一）；
+  旧连乘实现保留为 `q_for_product`，`test_q_independence.py` 用它复现 0.9411758 的反例并证明已击穿。
+- `src/p3/q_diagnostics.py` + `scripts/q_diagnostics.py`：随机 mask 探针、多类 log loss/Brier、
+  可靠性分箱、与 fit 边际的配对差，按已答题数/目标题/罕见度分层；输出不含逐人答卷。
+- 资源：强序生成是 LR/CV/贪心成本，单列计时；15 个策略时 512 行必然超过 5,000 episode 上限，
+  正式对照前需先裁剪或重新报备额度。
+- 本轮**未运行真实诊断**：强序与 q 诊断无真实数字，只有合成对齐测试与 CLI 冒烟。
+
 ## 5. 已知限制（不得当作 PASS）
 
 1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节），
    没有 512 行全量烟测、没有重复运行、没有置信区间；`fixed_balanced` / `fixed_desc`
    在 0.95 召回下不可行，方法集合不齐，因此结果表不能用于方法优劣排序。
-2. 强基线缺口未补齐：`fixed_asc/balanced/desc` 是简单固定序，不是 `p22` 的 AUC/L1/Greedy 排序复现。
-3. `λ_FN = λ_FP = c = 1` 只是机制参数：此时 `L(s) ≤ 1` 而问一题花 1，
+2. 强基线缺口本轮已补到**代码层**：`fixed_auc` / `fixed_l1` / `fixed_greedy` 复用 `p22.orders`
+   在 fit 分区上生成，并通过与 p22 逐位对齐的合成测试；但**尚未在真实数据上运行**，
+   因此仍不能对强基线作任何真实表现结论。`fixed_asc/balanced/desc` 依旧只是简单序。
+3. `q(k|s,j)` 已由连乘改为 p2 的两两条件平均（独立题不再被重复强化），EIG 与动态 Greedy 共用；
+   但第 3.1 节的诊断结果是旧 q 产出的，不能与新版混比；q 多类诊断本轮只交付模块与 CLI，
+   真实数据诊断未运行。
+4. `λ_FN = λ_FP = c = 1` 只是机制参数：此时 `L(s) ≤ 1` 而问一题花 1，
    一步动态 Greedy 的 `U ≤ 0` 属尺度必然，不能据此判断方法无收益。
-4. 单一人群、单一数据文件、单一种子、单一 λ 配置；未做多折、未做 q 表多类校准报告。
-5. 三档工作点里 `dev = 0.80/0.80` 只用于开发诊断；合成小数据上该门槛可能整体不可行
+5. 单一人群、单一数据文件、单一种子、单一 λ 配置；未做多折。
+6. 三档工作点里 `dev = 0.80/0.80` 只用于开发诊断；合成小数据上该门槛可能整体不可行
    （如实登记为 `infeasible`），单元测试用较低门槛验证机制，不代表真实门槛被放宽。
-6. 计数的物理边界：`predicted_reveals` 统计的是前缀矩阵的计算揭示，不是环境逐步 ASK；
-   两者不可相加当作总成本。
+7. 计数的物理边界：`predicted_reveals` 统计的是前缀矩阵的计算揭示，不是环境逐步 ASK；
+   两者不可相加当作总成本。强序生成（LR/CV/贪心）是第三类成本，单列在
+   `limits.order_generation_seconds`，既不是 ASK 也不是前缀揭示。
+8. 策略数从 12 增至 15 后，512 行 × 15 = 7,680 episodes 超过 5,000 上限，**必然截断**；
+   正式对照前必须先裁剪策略或重新报备 episode 额度，不能沿用旧额度直接跑。
 
 ## 6. 未做（按派单与审查禁止项）
 
 未训练 RL/DQN；未做正式多折；未大规模搜索；未修改 R0 定义或标签；未上传逐人资料；
 未从 test 选配置；未改历史代码、结果、模型、报告；未新增前端、服务或部署；
 未在放行的 256 行诊断之外追加运行、扩样或重调工作点。
+本轮（A/B 准备）未运行任何真实诊断、未重跑 256 行、未扩样、未多折；
+强固定题序与 q 诊断只在合成数据与 CLI 冒烟上验证。

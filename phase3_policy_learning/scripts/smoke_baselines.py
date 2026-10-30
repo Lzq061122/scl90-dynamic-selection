@@ -35,6 +35,7 @@ from p3.constants import (  # noqa: E402
     SMOKE_MAX_SUBJECTS,
     SMOKE_WALL_SECONDS,
     SPLIT_SEED,
+    STRONG_ORDER_GREEDY_STEPS,
     WORKPOINTS,
 )
 from p3.scoring import r0_labels  # noqa: E402
@@ -124,6 +125,12 @@ def main(argv=None) -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--csv", default=None)
     parser.add_argument("--expect-sha256", default=None, help="expected data digest")
+    parser.add_argument(
+        "--greedy-steps",
+        type=int,
+        default=STRONG_ORDER_GREEDY_STEPS,
+        help="leading greedy choices for the strong order (rest filled by fit AUC)",
+    )
 
     args = parser.parse_args(argv)
 
@@ -170,6 +177,7 @@ def main(argv=None) -> int:
         min_recall=args.min_recall,
         min_specificity=args.min_specificity,
         max_predictions=args.max_predictions,
+        greedy_steps=args.greedy_steps,
     )
 
     report["manifest"] = {

@@ -30,6 +30,7 @@ def smoke_kwargs(**overrides):
         model_params={"max_iter": 30},
         min_recall=0.5,
         min_specificity=0.5,
+        greedy_steps=3,
     )
     base.update(overrides)
     return base
@@ -78,6 +79,9 @@ def test_stop_selection_comes_from_inner_val(report):
         "fixed_asc",
         "fixed_balanced",
         "fixed_desc",
+        "fixed_auc",
+        "fixed_l1",
+        "fixed_greedy",
         "eig",
         "dynamic_greedy",
     }
@@ -159,3 +163,27 @@ def test_budget_shrinks_when_larger_than_item_count():
     X, y = synthetic(seed=6, n_rows=400)
     report = run_smoke(X, y, **smoke_kwargs(budget=200, max_subjects=10, max_episodes=10))
     assert report["config"]["budget"] == 90
+
+
+def test_report_records_the_strong_order_fingerprint(report):
+    config = report["config"]
+    assert len(config["order_fingerprint"]) == 64
+    assert config["greedy_steps"] == 3
+    assert report["limits"]["order_generation_seconds"] >= 0.0
+
+
+def test_strong_orders_replay_with_the_shared_stop_and_budget(report):
+    names = {row["policy"] for row in report["results"]}
+    for label in ("fixed_auc", "fixed_l1", "fixed_greedy"):
+        if label in names:
+            row = next(r for r in report["results"] if r["policy"] == label)
+            assert row["mean_asks"] <= 12 + 1e-9
+    assert "order_unavailable" not in report["limits"]["skipped_policies"]
+
+
+def test_unavailable_strong_orders_are_registered_not_crashed():
+    X, y = synthetic(seed=7)
+    report = run_smoke(X, y, **smoke_kwargs(strong_orders={}, max_subjects=8, max_episodes=8))
+    names = {row["policy"] for row in report["results"]}
+    assert not {"fixed_auc", "fixed_l1", "fixed_greedy"} & names
+    assert {"fixed_auc", "fixed_l1", "fixed_greedy"} <= set(report["limits"]["skipped_policies"])

@@ -135,6 +135,23 @@ def test_smoke_script_rejects_missing_data(tmp_path):
     assert code == 2
 
 
+def test_q_diagnostics_script_reports_probes(tmp_path):
+    data = write_frame(tmp_path / "data.csv", n_rows=300, seed=2)
+    out = tmp_path / "q.json"
+    module = load_script("q_diagnostics")
+    code = module.main(
+        ["--data", str(data), "--out", str(out), "--seed", "3", "--max-subjects", "8"]
+    )
+    assert code == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["result"]["scope"] == "random_mask"
+    assert report["result"]["overall"]["n"] > 0
+    assert report["result"]["by_n"]
+    assert report["split"]["outer_test"] == "not_used"
+    assert len(report["manifest"]["data_sha256"]) == 64
+    assert "probes" not in report["result"]
+
+
 def test_smoke_script_rejects_sha_mismatch(tmp_path):
     data = write_frame(tmp_path / "data.csv", n_rows=120, seed=4)
     out = tmp_path / "smoke.json"

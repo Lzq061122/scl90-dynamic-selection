@@ -9,8 +9,9 @@
 1. 受约束的部分可观察回放环境（ASK / STOP_POS / STOP_NEG）；
 2. 防泄漏的观测快照与数据隔离（split 先于 mask 与轨迹，外层 test 不读）；
 3. 真正动态的风险下降 Greedy（每状态重算 U）；
-4. 与固定序、EIG、固定 K、全阳/全阴/全答 R0 的公平对照；
-5. 先合成机制验收，再受限真实烟测。**不训练 DQN / 不做 RL**。
+4. 与固定序、强固定序（AUC/L1/Greedy）、EIG、固定 K、全阳/全阴/全答 R0 的公平对照；
+5. `q(k|s,j)` 按 p2 两两条件平均语义实现，并提供多类诊断（随机 mask 探针）；
+6. 先合成机制验收，再受限真实烟测。**不训练 DQN / 不做 RL**。
 
 ## scope
 
@@ -56,6 +57,26 @@
 - 逐步回放、批量扫描、选参评估共用 `stop.decide` 同一实现；前缀被资源截断（未达 `max_items`
   且未触发阈值）的 episode 记 incomplete，不产生强制分类。
 
+## q(k|s,j) 语义
+
+- 无已答项时 `q` 等于 fit 分区无条件边际。
+- 有已答项时，按互信息（并列取较小题号）取至多 3 个已答项，对各自的条件分布取**算术平均**再归一；
+  这是 p2 `answer_distribution` 的语义，不再使用连乘写法。
+- 旧连乘实现保留为 `q_for_product` 仅供对照，EIG 与动态 Greedy 一律使用修正后的 `q_for`。
+- 条件分布分母为 0 时回退边际；`k` 与未答（-1）严格区分。
+
+## 强固定题序（AUC / L1 / 固定 Greedy）
+
+- 三条序只在 fit 分区上生成，输入为本场 `seed` 的 fit 行；inner、outer val/test 一概不参与。
+- 算法、参数（`L1_CS`、`N_FOLDS`、`GREEDY_INNER_VAL_FRAC`）与折划分直接复用 `p22.orders`，不另写。
+- 返回 1-based 全排列，覆盖 1..n 且无缺号；Greedy 先生成 `greedy_steps=40` 题，其余按 fit AUC 序补齐，
+  并列按 fit AUC 排名与题号确定。
+- 折内只有单一类别时该序**不可用**：默认抛 `OrderUnavailable`，烟测允许跳过并登记 `order_unavailable`，
+  不伪造题序。
+- 生成指纹 `orders_fingerprint`（算法版本、fit 行数/列数、seed、贪心深度、折数、正类数、数据字节哈希）
+  写入报告 `config.order_fingerprint`；生成耗时单列 `limits.order_generation_seconds`。
+- 回放共用同一预测器、同一 `q`、同一停止器、同一预算与工作点；强序只改变提问顺序。
+
 ## 预测器与额度口径
 
 - 共同预测器 fit 分区内随机遮蔽训练（`k ∈ {0,1,5,10,20,40}` 题可见），抽样只依赖特征与种子，不读标签。
@@ -97,6 +118,13 @@
     并另报固定 fit 先验基线；不读 outer test。
 15. 预计算额度执行前检查：`max_predictions=1` 时矩阵调用为 0、`reserve_predictions` 在
     `cap = n-1 / n / n+1` 上分别拒绝、恰好接受、接受。
+16. q 语义：独立题在无关作答后保持自身边际（旧连乘的 0.9411758 反例被击穿）；无已答等于边际；
+    完全关联塌缩到观测值；矛盾作答仍归一；0 与未答不同；EIG 与动态 Greedy 使用同一份 q。
+17. 强固定题序：三条序覆盖 1..n 唯一、与 `p22.orders` 逐位对齐、组不跨折、改 fit 外数据不影响、
+    指纹随 seed/行数/贪心深度变化；回放走同一停止器与同一预算，只改变提问顺序。
+18. q 诊断：随机 mask 探针只依赖 shape 与 seed、目标题不在已答集、`n=0` 用边际、
+    多类 log loss/Brier 可手算、与 fit 边际的配对差等于均值差、分层计数守恒。
+19. 强序不可用（折内单类）时如实登记 `order_unavailable`，不伪造题序也不静默丢基线。
 
 ## failure modes
 

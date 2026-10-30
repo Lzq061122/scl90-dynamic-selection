@@ -41,6 +41,7 @@ from .constants import (
     STOP_MIN_RECALL,
     STOP_MIN_SPECIFICITY,
     STOP_THR_GRID,
+    STRONG_ORDER_GREEDY_STEPS,
     TRAIN_SEED,
     WORKPOINTS,
 )
@@ -53,6 +54,7 @@ from .split import build_splits
 from .state import empty_state
 from .stop import StopPolicy, decide
 from .stop_selection import select_constrained
+from .strong_orders import orders_fingerprint, orders_for_fit
 
 
 def terminal_reward(
@@ -510,6 +512,7 @@ def _select_per_method(
     min_recall: float,
     min_specificity: float,
     ledger: "Ledger",
+    strong_orders: dict | None = None,
 ) -> tuple[StopPolicy, dict, dict, int, object, dict]:
     """给每个方法在自己的 inner-val 前缀上、同一网格与同一约束下选工作点。
 
@@ -568,6 +571,10 @@ def _select_per_method(
         "fixed_balanced": tuple(int(v) for v in BALANCED_ORDER),
         "fixed_desc": tuple(range(X_inner.shape[1], 0, -1)),
     }
+    for key, label in (("auc", "fixed_auc"), ("l1", "fixed_l1"), ("greedy", "fixed_greedy")):
+        order = (strong_orders or {}).get(key)
+        if order is not None:
+            orders[label] = tuple(int(v) for v in order)
     per_method: dict[str, object] = {}
     calibrations: dict[str, dict] = {}
     for name, order in orders.items():
@@ -652,6 +659,8 @@ def run_smoke(
     min_recall: float | None = None,
     min_specificity: float | None = None,
     max_predictions: int | None = SMOKE_MAX_PREDICTIONS,
+    strong_orders: dict | None = None,
+    greedy_steps: int = STRONG_ORDER_GREEDY_STEPS,
 ) -> dict:
     if workpoint not in WORKPOINTS:
         raise ValueError(f"unknown workpoint: {workpoint}")
@@ -692,10 +701,13 @@ def run_smoke(
     p_neg = max(1.0 - float(fit_y.mean()), 1e-9)
 
     # 拟合本身不可中断，是软时限的最大可超时粒度；已过期则不再新开拟合。
+    order_generation_seconds = 0.0
+    order_fingerprint = None
     if ledger.wall_hit():
         ledger.stopped_by = "wall"
         model = None
         tables = None
+        strong_orders = {}
         shared_stop = StopPolicy(
             max_items=effective_budget,
             hi=STOP_HI_GRID[0],
@@ -716,6 +728,27 @@ def run_smoke(
     else:
         model = HistGradientModel.fit(fit_X, fit_y, seed=TRAIN_SEED, **(model_params or {}))
         tables = TrainAnswers(fit_X)
+
+        # 强题序只由 fit 分区生成，内部 LR/CV 与贪心同样不可中断，
+        # 因此与拟合同属软时限边界；生成后立即复查墙钟，超时则全部登记跳过。
+        if ledger.wall_hit():
+            strong_orders = {}
+        else:
+            if strong_orders is None:
+                order_started = now()
+                strong_orders = orders_for_fit(
+                    fit_X,
+                    fit_y,
+                    seed=seed,
+                    greedy_steps=int(greedy_steps),
+                    skip_unavailable=True,
+                )
+                order_generation_seconds = now() - order_started
+            else:
+                strong_orders = {key: tuple(int(v) for v in order) for key, order in strong_orders.items()}
+            order_fingerprint = orders_fingerprint(
+                fit_X, fit_y, seed=seed, greedy_steps=int(greedy_steps)
+            )
 
         def eig_chooser(state, p):
             return eig_select(state, p, model, tables)
@@ -751,6 +784,7 @@ def run_smoke(
                 min_recall=effective_recall,
                 min_specificity=effective_specificity,
                 ledger=ledger,
+                strong_orders=strong_orders,
             )
         except WallClockExpired:
             shared_stop = StopPolicy(
@@ -777,11 +811,19 @@ def run_smoke(
     X_eval, y_eval = arr_X[eval_idx], arr_y[eval_idx]
     results: list[dict] = []
 
-    for name, order in (
+    fixed_orders = [
         ("fixed_asc", tuple(range(1, 91))),
         ("fixed_balanced", tuple(int(v) for v in BALANCED_ORDER)),
         ("fixed_desc", tuple(range(90, 0, -1))),
-    ):
+    ]
+    for key, label in (("auc", "fixed_auc"), ("l1", "fixed_l1"), ("greedy", "fixed_greedy")):
+        order = (strong_orders or {}).get(key)
+        if order is None:
+            ledger.record_skip(label, "order_unavailable")
+            continue
+        fixed_orders.append((label, tuple(int(v) for v in order)))
+
+    for name, order in fixed_orders:
         chosen = stop_for(name)
         if chosen is None:
             ledger.record_skip(name, "val_infeasible")
@@ -953,6 +995,8 @@ def run_smoke(
             },
             "model_params": (model.params() if model is not None else dict(model_params or {})),
             "model_params_hash": (model.params_hash() if model is not None else None),
+            "order_fingerprint": order_fingerprint,
+            "greedy_steps": int(greedy_steps),
         },
         "diagnostics": {
             "empty_state_probability": (
@@ -1017,6 +1061,7 @@ def run_smoke(
             "reference_rows_used": int(reference_rows),
             "reference_asks_counted": False,
             "elapsed_seconds": float(elapsed),
+            "order_generation_seconds": float(order_generation_seconds),
             "stopped_by": ledger.stopped_by or "completed",
             "complete": bool(complete),
             "skipped_policies": list(ledger.skipped),
