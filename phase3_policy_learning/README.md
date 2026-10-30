@@ -49,6 +49,8 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANAL
 
 `SCL90_ANALYSIS_READY` 必须显式指向 `analysis_ready.csv`；空路径不会自动搜索其他副本。
 `audit_data.py` 支持 `--expect-sha256`，摘要不符会记为 `hard_failures` 并以退出码 1 结束。
+`smoke_baselines.py` 同样支持 `--expect-sha256`（不符即退出码 1、不写报告），并在输出 JSON 的
+`manifest` 里记录数据摘要/字节数/行数、解释器与依赖版本、`git_commit`。
 
 ## 4. 产物
 

@@ -114,6 +114,20 @@ def test_budget_1_blocks_second_ask():
         env.step(Action.ask(4))
 
 
+def test_default_budget_is_40_and_masks_the_41st_ask():
+    env = make_env()
+    assert env.budget == 40
+    for item in range(1, 41):
+        env.step(Action.ask(item))
+    assert env.state.n_answered == 40
+    with pytest.raises(ActionError):
+        env.step(Action.ask(41))
+    assert env.state.n_answered == 40
+    result = env.step(Action.stop_pos())
+    assert result.done is True and result.prediction == 1
+
+
+
 def test_environment_copies_input_array():
     values = np.zeros(N_ITEMS, dtype=np.int64)
     env = ReplayEnv(values, 0)

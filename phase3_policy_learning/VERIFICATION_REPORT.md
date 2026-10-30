@@ -31,11 +31,11 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**121 passed**，退出码 0。逐文件覆盖：
+结果：**123 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
-| `tests/test_env.py` | 18 | 0 分 vs 未答；ASK 只改一位且费用 1；bool/小数/字符串/负数/越界/重复/terminal 后拒绝且状态不变；`B=0/1/90`；最后一题后必须显式 STOP；外部数组不被污染；STOP 条件惩罚；0 题停止 |
+| `tests/test_env.py` | 19 | 0 分 vs 未答；ASK 只改一位且费用 1；bool/小数/字符串/负数/越界/重复/terminal 后拒绝且状态不变；`B=0/1/40/90`（含 `DEFAULT_BUDGET=40` 且第 41 次 ASK 被屏蔽）；最后一题后必须显式 STOP；外部数组不被污染；STOP 条件惩罚；0 题停止 |
 | `tests/test_scoring.py` | 10 | R0 与 `scl90ml.data.compute_r0_labels` 逐位对拍（400 份随机答卷）；total=70、pst 43 vs 44、因子和等于题数边界；附加 7 题只进 total/pst；混淆矩阵与 NA 语义 |
 | `tests/test_stop.py` | 9 | 预算优先；`p` 恰等 `hi/lo/thr`；预算点同时跨阈值；0 题停止；与 p21 `StopRule(mode="S3")` 全概率网格逐点对拍；与 `apply_stop` 批量对拍 |
 | `tests/test_runner.py` | 7 | 逐步执行、每步收费、终止原因记录、即时预测 |
@@ -48,7 +48,7 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_leakage.py` | 5 | 同可见前缀不同隐藏后缀/标签 → 概率、EIG、Greedy、ASK 奖励、reset 状态完全相同；state 不含行号/哈希 |
 | `tests/test_audit.py` | 10 | schema、缺列、越界、R0 对拍、SHA 不符即失败、JSON 可序列化 |
 | `tests/test_smoke.py` | 11 | 只 fit 一次、`outer_test="not_used"`、9 个策略齐全、80 组停止网格、额度上限、同 seed 确定、混淆基线按标签条件奖励、诊断字段 |
-| `tests/test_scripts.py` | 7 | 三个 CLI 入口的退出码与产物 |
+| `tests/test_scripts.py` | 8 | 三个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告 |
 
 未纳入本轮的子项（如实记录）：B 文档提到的 q 表分层校准（多类 log loss / Brier / 校准曲线）
 不在本单验收范围内，本轮未跑。
@@ -77,7 +77,7 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 ## 3. 真实受限烟测（已运行）
 
 ```powershell
-python phase3_policy_learning/scripts/smoke_baselines.py --data <analysis_ready.csv> --seed 20261030 --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 --out phase3_policy_learning/outputs/smoke --csv phase3_policy_learning/outputs/smoke.csv
+python phase3_policy_learning/scripts/smoke_baselines.py --data <analysis_ready.csv> --seed 20261030 --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --out phase3_policy_learning/outputs/smoke --csv phase3_policy_learning/outputs/smoke.csv
 ```
 
 退出码 **0**，`outputs/smoke.json` + `outputs/smoke.csv`。
@@ -89,10 +89,19 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data <analysis_ready.
 | inner-val 用于选阈值 | 256 行（80 组网格） |
 | 评估集 | `outer_val` 512 行（= `max_subjects`） |
 | 已用 ASK | 51,200 / 200,000 |
-| 用时 | 1.3 s / 7,200 s |
+| 用时 | 2.0 s / 7,200 s |
 | 停止原因 | `completed` |
 | 模型参数 hash | `95330859d0af92dff74a8b85b8e4c5095b2967684529514be2901ca3a03cca21` |
 | 选中停止器 | `hi=0.65, lo=0.02, thr=0.30, max_items=40, min_items=0` |
+
+报告内嵌 `manifest`（派单要求的数据/代码/运行时身份）：
+
+| 键 | 值 |
+| --- | --- |
+| `data_sha256` | `0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c`（与 `--expect-sha256` 一致） |
+| `data_bytes` / `data_rows` | 5,449,052 / 14,371 |
+| `python_version` / `platform` / `numpy_version` / `sklearn_version` | 3.14.7 / Windows-11-10.0.26300 / 2.5.2 / 1.9.1 |
+| `git_commit` | 生成时 HEAD（须与提交后再核对一次） |
 
 策略对照（评估集 512 例，`λ_FN=λ_FP=1`，`c=1`，`B=40`）：
 

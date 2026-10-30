@@ -120,6 +120,10 @@ def test_smoke_script_produces_json_and_csv(tmp_path):
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["test_partition_used"] is False
     assert report["results"]
+    assert len(report["manifest"]["data_sha256"]) == 64
+    assert report["manifest"]["data_bytes"] > 0
+    assert report["manifest"]["python_version"]
+    assert "git_commit" in report["manifest"]
     assert csv_out.is_file()
     header = csv_out.read_text(encoding="utf-8").splitlines()[0]
     assert header.startswith("policy,n_episodes,mean_reward")
@@ -129,3 +133,28 @@ def test_smoke_script_rejects_missing_data(tmp_path):
     module = load_script("smoke_baselines")
     code = module.main(["--data", str(tmp_path / "nope.csv"), "--out", str(tmp_path / "s.json")])
     assert code == 2
+
+
+def test_smoke_script_rejects_sha_mismatch(tmp_path):
+    data = write_frame(tmp_path / "data.csv", n_rows=120, seed=4)
+    out = tmp_path / "smoke.json"
+    module = load_script("smoke_baselines")
+    code = module.main(
+        [
+            "--data",
+            str(data),
+            "--out",
+            str(out),
+            "--max-subjects",
+            "4",
+            "--max-episodes",
+            "4",
+            "--max-iter",
+            "10",
+            "--expect-sha256",
+            "0" * 64,
+        ]
+    )
+    assert code == 1
+    assert not out.exists()
+

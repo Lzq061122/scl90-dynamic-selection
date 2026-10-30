@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import platform
+import subprocess
 import sys
 from pathlib import Path
 
@@ -50,6 +52,42 @@ CSV_FIELDS = [
 ]
 
 
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _package_version(name: str) -> str | None:
+    from importlib import metadata
+
+    try:
+        return metadata.version(name)
+    except metadata.PackageNotFoundError:
+        return None
+
+
+def _git_commit() -> str | None:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=_REPO,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() or None
+
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="SCL-90 Phase3 constrained real smoke test")
     parser.add_argument("--data", required=True)
@@ -64,12 +102,21 @@ def main(argv=None) -> int:
     parser.add_argument("--max-iter", type=int, default=None, help="override model iterations (diagnostics only)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--csv", default=None)
+    parser.add_argument("--expect-sha256", default=None, help="expected data digest")
+
     args = parser.parse_args(argv)
 
     target = Path(args.data)
     if not target.is_file():
         print(f"[smoke] data file not found: {target}", file=sys.stderr)
         return 2
+
+    digest = _sha256(target)
+    if args.expect_sha256 is not None:
+        expected = args.expect_sha256.strip().lower()
+        if digest != expected:
+            print(f"[smoke][FAIL] sha256 mismatch: expected {expected}, got {digest}", file=sys.stderr)
+            return 1
 
     import pandas as pd
 
@@ -99,6 +146,18 @@ def main(argv=None) -> int:
         budget=args.budget,
         model_params=params,
     )
+
+    report["manifest"] = {
+        "data_path": str(target),
+        "data_bytes": target.stat().st_size,
+        "data_sha256": digest,
+        "data_rows": int(X.shape[0]),
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "numpy_version": np.__version__,
+        "sklearn_version": _package_version("scikit-learn"),
+        "git_commit": _git_commit(),
+    }
 
     write_json(report, args.out)
     if args.csv:
