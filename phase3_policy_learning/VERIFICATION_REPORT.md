@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**210 passed**（198.88 s），退出码 0。逐文件覆盖：
+结果：**224 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -50,7 +50,8 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_review_round2.py` | 9 | 批量扫描与逐步 `decide` 在含 `min_items` 时逐前缀一致；被截断前缀不全判；`Ledger.plan` 只分配完整预算；墙钟到点后矩阵调用次数停止增长；逐 episode 循环到点即退；主/次/开发工作点写进 `config.constraints`；`max_predictions` 为独立上限 |
 | `tests/test_review_round3.py` | 9 | 预计算额度在执行前检查（超限时矩阵调用 0 次）；`reserve_predictions` 的 15/16/17 边界；自适应题序逐受测者逐题检查墙钟；中断轨迹（首题后、末题前、最后一次预测）以 `partial_episodes` / `partial_asks` 单列而完整指标为 NA；拟合前已过期则不再新开拟合 |
 | `tests/test_smoke.py` | 15 | 只 fit 一次、`outer_test="not_used"`、策略齐全（含三条强固定序）、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励、`order_fingerprint` 与题序生成耗时入报告、强序走同一停止器与预算、强序不可用时登记而不崩溃 |
-| `tests/test_scripts.py` | 10 | 四个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标；`smoke_baselines.py` 在剔除 `PYTHONPATH` 的干净子进程里也能导入（曾漏加 `p22` 等路径而启动即退） |
+| `tests/test_scripts.py` | 12 | 五个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标；`smoke_baselines.py` 在剔除 `PYTHONPATH` 的干净子进程里也能导入（曾漏加 `p22` 等路径而启动即退）；配对分析对拍通过才写结果、对拍失败退出码 1 且不写 |
+| `tests/test_paired.py` | 12 | 证据读取拒绝重复/缺字段 ID；组作为抽样单位（组内记录一起进出）；常数差与全零差的已知结果；同 seed 确定性；缺类 draw 记 `draws_invalid` 且区间为 `NA` 而非 0；混合标签组不拆分并标 `stratified=false`；个体级只作敏感性；输入文件哈希前后不变；全样本缺类时指标为 `NA` |
 | `tests/test_bounded_run.py` | 2 | 进程级超时包装：长命令到点被终止并记 `timed_out=true`、`exit_code=124`；快命令不误报 |
 | `tests/test_report_fields.py` | 4 | 结果表字段：`role` 区分五主比较与辅助、`n_subjects`、`median/p95`、`tp/fn/tn/fp`、`zero_ask_rate`、`hit_budget_rate` 与 `constraints` 一致 |
 | `tests/test_q_independence.py` | 10 | 独立题在无关作答后保持自身边际（连乘旧版复现 0.9411758 的反例被击穿）；无已答=边际；完全关联塌缩到观测值；矛盾作答仍归一；top-3 平均与 `conditioning_items` 一致；0 与未答不同；稀疏表无 NaN/负权重；`q_matrix` 已答行清零 |
@@ -238,6 +239,25 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
   `dynamic_greedy` 在 inner 无可行配置（`val_infeasible`），其余三条各缺一项。
   完整表与边界见 `phase3_policy_learning/DIAGNOSTIC_1e338b9.md`，本报告不重复。
 
+## 4.7 配对区间分析：事实边界（未产生真实区间）
+
+对应裁定 `reviews/REVIEW_eda3947_PAIRED_SCOPE.md`（`bb4c45e`）。先核对原运行产物：
+
+- `outputs/smoke-1e338b9/` 只有 `report.json`（178,750 B，`results` 为每策略一行聚合）、
+  `results.csv`（13 行）、`bound.json`、首次 import 失败记录；无 `.pkl`/`.npy`/模型/前缀概率缓存。
+- `save_model` 只在 `src/p3/cache.py` 定义，**没有任何脚本调用**；`model_params_hash` 是哈希，
+  不是可加载对象。
+- `calibration` 只存分层聚合，不含逐人概率。
+
+因此逐人向量与模型**均未落盘**，按裁定第 4 节属于「均未保存 → 交付缺口」，
+不重新 fit 冒充原产物、不用聚合表反推配对。缺口与证据收集方案见
+`phase3_policy_learning/EVIDENCE_GAP_eda3947.md`。
+
+本轮交付的是**后处理工具**（未在真实数据上产生区间）：
+`src/p3/paired.py`（组级分层 bootstrap、对拍、无效 draw 计数、个体级敏感性）与
+`scripts/paired_analysis.py`（对拍失败退出码 1、输出只含聚合），配套 14 项测试。
+工具在合成证据上验证；真实 2,000 draw 等待逐人证据与单独放行。
+
 ## 5. 已知限制（不得当作 PASS）
 
 1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节与 4.6 节），
@@ -259,6 +279,9 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
    `limits.order_generation_seconds`，既不是 ASK 也不是前缀揭示。
 8. 策略数从 12 增至 15 后，512 行 × 15 = 7,680 episodes 超过 5,000 上限，**必然截断**；
    正式对照前必须先裁剪策略或重新报备 episode 额度，不能沿用旧额度直接跑。
+9. EIG 与 fixed_auc 的**配对区间尚不存在**：原运行只落盘聚合，逐人向量与模型都没有保存。
+   两方法当前的差异只有点估计（召回 −0.025、特异 +0.044，平均题数 +0.10），
+   其区间宽度、是否跨零都未知，不能据此说任何一方"更好"或"更差"。
 
 ## 6. 未做（按派单与审查禁止项）
 
@@ -267,3 +290,5 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 未在放行的 256 行诊断之外追加运行、扩样或重调工作点。
 本轮（`83f6832`）只执行了裁定允许的一次 q 诊断与一次 256 行主对照，
 没有扩到 512 行、没有多折、没有按结果回调配置；`smoke-cc0cb90/` 旧产物保留未覆盖。
+配对分析只交付后处理工具：**未运行真实 2,000 draw**、未重新拟合、未补跑第二 seed、
+未执行 secondary 真实补充、未做取证回放（缺少可加载模型这一前提）。

@@ -39,6 +39,14 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 13. `src/p3/q_diagnostics.py`：多类 q 诊断（log loss / Brier / 可靠性分箱 / 与 fit 边际的配对差），
     策略无关的随机 mask 探针路径，按已答题数与罕见度分层；`overall` 另报
     `n_unique_states` / `n_subjects` / `independent_units="subject"`，重复状态不当作独立人群。
+14. `src/p3/paired.py` + `scripts/paired_analysis.py`：冻结的一对方法（EIG 与 fixed_auc）的
+    组级配对 bootstrap 后处理。输入是本地私有逐人证据文件，先逐项对拍原聚合，
+    再按"完全作答模式组 / 同人组"整组重采样（组内记录一起进出、缺类 draw 记无效不填 0），
+    个体级重采样只作敏感性。**本模块不训练、不重选阈值、不生成题序**。
+
+    当前缺口：`outputs/smoke-1e338b9/` 只落盘聚合（`report.json` 的 `results` 是每策略一行，
+    `results.csv` 13 行），没有逐人向量、没有模型文件，`save_model` 从未被脚本调用。
+    因此配对区间**无法**从现有产物生成，详见 `EVIDENCE_GAP_eda3947.md`。
 
 ## 2. 契约摘要
 
@@ -99,6 +107,15 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3
 `--workpoint` 选 `primary`/`secondary`/`dev`，`--min-recall`/`--min-specificity` 可显式覆盖，
 `--max-predictions` 给 inner-val 预计算揭示设独立上限。
 
+配对区间分析（后处理，需要本地逐人证据文件；当前尚无该文件）：
+
+```powershell
+python phase3_policy_learning/scripts/paired_analysis.py --evidence phase3_policy_learning/outputs/evidence-replay/rows.json --out phase3_policy_learning/outputs/paired.json --draws 2000 --seed 20261031 --expect-a 114,6,111,25,1431 --expect-b 117,3,105,31,1405 --individual-sensitivity
+```
+
+`--expect-a` / `--expect-b` 是 `tp,fn,tn,fp,total_asks`；对拍不上直接退出码 1 且不写结果。
+输出只含聚合与区间，不写逐人行。
+
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
@@ -111,6 +128,8 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3
   `median_asks`/`p90_asks`/`p95_asks`、`zero_ask_rate`、`hit_budget_rate`、`n_subjects`。
 - `outputs/q_diagnostics.json`：q 的多类诊断（`scope="random_mask"`），
   仅聚合指标，不含逐人答卷。
+- `outputs/paired.json`：组级配对 bootstrap 的点估计、百分位区间、有效/无效 draw 数与组大小分布。
+  现有 `outputs/smoke-1e338b9/` **不足以**生成它（只有聚合、没有逐人向量与模型）。
 - `outputs/` 已被 `.gitignore` 忽略，不进入提交。
 
 ## 5. 结论边界

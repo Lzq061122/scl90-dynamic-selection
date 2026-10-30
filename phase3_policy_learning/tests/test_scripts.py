@@ -195,3 +195,63 @@ def test_smoke_script_rejects_sha_mismatch(tmp_path):
     assert code == 1
     assert not out.exists()
 
+
+def _evidence_payload():
+    rows = [
+        {"subject": "a1", "group": "g1", "label": 1, "pred_a": 1, "asks_a": 5, "pred_b": 1, "asks_b": 4},
+        {"subject": "a2", "group": "g1", "label": 1, "pred_a": 1, "asks_a": 3, "pred_b": 1, "asks_b": 2},
+        {"subject": "a3", "group": "g2", "label": 0, "pred_a": 0, "asks_a": 6, "pred_b": 1, "asks_b": 5},
+    ]
+    return {"method_a": "eig", "method_b": "fixed_auc", "rows": rows}
+
+
+def test_paired_script_reports_intervals_without_rows(tmp_path):
+    evidence = tmp_path / "evidence.json"
+    evidence.write_text(json.dumps(_evidence_payload()), encoding="utf-8")
+    out = tmp_path / "paired.json"
+    module = load_script("paired_analysis")
+    code = module.main(
+        [
+            "--evidence",
+            str(evidence),
+            "--out",
+            str(out),
+            "--draws",
+            "50",
+            "--expect-a",
+            "2,0,1,0,14",
+            "--expect-b",
+            "2,0,0,1,11",
+        ]
+    )
+    assert code == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["result"]["post_hoc"] is True
+    assert report["evidence"]["frozen_aggregate_checked"] is True
+    assert report["result"]["units"] == "group"
+    assert "rows" not in report["evidence"]
+    assert report["result"]["point"]["eig"]["tp"] == 2
+
+
+def test_paired_script_stops_when_frozen_aggregate_differs(tmp_path):
+    evidence = tmp_path / "evidence.json"
+    evidence.write_text(json.dumps(_evidence_payload()), encoding="utf-8")
+    out = tmp_path / "paired.json"
+    module = load_script("paired_analysis")
+    code = module.main(
+        [
+            "--evidence",
+            str(evidence),
+            "--out",
+            str(out),
+            "--draws",
+            "10",
+            "--expect-a",
+            "2,1,1,0,14",
+            "--expect-b",
+            "2,0,0,1,11",
+        ]
+    )
+    assert code == 1
+    assert not out.exists()
+
