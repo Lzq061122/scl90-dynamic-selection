@@ -1,0 +1,124 @@
+"""受限真实烟测入口。
+
+用法：
+    python phase3_policy_learning/scripts/smoke_baselines.py \
+        --data <analysis_ready.csv> --seed 20261030 \
+        --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 \
+        --out <smoke.json> [--csv <smoke.csv>] [--expect-sha256 <digest>]
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+_HERE = Path(__file__).resolve()
+_PHASE3 = _HERE.parents[1]
+_REPO = _HERE.parents[2]
+sys.path.insert(0, str(_PHASE3 / "src"))
+sys.path.insert(0, str(_REPO / "src"))
+
+from p3.audit import write_json  # noqa: E402
+from p3.constants import (  # noqa: E402
+    DEFAULT_BUDGET,
+    ITEM_COLS,
+    SMOKE_MAX_ASKS,
+    SMOKE_MAX_EPISODES,
+    SMOKE_MAX_SUBJECTS,
+    SMOKE_WALL_SECONDS,
+    SPLIT_SEED,
+)
+from p3.scoring import r0_labels  # noqa: E402
+from p3.smoke import run_smoke  # noqa: E402
+
+CSV_FIELDS = [
+    "policy",
+    "n_episodes",
+    "mean_reward",
+    "mean_asks",
+    "p90_asks",
+    "recall",
+    "specificity",
+    "ppv",
+    "npv",
+    "balanced_accuracy",
+    "stop_reasons",
+]
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="SCL-90 Phase3 constrained real smoke test")
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--seed", type=int, default=SPLIT_SEED)
+    parser.add_argument("--max-subjects", type=int, default=SMOKE_MAX_SUBJECTS)
+    parser.add_argument("--max-episodes", type=int, default=SMOKE_MAX_EPISODES)
+    parser.add_argument("--max-asks", type=int, default=SMOKE_MAX_ASKS)
+    parser.add_argument("--wall-seconds", type=float, default=SMOKE_WALL_SECONDS)
+    parser.add_argument("--budget", type=int, default=DEFAULT_BUDGET)
+    parser.add_argument("--lambda-fn", type=float, default=1.0)
+    parser.add_argument("--lambda-fp", type=float, default=1.0)
+    parser.add_argument("--max-iter", type=int, default=None, help="override model iterations (diagnostics only)")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--csv", default=None)
+    args = parser.parse_args(argv)
+
+    target = Path(args.data)
+    if not target.is_file():
+        print(f"[smoke] data file not found: {target}", file=sys.stderr)
+        return 2
+
+    import pandas as pd
+
+    frame = pd.read_csv(target, encoding="utf-8-sig")
+    missing = [c for c in ITEM_COLS if c not in frame.columns]
+    if missing:
+        print(f"[smoke][FAIL] missing item columns: {','.join(missing)}", file=sys.stderr)
+        return 1
+
+    X = frame[list(ITEM_COLS)].to_numpy(dtype=np.int64, copy=False)
+    if X.min() < 0 or X.max() > 4:
+        print("[smoke][FAIL] item values outside 0-4", file=sys.stderr)
+        return 1
+    y = r0_labels(X)
+
+    params = {"max_iter": args.max_iter} if args.max_iter else None
+    report = run_smoke(
+        X,
+        y,
+        seed=args.seed,
+        max_subjects=args.max_subjects,
+        max_episodes=args.max_episodes,
+        max_asks=args.max_asks,
+        wall_seconds=args.wall_seconds,
+        lambda_fn=args.lambda_fn,
+        lambda_fp=args.lambda_fp,
+        budget=args.budget,
+        model_params=params,
+    )
+
+    write_json(report, args.out)
+    if args.csv:
+        csv_path = Path(args.csv)
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        with csv_path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=CSV_FIELDS)
+            writer.writeheader()
+            for row in report["results"]:
+                payload = {k: row[k] for k in CSV_FIELDS if k != "stop_reasons"}
+                payload["stop_reasons"] = str(row["stop_reasons"])
+                writer.writerow(payload)
+
+    limits = report["limits"]
+    print(
+        f"[smoke] episodes={limits['episodes_used']} asks={limits['asks_used']} "
+        f"stopped_by={limits['stopped_by']} elapsed={limits['elapsed_seconds']:.1f}s out={args.out}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
