@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -131,6 +133,20 @@ def test_smoke_script_produces_json_and_csv(tmp_path):
     assert csv_out.is_file()
     header = csv_out.read_text(encoding="utf-8").splitlines()[0]
     assert header.startswith("policy,role,n_episodes,n_subjects,partial_episodes")
+
+
+def test_smoke_script_imports_in_a_clean_process(tmp_path):
+    """独立进程没有 pytest 的 sys.path，脚本事先自己铺好 p22/p21 路径。"""
+    script = Path(__file__).resolve().parents[1] / "scripts" / "smoke_baselines.py"
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    proc = subprocess.run(
+        [sys.executable, str(script), "--help"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr[-2000:]
 
 
 def test_smoke_script_rejects_missing_data(tmp_path):

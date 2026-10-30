@@ -23,6 +23,9 @@ _PHASE3 = _HERE.parents[1]
 _REPO = _HERE.parents[2]
 sys.path.insert(0, str(_PHASE3 / "src"))
 sys.path.insert(0, str(_REPO / "src"))
+# 强题序复用 p22，p22 又依赖 p21 的常量；独立进程运行不会继承 pytest 的 sys.path。
+for _extra in ("phase2_1_stop_audit", "phase2_cost_sensitive", "phase2_2_fair_baseline"):
+    sys.path.insert(0, str(_REPO / _extra / "src"))
 
 from p3.audit import write_json  # noqa: E402
 from p3.constants import (  # noqa: E402
