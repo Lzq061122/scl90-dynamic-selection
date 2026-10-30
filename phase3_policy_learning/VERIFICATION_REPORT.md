@@ -77,7 +77,32 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 
 ## 3. 真实受限烟测
 
-**本轮未运行**（审查明确不授权重跑）。上一轮结果记录如下，仅作为整改前基线：
+### 3.1 放行的一次诊断（代码 `cc0cb90`，已完成）
+
+限定复核（`REVIEW_cc0cb90.md`）放行一次 256 行诊断，已于代码 `cc0cb90` 上执行：
+
+| 项 | 值 |
+| --- | --- |
+| 退出码 / 墙钟 | 0 / 3,316.8 s（上限 7,200 s） |
+| `stopped_by` / `complete` | `completed` / `true` |
+| 评价受测者（抽样 / 执行） | 256 / 256 |
+| episode / `asks_used` / `predicted_reveals` | 2,560 / 33,814 / 87,040 |
+| `partial_episodes` / `partial_asks` | 0 / 0 |
+| 空状态概率 vs fit 先验 | 0.43854519939188397 = 0.43854519939188397 |
+| 模型参数 hash | `94166ad125f9326a3973706bb159a173ea643fcb22b1a6a00ad481b610b20aa6` |
+| `skipped_policies` | `fixed_balanced`、`fixed_desc`（0.95 召回下无可行配置） |
+
+自适应方法恢复工作：`eig` 用 4.05 题（召回 0.9417 / 特异 0.8162）、
+`dynamic_greedy` 用 6.38 题（0.9667 / 0.8015）；校准 Brier 0.114 / 0.129，
+固定 fit 先验基线 0.244。
+
+完整命令、逐方法选参、结果表、校准与口径说明见 `DIAGNOSTIC_cc0cb90.md`。
+该诊断只检查管线与校准，**不构成方法优劣、强基线或正式实验结论**；
+`fixed_balanced` / `fixed_desc` 不可行是预注册约束下的合法输出，未降门槛补跑。
+
+### 3.2 整改前基线（历史，不可与当前口径比较）
+
+上一轮结果记录如下，仅作为整改前基线：
 
 | 项 | 值（整改前，已不再代表当前实现） |
 | --- | --- |
@@ -161,11 +186,14 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
   `calibration.fit_prior_baseline`（Brier / log loss），不把「同集最优常数」冒充 fit 基线。
 - 作用域标注 `calibration.scope = "inner_val_only"`：这些数字是**开发诊断**，
   同一批 inner 数据同时用于选参，不能当作外部验证证据；outer test 全程不读。
-- 本轮未在真实数据上产出新校准结论（真实烟测未获授权重跑）。
+- 真实数据上的校准数字见 `DIAGNOSTIC_cc0cb90.md` 第 6 节：仍标 `inner_val_only`，
+  与选参共用同一批 inner，属**开发诊断**，不是独立验证。
 
 ## 5. 已知限制（不得当作 PASS）
 
-1. 真实烟测未在本轮重跑，第 3 节表格是整改前基线，**不能代表当前实现**。
+1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节），
+   没有 512 行全量烟测、没有重复运行、没有置信区间；`fixed_balanced` / `fixed_desc`
+   在 0.95 召回下不可行，方法集合不齐，因此结果表不能用于方法优劣排序。
 2. 强基线缺口未补齐：`fixed_asc/balanced/desc` 是简单固定序，不是 `p22` 的 AUC/L1/Greedy 排序复现。
 3. `λ_FN = λ_FP = c = 1` 只是机制参数：此时 `L(s) ≤ 1` 而问一题花 1，
    一步动态 Greedy 的 `U ≤ 0` 属尺度必然，不能据此判断方法无收益。
@@ -179,4 +207,4 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 
 未训练 RL/DQN；未做正式多折；未大规模搜索；未修改 R0 定义或标签；未上传逐人资料；
 未从 test 选配置；未改历史代码、结果、模型、报告；未新增前端、服务或部署；
-未重跑真实烟测。
+未在放行的 256 行诊断之外追加运行、扩样或重调工作点。
