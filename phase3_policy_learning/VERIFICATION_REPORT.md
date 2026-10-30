@@ -1,9 +1,9 @@
 # Phase3 验证报告（机制层与真实层分开）
 
-生成时间：整改第二轮，工作树 `scl90-phase3-dev`，分支 `dev/phase3-constrained-replay`，
+生成时间：整改第三轮，工作树 `scl90-phase3-dev`，分支 `dev/phase3-constrained-replay`，
 基线 `bfc698de784e6a144a45070254388a81caa6a8d6`。
 
-结论先行：**机制层全过（156 项）；真实层按审查顺序整改了资源额度、墙钟硬检查、截断隔离、
+结论先行：**机制层全过（165 项）；真实层按审查顺序整改了资源额度、墙钟硬检查、截断隔离、
 遮蔽预测器、约束式选参与校准接入，真实烟测本轮未获授权、未重跑，因此不宣称 Phase3 存在学习收益。**
 
 ## 0. 环境
@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**156 passed**，退出码 0。逐文件覆盖：
+结果：**165 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -48,6 +48,7 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_calibration.py` | 7 | Brier/log loss/可靠性分箱；按题数分层与边际基线；空输入 |
 | `tests/test_stop_selection.py` | 6 | 约束下最省题；无解报 `infeasible` 不静默放宽；约束胜过原始奖励；`min_items=1` 强制至少问一题；评估次数等于网格 |
 | `tests/test_review_round2.py` | 9 | 批量扫描与逐步 `decide` 在含 `min_items` 时逐前缀一致；被截断前缀不全判；`Ledger.plan` 只分配完整预算；墙钟到点后矩阵调用次数停止增长；逐 episode 循环到点即退；主/次/开发工作点写进 `config.constraints`；`max_predictions` 为独立上限 |
+| `tests/test_review_round3.py` | 9 | 预计算额度在执行前检查（超限时矩阵调用 0 次）；`reserve_predictions` 的 15/16/17 边界；自适应题序逐受测者逐题检查墙钟；中断轨迹（首题后、末题前、最后一次预测）以 `partial_episodes` / `partial_asks` 单列而完整指标为 NA；拟合前已过期则不再新开拟合 |
 | `tests/test_smoke.py` | 12 | 只 fit 一次、`outer_test="not_used"`、策略齐全、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励 |
 | `tests/test_scripts.py` | 8 | 三个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告 |
 
@@ -104,9 +105,12 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 ### 4.1 资源额度与退出原因（阻断一）
 
 - 新增 `Ledger`：`asks` / `episodes` / `predicted_reveals` 三类计数各自独立，
-  `predicted_reveals` 另有独立上限 `max_predictions`；**每个策略执行前**按剩余额度
-  分配**完整预算** `(episodes, budget)`，剩余 ASK 不够一整条预算即放弃该方法，
+  `predicted_reveals` 另有独立上限 `max_predictions`（默认冻结为 `200000`）；
+  **每个策略执行前**按剩余额度分配**完整预算** `(episodes, budget)`，剩余 ASK 不够一整条预算即放弃该方法，
   不缩短策略预算。
+- **执行前预留**：`Ledger.reserve_predictions(n)` 先判断 `predicted_reveals + n` 是否超限，
+  够才累加；不够直接判 `predictions` 停止并且**不构造、不预测**。因此 `cap=1` 时整块矩阵调用为 0，
+  而不是先算完 16 次揭示再报超限。所有批量路径（选参前缀、固定序、固定 K）都走同一预留。
 - `stopped_by ∈ {asks, episodes, wall, predictions, completed}`，且 `complete` 只在完全没有截断时为真；
   被额度跳过的策略登记在 `skipped_policies`，`val_infeasible` 只登记方法、不改全局停止原因。
 - 口径：
@@ -115,12 +119,15 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
   - `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used` 单列，
     `reference_asks_counted=false`，不冒充环境 ASK；
   - `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分开报告；
-  - `partial_episodes`：被资源截断、未走完预算的 episode，不进入任何完整指标。
-- 墙钟用可注入 `clock`，在拟合前、每方法、每受测者、每题、每次有界矩阵调用前后检查；
+  - `partial_episodes` / `partial_asks`：被资源截断、未走完预算的 episode 及其已揭示题数，
+    以 `prediction=-1`、`complete=false` 保留在 run 里，不进入任何完整指标。
+- 墙钟用可注入 `clock`，在拟合前后、每方法、每受测者、每题、每次选题调用与每次有界矩阵调用前后检查；
+  自适应题序生成（`_adaptive_probability_matrix`）内部同样逐受测者逐题检查，
   到点用 `WallClockExpired` 中止，**不再开启下一次调用**。拟合本身不可中断，
-  是软时限的最大可超时粒度。
-- 回归用例 `tests/test_limits.py`（3 类上限）与 `tests/test_review_round2.py`
-  （`plan` 只给完整预算、假时钟断言矩阵调用次数停止增长、逐 episode 循环到点即退）。
+  是软时限的最大可超时粒度；若进入拟合前就已到期，直接返回中止报告，不新开拟合。
+- 回归用例 `tests/test_limits.py`（3 类上限）、`tests/test_review_round2.py`
+  （`plan` 只给完整预算、假时钟断言矩阵调用次数停止增长、逐 episode 循环到点即退）
+  与 `tests/test_review_round3.py`（执行前预留、自适应内部截止、partial 计数、拟合前早退）。
 
 ### 4.2 遮蔽预测器与空状态先验（阻断二，前半）
 

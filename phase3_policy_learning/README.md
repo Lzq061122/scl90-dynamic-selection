@@ -45,13 +45,16 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 - 额度口径互相独立：
   - `asks_used`：评估阶段真实揭示事件（含固定序/固定 K 的批量揭示）；
   - `predicted_reveals`：inner-val 选参与敏感性对照的前缀计算，另有独立上限 `max_predictions`
-    （`None` 表示不设上限）；
+    （默认 `200000`）；上限在**预测之前**预留，不够就整块拒绝，绝不先算后判；
   - `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used`：全答参考成本，
     `reference_asks_counted = false`，不冒充环境 ASK；
   - `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分别报告；
-  - `partial_episodes`：被资源截断、未走完策略预算的 episode，单列且不进入任何完整指标。
+  - `partial_episodes` / `partial_asks`：被资源截断、未走完策略预算的 episode 及其已揭示题数，
+    单列且不进入任何完整指标。
 - 额度只按**完整预算**分配：剩余 ASK 不够一条完整预算时放弃该方法并记 `stopped_by="asks"`，
   不缩短策略预算、不把强制分类伪装成完整轨迹。
+- 墙钟在拟合前后、每方法、每受测者、每题、每次选题与矩阵调用前后检查；自适应题序生成内部同样检查。
+  拟合本身不可中断（软时限最大粒度）；进入拟合前已到期则直接返回中止报告，不新开拟合。
 
 完整契约见 `SPEC.md`。
 
@@ -67,7 +70,7 @@ python phase3_policy_learning/scripts/verify_environment.py --out phase3_policy_
 
 python phase3_policy_learning/scripts/audit_data.py --data "$env:SCL90_ANALYSIS_READY" --out phase3_policy_learning/outputs/audit
 
-python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 --out phase3_policy_learning/outputs/smoke
+python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 512 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --out phase3_policy_learning/outputs/smoke
 ```
 
 `SCL90_ANALYSIS_READY` 必须显式指向 `analysis_ready.csv`；空路径不会自动搜索其他副本。

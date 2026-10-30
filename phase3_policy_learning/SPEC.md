@@ -61,15 +61,18 @@
 - 共同预测器 fit 分区内随机遮蔽训练（`k ∈ {0,1,5,10,20,40}` 题可见），抽样只依赖特征与种子，不读标签。
 - 未答任何题（全缺失行）统一返回 fit 集阳性率先验；单条与批量预测一致。
 - 额度分三类计数：`asks_used`（真实揭示）、`predicted_reveals`（选参与敏感性前缀计算，
-  另有独立上限 `max_predictions`，`None` 表示不设上限）、
+  另有独立上限 `max_predictions`，默认冻结为 `200000`）、
   `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used`（全答参考成本，
   `reference_asks_counted = false`，不计入 `max_asks`）。
+- `max_predictions` 是**执行前预留**：`reserve_predictions(n)` 先判 `predicted_reveals + n`
+  是否超限，够才累加并允许预测；不够则整块拒绝，矩阵调用次数为 0。
 - `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分别报告；
-  `partial_episodes` 单列被截断的 episode，不进入完整指标。
+  `partial_episodes` / `partial_asks` 单列被截断的 episode 及其已揭示题数，不进入完整指标。
 - 每策略**执行前**分配**完整预算** `(episodes, budget)`；剩余 ASK 不够一条完整预算时放弃该方法，
   不缩短策略预算。到上限即停后续工作，
   `stopped_by ∈ {asks, episodes, wall, predictions, completed}`，被跳过的策略登记在 `skipped_policies`。
-- 墙钟在每个方法、每个受测者、每题、每次有界矩阵调用前后检查；到期不开启下一次工作。
+- 墙钟在每个方法、每个受测者、每题、每次选题与每次有界矩阵调用前后检查；自适应题序生成内部同样检查。
+  到期不开启下一次工作；进入拟合前已到期则直接返回中止报告，不新开拟合。
   拟合本身不可中断，是软时限的最大可超时粒度。
 
 ## 验收（机制层）
@@ -87,10 +90,13 @@
 11. 约束式选参：不可行时不静默放宽（`status="infeasible"`）；`min_items=1` 时工作点至少问一题；
     主/次/开发三档工作点可从 `config.constraints` 读出。
 12. 截断隔离：资源中断与策略预算终止分开；不完整 episode 的分类与奖励不进完整指标，
-    另有 `partial_episodes` 计数。
-13. 墙钟到点后不再调用矩阵预测（假时钟断言调用次数停止增长，不只断言 `stopped_by`）。
+    另有 `partial_episodes` / `partial_asks` 计数（中断行保留为 `prediction=-1`、`complete=false`）。
+13. 墙钟到点后不再调用矩阵预测或选题（假时钟断言调用次数停止增长，不只断言 `stopped_by`）；
+    自适应题序生成内部同样受检；拟合前已到期不得新开拟合。
 14. 校准诊断接在 fit/inner 路径上，输出按题数分层的 Brier/log loss/可靠性分箱，
     并另报固定 fit 先验基线；不读 outer test。
+15. 预计算额度执行前检查：`max_predictions=1` 时矩阵调用为 0、`reserve_predictions` 在
+    `cap = n-1 / n / n+1` 上分别拒绝、恰好接受、接受。
 
 ## failure modes
 

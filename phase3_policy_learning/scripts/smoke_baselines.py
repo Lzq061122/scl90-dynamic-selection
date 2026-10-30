@@ -31,6 +31,7 @@ from p3.constants import (  # noqa: E402
     ITEM_COLS,
     SMOKE_MAX_ASKS,
     SMOKE_MAX_EPISODES,
+    SMOKE_MAX_PREDICTIONS,
     SMOKE_MAX_SUBJECTS,
     SMOKE_WALL_SECONDS,
     SPLIT_SEED,
@@ -115,7 +116,10 @@ def main(argv=None) -> int:
         "--min-specificity", type=float, default=None, help="override workpoint specificity"
     )
     parser.add_argument(
-        "--max-predictions", type=int, default=None, help="cap on inner-val precomputed reveals"
+        "--max-predictions",
+        type=int,
+        default=SMOKE_MAX_PREDICTIONS,
+        help="cap on precomputed prefix reveals (independent of the ASK budget)",
     )
     parser.add_argument("--out", required=True)
     parser.add_argument("--csv", default=None)
