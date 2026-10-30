@@ -1,0 +1,25 @@
+{
+  "source_commit": "f1a462d7fbf93de4e07f67b1e889fbfaef822565",
+  "method": "exact synthetic independence table; no real data",
+  "marginal": [
+    0.800000011920929,
+    0.20000000298023224,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "empirical_conditional": [
+    0.8,
+    0.2,
+    0,
+    0,
+    0
+  ],
+  "implemented_q": [
+    0.9411758477427224,
+    0.05882415224845397,
+    2.941163407170381e-12,
+    2.941163407170381e-12,
+    2.941163407170381e-12
+  ]
+}
