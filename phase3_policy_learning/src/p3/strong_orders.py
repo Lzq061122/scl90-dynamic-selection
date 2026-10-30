@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -138,7 +139,28 @@ def orders_for_fit(
     return {key: order for key, order in orders.items() if order is not None}
 
 
-def orders_fingerprint(
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _source_sha256() -> dict[str, str]:
+    """记录题序来源的代码指纹：p22 算法与 p3 薄适配各自一份。"""
+    repo = Path(__file__).resolve().parents[3]
+    p22 = repo / "phase2_2_fair_baseline" / "src" / "p22"
+    p22_digest = hashlib.sha256()
+    for name in ("orders.py", "config.py"):
+        p22_digest.update(_file_sha256(p22 / name).encode("ascii"))
+    return {
+        "p22_source_sha256": p22_digest.hexdigest(),
+        "p3_source_sha256": _file_sha256(Path(__file__).resolve()),
+    }
+
+
+def orders_fingerprint_detail(
     X_fit,
     y_fit,
     *,
@@ -146,12 +168,10 @@ def orders_fingerprint(
     greedy_steps: int = MAX_STEPS,
     l1_cs: tuple[float, ...] = L1_CS,
     n_folds: int = N_FOLDS,
-) -> str:
-    """题序缓存的指纹：算法版本 + fit 行号 + 标签计数 + 种子 + 参数。"""
+    fit_index=None,
+) -> dict:
+    """题序缓存的完整指纹明细；`orders_fingerprint` 只返回它的 sha256。"""
     X, y = _check_block(X_fit, y_fit)
-    digest = hashlib.sha256()
-    digest.update(np.ascontiguousarray(X, dtype=np.int64).tobytes())
-    digest.update(np.ascontiguousarray(y, dtype=np.int64).tobytes())
     payload = {
         "algorithm": ALGORITHM_VERSION,
         "n_rows": int(X.shape[0]),
@@ -162,9 +182,52 @@ def orders_fingerprint(
         "n_folds": int(n_folds),
         "val_frac": float(GREEDY_INNER_VAL_FRAC),
         "n_pos": int(np.sum(y == 1)),
+        "fit_rows": int(X.shape[0]),
+        "fit_content_sha256": hashlib.sha256(
+            np.ascontiguousarray(X, dtype=np.int64).tobytes()
+            + np.ascontiguousarray(y, dtype=np.int64).tobytes()
+        ).hexdigest(),
     }
-    digest.update(json.dumps(payload, sort_keys=True).encode("utf-8"))
-    return digest.hexdigest()
+    payload.update(_source_sha256())
+    if fit_index is not None:
+        index = np.asarray(fit_index, dtype=np.int64).ravel()
+        if index.shape[0] != X.shape[0]:
+            raise ValueError("fit_index must align with fit rows")
+        payload["fit_index_sha256"] = hashlib.sha256(
+            np.ascontiguousarray(index).tobytes()
+        ).hexdigest()
+        payload["fit_index_min"] = int(index.min())
+        payload["fit_index_max"] = int(index.max())
+    return payload
 
 
-__all__ = ["ALGORITHM_VERSION", "orders_for_fit", "orders_fingerprint"]
+def orders_fingerprint(
+    X_fit,
+    y_fit,
+    *,
+    seed: int,
+    greedy_steps: int = MAX_STEPS,
+    l1_cs: tuple[float, ...] = L1_CS,
+    n_folds: int = N_FOLDS,
+    fit_index=None,
+) -> str:
+    """题序缓存的指纹：数据内容 + fit 行号 + 来源代码 + 算法参数。"""
+    detail = orders_fingerprint_detail(
+        X_fit,
+        y_fit,
+        seed=seed,
+        greedy_steps=greedy_steps,
+        l1_cs=l1_cs,
+        n_folds=n_folds,
+        fit_index=fit_index,
+    )
+    return hashlib.sha256(json.dumps(detail, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+__all__ = [
+    "ALGORITHM_VERSION",
+    "OrderUnavailable",
+    "orders_for_fit",
+    "orders_fingerprint",
+    "orders_fingerprint_detail",
+]

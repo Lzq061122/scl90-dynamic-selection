@@ -6,7 +6,36 @@ import numpy as np
 import pytest
 
 from p3.split import pattern_group_ids
-from p3.strong_orders import OrderUnavailable, orders_fingerprint, orders_for_fit
+from p3.strong_orders import (
+    OrderUnavailable,
+    orders_fingerprint,
+    orders_fingerprint_detail,
+    orders_for_fit,
+)
+
+
+def test_fingerprint_records_p22_and_p3_sources():
+    X, y = _fit_block()
+    detail = orders_fingerprint_detail(X, y, seed=11, greedy_steps=3)
+    assert len(detail["p22_source_sha256"]) == 64
+    assert len(detail["p3_source_sha256"]) == 64
+    assert detail["p22_source_sha256"] != detail["p3_source_sha256"]
+    assert orders_fingerprint(X, y, seed=11, greedy_steps=3) == orders_fingerprint(
+        X, y, seed=11, greedy_steps=3
+    )
+
+
+def test_fingerprint_records_the_fit_index_not_only_contents():
+    X, y = _fit_block()
+    first = np.arange(len(y), dtype=np.int64)
+    second = first + 1000
+    a = orders_fingerprint_detail(X, y, seed=11, greedy_steps=3, fit_index=first)
+    b = orders_fingerprint_detail(X, y, seed=11, greedy_steps=3, fit_index=second)
+    assert len(a["fit_index_sha256"]) == 64
+    assert a["fit_index_sha256"] != b["fit_index_sha256"]
+    assert a["fit_rows"] == len(y)
+    assert a["fit_index_min"] == 0
+    assert b["fit_index_min"] == 1000
 
 
 def _two_cluster_block():

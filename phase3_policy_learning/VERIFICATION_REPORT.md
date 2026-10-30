@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**200 passed**，退出码 0。逐文件覆盖：
+结果：**203 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -52,8 +52,8 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_smoke.py` | 15 | 只 fit 一次、`outer_test="not_used"`、策略齐全（含三条强固定序）、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励、`order_fingerprint` 与题序生成耗时入报告、强序走同一停止器与预算、强序不可用时登记而不崩溃 |
 | `tests/test_scripts.py` | 9 | 四个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告；q 诊断只输出 `random_mask` 聚合指标 |
 | `tests/test_q_independence.py` | 10 | 独立题在无关作答后保持自身边际（连乘旧版复现 0.9411758 的反例被击穿）；无已答=边际；完全关联塌缩到观测值；矛盾作答仍归一；top-3 平均与 `conditioning_items` 一致；0 与未答不同；稀疏表无 NaN/负权重；`q_matrix` 已答行清零 |
-| `tests/test_strong_orders.py` | 12 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
-| `tests/test_q_diagnostics.py` | 9 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数 |
+| `tests/test_strong_orders.py` | 14 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、指纹含 p22/p3 源码 SHA 与 fit 行号哈希（内容相同而行号不同即不同指纹）、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
+| `tests/test_q_diagnostics.py` | 10 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数、重复状态只计 `n_unique_states` 且 `independent_units="subject"` |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -207,6 +207,14 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
   可靠性分箱、与 fit 边际的配对差，按已答题数/目标题/罕见度分层；输出不含逐人答卷。
 - 资源：强序生成是 LR/CV/贪心成本，单列计时；15 个策略时 512 行必然超过 5,000 episode 上限，
   正式对照前需先裁剪或重新报备额度。
+- 缓存指纹 `orders_fingerprint_detail` 记录 fit 内容哈希、`fit_index_sha256`（行号，防止把别的种子的
+  order 当同一次 fit 复用）、`p22_source_sha256`（`orders.py` + `config.py`）、`p3_source_sha256`；
+  算法版本串 `p22.orders/auc+l1+greedy/1`。真实数据上的指纹值尚未产生（本轮未运行）。
+- 强序生成的计算量级（真实 8.5k 行、40 步）：AUC 1 次全特征打分；L1 = 4C×5 折 + 全量 = 21 次 LR；
+  固定 Greedy ≈ 40 × 平均 70 ≈ 2,800 次 LR（每次 1–40 特征）。这是三条强序中最重的一项，
+  须与 `max_predictions` 分开预留。
+- q 诊断的 `overall` 另报 `n_unique_states` / `n_subjects` / `independent_units="subject"`：
+  重复作答模式产生的相同状态不当作独立人群。
 - 本轮**未运行真实诊断**：强序与 q 诊断无真实数字，只有合成对齐测试与 CLI 冒烟。
 
 ## 5. 已知限制（不得当作 PASS）

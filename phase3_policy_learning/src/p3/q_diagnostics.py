@@ -204,10 +204,20 @@ def score_probes(
         int(item): _summarise(layer(lambda row, item=item: row["target_item"] == item))
         for item in sorted({row["target_item"] for row in rows})
     }
+    overall = _summarise(rows)
+    overall.update(
+        {
+            "n_unique_states": len(
+                {(probe.answered_items, probe.answered_values) for probe in probes}
+            ),
+            "n_subjects": len({int(probe.subject) for probe in probes}),
+            "independent_units": "subject",
+        }
+    )
     return {
         "scope": scope,
         "item_counts": sorted({row["n_answered"] for row in rows}),
-        "overall": _summarise(rows),
+        "overall": overall,
         "by_n": by_n,
         "by_target": by_target,
         "by_rarity": {

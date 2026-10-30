@@ -747,7 +747,11 @@ def run_smoke(
             else:
                 strong_orders = {key: tuple(int(v) for v in order) for key, order in strong_orders.items()}
             order_fingerprint = orders_fingerprint(
-                fit_X, fit_y, seed=seed, greedy_steps=int(greedy_steps)
+                fit_X,
+                fit_y,
+                seed=seed,
+                greedy_steps=int(greedy_steps),
+                fit_index=splits.fit,
             )
 
         def eig_chooser(state, p):

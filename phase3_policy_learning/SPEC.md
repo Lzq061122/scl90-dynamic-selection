@@ -73,8 +73,10 @@
   并列按 fit AUC 排名与题号确定。
 - 折内只有单一类别时该序**不可用**：默认抛 `OrderUnavailable`，烟测允许跳过并登记 `order_unavailable`，
   不伪造题序。
-- 生成指纹 `orders_fingerprint`（算法版本、fit 行数/列数、seed、贪心深度、折数、正类数、数据字节哈希）
-  写入报告 `config.order_fingerprint`；生成耗时单列 `limits.order_generation_seconds`。
+- 生成指纹 `orders_fingerprint`（算法版本、fit 行数/列数、fit 内容哈希、fit 行号哈希与 min/max、
+  `p22_source_sha256`（`orders.py` + `config.py`）、`p3_source_sha256`、seed、贪心深度、折数、正类数）
+  写入报告 `config.order_fingerprint`；明细可由 `orders_fingerprint_detail` 复现。
+  生成耗时单列 `limits.order_generation_seconds`，不得与 `predicted_reveals` 混算。
 - 回放共用同一预测器、同一 `q`、同一停止器、同一预算与工作点；强序只改变提问顺序。
 
 ## 预测器与额度口径

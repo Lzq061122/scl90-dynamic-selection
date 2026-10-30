@@ -110,3 +110,15 @@ def test_empty_probe_list_returns_zero_counts():
     assert report["overall"]["n"] == 0
     assert report["overall"]["log_loss"] is None
     assert report["by_n"] == {}
+
+
+def test_repeated_states_are_reported_but_not_counted_as_independent_units():
+    rows = np.array([[0, 1, 2], [0, 1, 2], [3, 4, 0]], dtype=np.int64)
+    tables = TrainAnswers(rows)
+    probes = probe_states(rows, seed=1, n_values=(0, 1))
+    report = score_probes(probes, tables, rows)
+    overall = report["overall"]
+    assert overall["n"] == len(probes)
+    assert overall["n_unique_states"] < overall["n"]
+    assert overall["n_subjects"] == len(rows)
+    assert overall["independent_units"] == "subject"

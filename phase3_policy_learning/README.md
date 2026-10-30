@@ -34,9 +34,11 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
     `q_for_product` 保留，仅供对照，不再被 EIG / 动态 Greedy 使用。
 12. `src/p3/strong_orders.py`：强固定题序适配（AUC / L1 / 固定 Greedy），算法与参数直接复用
     `p22.orders`，输入只有 fit 分区（`seed` 为本场 seed，`greedy_steps=40`，其余候选按 fit AUC 补齐），
-    并给出可缓存的 `orders_fingerprint`。折内只有单一类别时该序不可用，如实登记而非伪造。
+    并给出可缓存的 `orders_fingerprint`（数据内容、fit 行号、p22/p3 源码 SHA、算法参数）。
+    折内只有单一类别时该序不可用，如实登记而非伪造。
 13. `src/p3/q_diagnostics.py`：多类 q 诊断（log loss / Brier / 可靠性分箱 / 与 fit 边际的配对差），
-    策略无关的随机 mask 探针路径，按已答题数与罕见度分层。
+    策略无关的随机 mask 探针路径，按已答题数与罕见度分层；`overall` 另报
+    `n_unique_states` / `n_subjects` / `independent_units="subject"`，重复状态不当作独立人群。
 
 ## 2. 契约摘要
 
@@ -121,3 +123,10 @@ python phase3_policy_learning/scripts/q_diagnostics.py --data "$env:SCL90_ANALYS
   256 评价行 ≈ 3,840 episodes，仍在 5,000 上限内；强序各 40 题满跑时额外约 30,720 ASK。
   512 行 × 15 = 7,680 episodes > 5,000，**必然截断**，因此正式对照前需先按策略裁剪或提高 episode 上限
   并重新报备，不能默认旧额度够用。
+- 题序生成是**第三类成本**，与共同预测器的一次 fit 分开计：
+  - AUC 序：1 次全特征打分，`O(n_items · n_fit)`。
+  - L1 序：`4 个 C × 5 折 + 1 次全量` = 21 次 `LogisticRegression`（liblinear，90 特征，约 8.5k 行）。
+  - 固定 Greedy：`greedy_steps × 剩余题数` ≈ 40 × 平均 70 ≈ 2,800 次 `LogisticRegression`（lbfgs，
+    每次 1–40 个特征、约 6.8k 行）。这是三条强序里最重的一项，真实执行前单独预留时间，
+    不得与 `max_predictions`（前缀揭示）混算。
+  实测（合成 600 行、`greedy_steps=3`）整场约百秒量级；真实 8.5k 行、40 步时按行数线性外推需单独计时。
