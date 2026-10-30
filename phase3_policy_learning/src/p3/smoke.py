@@ -4,11 +4,13 @@
 - 只在 fit 分区拟合一次共同预测器；外层 test 分区全程不读。
 - 每个方法在 inner-val 上、同一网格内、同一召回/特异约束下各自选停止工作点；
   另报一份所有方法共用的阈值作为消融对照。
-- 受测者 / episode / ASK / 墙钟四道上限**在执行前**检查，先到停；
-  `stopped_by` 取 `asks` / `episodes` / `wall` / `completed` 之一，不混用。
+- 受测者 / episode / ASK / 预计算揭示 / 墙钟五道上限**在执行前**检查，先到停；
+  `stopped_by` 取 `asks` / `episodes` / `wall` / `predictions` / `completed` 之一。
+- 额度只按完整预算分配：剩余 ASK 不够一整条预算时放弃该方法，不缩短策略预算、
+  不把强制分类记成完整 episode。
 - ASK 额度统计评估阶段的真实揭示事件（含固定序/固定 K 的批量揭示），
-  全答参考的 90 题单列 `reference_asks`，不冒充环境 ASK，
-  inner-val 选参的前缀揭示单列 `predicted_reveals`。
+  全答参考单列 `reference_asks_theoretical` / `reference_rows_used`，不冒充环境 ASK，
+  inner-val 选参的前缀揭示单列 `predicted_reveals`（另设独立上限）。
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from .assoc import TrainAnswers
 from .constants import (
     ASK_COST,
     DEFAULT_BUDGET,
+    DEFAULT_WORKPOINT,
     REASON_BUDGET,
     REASON_EARLY_NEGATIVE,
     REASON_EARLY_POSITIVE,
@@ -38,7 +41,9 @@ from .constants import (
     STOP_MIN_SPECIFICITY,
     STOP_THR_GRID,
     TRAIN_SEED,
+    WORKPOINTS,
 )
+from .calibration import brier_score, calibration_report, log_loss
 from .eig import eig_select
 from .greedy import dynamic_risk_greedy
 from .model import HistGradientModel
@@ -109,46 +114,42 @@ def _apply_stop_scan(
     p_pos: float,
     p_neg: float,
 ) -> dict:
-    """在已算好的前缀概率上扫描停止器（不做二次预测）。"""
+    """在已算好的前缀概率上扫描停止器（不做二次预测）。
+
+    与 ``_simulate_sequential`` 共用 ``stop.decide`` 这一份权威语义：
+    ``min_items``、预算优先、等号分支全部来自同一实现。前缀被资源截断
+    （未达 ``max_items`` 且未触发阈值）的 episode 记为 incomplete，
+    不产生强制分类。
+    """
     n_episodes = probabilities.shape[0]
-    predictions = np.zeros(n_episodes, dtype=np.int64)
+    predictions = np.full(n_episodes, -1, dtype=np.int64)
     asks = np.zeros(n_episodes, dtype=np.int64)
     rewards = np.zeros(n_episodes, dtype=float)
+    complete = np.zeros(n_episodes, dtype=bool)
     reasons: dict[int, int] = {}
-    last = probabilities.shape[1] - 1
 
     for i in range(n_episodes):
-        decided = False
-        for n in range(last + 1):
-            p = float(probabilities[i, n])
-            if n >= stop.max_items:
-                prediction, reason = int(p >= stop.thr), REASON_BUDGET
-            elif p >= stop.hi:
-                prediction, reason = 1, REASON_EARLY_POSITIVE
-            elif p <= stop.lo:
-                prediction, reason = 0, REASON_EARLY_NEGATIVE
-            else:
+        for n in range(probabilities.shape[1]):
+            decision = decide(stop, float(probabilities[i, n]), n)
+            if not decision.stop:
                 continue
+            prediction = int(decision.prediction)
             predictions[i] = prediction
             asks[i] = n
-            reasons[reason] = reasons.get(reason, 0) + 1
             rewards[i] = -ASK_COST * n + terminal_reward(
                 prediction, int(labels[i]), lambda_fn, lambda_fp, p_pos, p_neg
             )
-            decided = True
+            reasons[decision.reason] = reasons.get(decision.reason, 0) + 1
+            complete[i] = True
             break
-        if not decided:
-            # 额度把前缀压到 max_items 之前；用最后一列按阈值收尾，不抛错。
-            p = float(probabilities[i, last])
-            prediction = int(p >= stop.thr)
-            predictions[i] = prediction
-            asks[i] = last
-            reasons[REASON_BUDGET] = reasons.get(REASON_BUDGET, 0) + 1
-            rewards[i] = -ASK_COST * last + terminal_reward(
-                prediction, int(labels[i]), lambda_fn, lambda_fp, p_pos, p_neg
-            )
 
-    return {"predictions": predictions, "asks": asks, "rewards": rewards, "reasons": reasons}
+    return {
+        "predictions": predictions,
+        "asks": asks,
+        "rewards": rewards,
+        "reasons": reasons,
+        "complete": complete,
+    }
 
 
 def _apply_fixed_k(
@@ -164,7 +165,8 @@ def _apply_fixed_k(
 ) -> dict:
     """前 k 题只 ASK，第 k 题后按 p>=thr 停止。"""
     n_episodes = probabilities.shape[0]
-    idx = min(k, probabilities.shape[1] - 1)
+    last = probabilities.shape[1] - 1
+    idx = min(k, last)
     predictions = (probabilities[:, idx] >= thr).astype(np.int64)
     asks = np.full(n_episodes, idx, dtype=np.int64)
     rewards = np.array(
@@ -180,25 +182,49 @@ def _apply_fixed_k(
         "asks": asks,
         "rewards": rewards,
         "reasons": {REASON_BUDGET: int(n_episodes)},
+        "complete": np.full(n_episodes, idx >= k, dtype=bool),
     }
 
 
-class Ledger:
-    """全局资源账本：ASK 揭示、episode、受测者、墙钟，全部在执行前检查。"""
+class WallClockExpired(RuntimeError):
+    """墙钟在开启下一次工作前已到期。"""
 
-    def __init__(self, *, max_episodes: int, max_asks: int, deadline: float, clock) -> None:
+
+class Ledger:
+    """全局资源账本：ASK 揭示、预计算揭示、episode、受测者、墙钟，全部在执行前检查。"""
+
+    def __init__(
+        self,
+        *,
+        max_episodes: int,
+        max_asks: int,
+        deadline: float,
+        clock,
+        max_predictions: int | None = None,
+    ) -> None:
         self.max_episodes = int(max_episodes)
         self.max_asks = int(max_asks)
         self.deadline = float(deadline)
         self.clock = clock
+        self.max_predictions = (
+            None if max_predictions is None else int(max_predictions)
+        )
         self.asks = 0
         self.episodes = 0
         self.predicted_reveals = 0
+        self.subjects = set()
         self.stopped_by: str | None = None
         self.skipped: list[str] = []
 
     def wall_hit(self) -> bool:
         return self.clock() >= self.deadline
+
+    def check_wall(self) -> None:
+        """在开启下一次工作前检查；到期即抛，避免超时后继续调用。"""
+        if self.wall_hit():
+            if self.stopped_by is None:
+                self.stopped_by = "wall"
+            raise WallClockExpired("wall clock expired")
 
     def record_skip(self, name: str, reason: str) -> None:
         """只登记被跳过的方法，不改全局停止原因（例如 val_infeasible）。"""
@@ -210,8 +236,21 @@ class Ledger:
             self.stopped_by = reason
         self.skipped.append(name)
 
+    def charge_predictions(self, n: int) -> bool:
+        """登记一次预计算揭示；超过独立上限即停，返回 False。"""
+        self.predicted_reveals += int(n)
+        if self.max_predictions is not None and self.predicted_reveals > self.max_predictions:
+            if self.stopped_by is None:
+                self.stopped_by = "predictions"
+            return False
+        return True
+
     def plan(self, name: str, available_episodes: int, budget: int) -> tuple[int, int] | None:
-        """分配 (episodes, prefix)；额度不足则登记原因并返回 None。"""
+        """分配 (episodes, prefix)。
+
+        只按**完整预算**分配 episode：资源不足一整条预算时不缩短策略预算，
+        而是登记 asks 并放弃该方法，避免用强制分类冒充完整轨迹。
+        """
         if self.stopped_by is not None:
             self.skipped.append(name)
             return None
@@ -219,19 +258,18 @@ class Ledger:
             self.skip(name, "wall")
             return None
         asks_left = self.max_asks - self.asks
-        if asks_left < 1:
+        if asks_left < budget:
             self.skip(name, "asks")
             return None
         episodes_left = self.max_episodes - self.episodes
         if episodes_left < 1:
             self.skip(name, "episodes")
             return None
-        n_episodes = min(int(available_episodes), episodes_left)
-        n_prefix = min(int(budget), asks_left // n_episodes)
-        if n_prefix < 1:
+        n_episodes = min(int(available_episodes), episodes_left, asks_left // budget)
+        if n_episodes < 1:
             self.skip(name, "asks")
             return None
-        return n_episodes, n_prefix
+        return n_episodes, int(budget)
 
 
 def _simulate_sequential(
@@ -249,78 +287,121 @@ def _simulate_sequential(
     p_pos: float,
     p_neg: float,
 ) -> dict:
-    """逐 episode 跑自适应策略，逐次揭示实时记账。"""
+    """逐 episode 跑自适应策略，逐次揭示实时记账。
+
+    未能在 ``max_asks`` 内走完一条策略预算的 episode 记为不完整并丢弃，
+    其预测不进入指标；墙钟在每个 episode 与每题开始前检查。
+    """
     n_episodes = X_block.shape[0]
     n_items = X_block.shape[1]
-    predictions = np.zeros(n_episodes, dtype=np.int64)
-    asks = np.zeros(n_episodes, dtype=np.int64)
-    rewards = np.zeros(n_episodes, dtype=float)
+    predictions: list[int] = []
+    asks: list[int] = []
+    rewards: list[float] = []
     reasons: dict[int, int] = {}
-    completed = 0
     truncated = False
 
     for i in range(n_episodes):
-        if ledger.stopped_by is not None:
-            break
         if ledger.wall_hit():
             ledger.stopped_by = "wall"
+            truncated = True
             break
         if ledger.episodes >= ledger.max_episodes:
-            ledger.stopped_by = "episodes"
+            if ledger.stopped_by is None:
+                ledger.stopped_by = "episodes"
             break
         state = empty_state(n_items)
         prediction = 0
         reason = REASON_BUDGET
         n_asked = 0
+        finished = False
         for n in range(budget + 1):
             p = float(model.probability(state))
             decision = decide(stop, p, n)
             if decision.stop:
                 prediction = int(decision.prediction)
                 reason = decision.reason
+                finished = True
+                break
+            if ledger.wall_hit():
+                ledger.stopped_by = "wall"
+                truncated = True
                 break
             if ledger.asks >= ledger.max_asks:
-                prediction = int(p >= stop.thr)
-                reason = REASON_BUDGET
                 truncated = True
                 break
             item = int(chooser(state, p))
             state = state.with_answer(item, int(X_block[i, item - 1]))
             ledger.asks += 1
+            ledger.subjects.add(int(i))
             n_asked += 1
-        predictions[i] = prediction
-        asks[i] = n_asked
-        rewards[i] = -ASK_COST * n_asked + terminal_reward(
-            prediction, int(y_block[i]), lambda_fn, lambda_fp, p_pos, p_neg
+        if not finished:
+            break
+        predictions.append(prediction)
+        asks.append(n_asked)
+        rewards.append(
+            -ASK_COST * n_asked
+            + terminal_reward(prediction, int(y_block[i]), lambda_fn, lambda_fp, p_pos, p_neg)
         )
         reasons[reason] = reasons.get(reason, 0) + 1
         ledger.episodes += 1
-        completed += 1
 
-    if completed < n_episodes and ledger.stopped_by is None:
+    if len(predictions) < n_episodes and ledger.stopped_by is None:
         truncated = True
 
+    count = len(predictions)
     return {
         "run": {
-            "predictions": predictions[:completed],
-            "asks": asks[:completed],
-            "rewards": rewards[:completed],
+            "predictions": np.asarray(predictions, dtype=np.int64),
+            "asks": np.asarray(asks, dtype=np.int64),
+            "rewards": np.asarray(rewards, dtype=float),
             "reasons": reasons,
+            "complete": np.ones(count, dtype=bool),
         },
         "truncated": truncated,
     }
 
 
 def _summarise(policy: str, run: dict, labels: np.ndarray) -> dict:
-    table = confusion(run["predictions"], labels)
+    """只统计完整 episode；不完整者单列 ``partial_episodes``，不产生指标。"""
+    predictions = np.asarray(run["predictions"], dtype=np.int64)
+    complete = run.get("complete")
+    mask = (
+        np.ones(len(predictions), dtype=bool)
+        if complete is None
+        else np.asarray(complete, dtype=bool)
+    )
+    idx = np.flatnonzero(mask)
+    partial = int(len(predictions) - len(idx))
+    if len(idx) == 0:
+        return {
+            "policy": policy,
+            "n_episodes": 0,
+            "partial_episodes": partial,
+            "mean_reward": None,
+            "mean_asks": None,
+            "p90_asks": None,
+            "total_asks": 0,
+            "recall": None,
+            "specificity": None,
+            "ppv": None,
+            "npv": None,
+            "balanced_accuracy": None,
+            "stop_reasons": {str(k): int(v) for k, v in sorted(run["reasons"].items())},
+        }
+    labels = np.asarray(labels, dtype=np.int64)[idx]
+    predictions = predictions[idx]
+    asks = np.asarray(run["asks"], dtype=np.int64)[idx]
+    rewards = np.asarray(run["rewards"], dtype=float)[idx]
+    table = confusion(predictions, labels)
     metrics = metrics_from_confusion(table)
     return {
         "policy": policy,
-        "n_episodes": int(len(run["predictions"])),
-        "mean_reward": float(np.mean(run["rewards"])),
-        "mean_asks": float(np.mean(run["asks"])),
-        "p90_asks": float(np.percentile(run["asks"], 90)),
-        "total_asks": int(np.sum(run["asks"])),
+        "n_episodes": int(len(idx)),
+        "partial_episodes": partial,
+        "mean_reward": float(np.mean(rewards)),
+        "mean_asks": float(np.mean(asks)),
+        "p90_asks": float(np.percentile(asks, 90)),
+        "total_asks": int(np.sum(asks)),
         "recall": metrics["recall"],
         "specificity": metrics["specificity"],
         "ppv": metrics["ppv"],
@@ -340,14 +421,21 @@ def _select_stop(
     lambda_fp: float,
     p_pos: float,
     p_neg: float,
+    guard=None,
+    probabilities=None,
 ) -> tuple[StopPolicy, dict]:
     """消融对照：自然升序前缀 + 最大平均奖励，供所有方法共享。"""
     order = tuple(range(1, X_inner.shape[1] + 1))
-    probabilities = _prefix_probabilities(model, X_inner, order, budget)
+    if probabilities is None:
+        probabilities = _prefix_probabilities(model, X_inner, order, budget)
     best: tuple[float, StopPolicy] | None = None
+    total = 0
     for hi in STOP_HI_GRID:
         for lo in STOP_LO_GRID:
             for thr in STOP_THR_GRID:
+                if guard is not None and total % 16 == 0:
+                    guard()
+                total += 1
                 stop = StopPolicy(max_items=budget, hi=hi, lo=lo, thr=thr, min_items=STOP_MIN_ITEMS)
                 run = _apply_stop_scan(
                     probabilities,
@@ -358,7 +446,7 @@ def _select_stop(
                     p_pos=p_pos,
                     p_neg=p_neg,
                 )
-                score = float(np.mean(run["rewards"]))
+                score = float(np.mean(run["rewards"][run["complete"]])) if run["complete"].any() else -np.inf
                 if best is None or score > best[0] + 1e-12:
                     best = (score, stop)
     assert best is not None
@@ -388,8 +476,37 @@ def _select_per_method(
     p_neg: float,
     min_recall: float,
     min_specificity: float,
-) -> tuple[StopPolicy, dict, dict, int]:
-    """给每个方法在自己的 inner-val 前缀上、同一网格与同一约束下选工作点。"""
+    ledger: "Ledger",
+) -> tuple[StopPolicy, dict, dict, int, object, dict]:
+    """给每个方法在自己的 inner-val 前缀上、同一网格与同一约束下选工作点。
+
+    每次矩阵预测前后都检查墙钟与预计算上限；任何一次超时都抛
+    ``WallClockExpired``，由调用方在已完成的方法上收尾，不再开启新工作。
+    """
+
+    def guard() -> None:
+        ledger.check_wall()
+        if ledger.stopped_by == "predictions":
+            raise WallClockExpired("prediction budget exhausted")
+
+    def prefix(order: tuple[int, ...]) -> np.ndarray:
+        guard()
+        probs = _prefix_probabilities(model, X_inner, order, budget)
+        guard()
+        if not ledger.charge_predictions(probs.shape[0] * budget):
+            raise WallClockExpired("prediction budget exhausted")
+        return probs
+
+    def adaptive(chooser) -> np.ndarray:
+        guard()
+        probs = _adaptive_probability_matrix(model, X_inner, chooser=chooser, budget=budget)
+        guard()
+        if not ledger.charge_predictions(probs.shape[0] * budget):
+            raise WallClockExpired("prediction budget exhausted")
+        return probs
+
+    asc = tuple(range(1, X_inner.shape[1] + 1))
+    probs_asc = prefix(asc)
     shared_stop, shared_info = _select_stop(
         model,
         X_inner,
@@ -399,6 +516,8 @@ def _select_per_method(
         lambda_fp=lambda_fp,
         p_pos=p_pos,
         p_neg=p_neg,
+        guard=guard,
+        probabilities=probs_asc,
     )
     common = dict(
         budget=budget,
@@ -409,29 +528,51 @@ def _select_per_method(
         min_recall=min_recall,
         min_specificity=min_specificity,
     )
-    asc = tuple(range(1, X_inner.shape[1] + 1))
-    probs_asc = _prefix_probabilities(model, X_inner, asc, budget)
     orders = {
         "fixed_asc": asc,
         "fixed_balanced": tuple(int(v) for v in BALANCED_ORDER),
         "fixed_desc": tuple(range(X_inner.shape[1], 0, -1)),
     }
     per_method: dict[str, object] = {}
+    calibrations: dict[str, dict] = {}
     for name, order in orders.items():
-        probs = (
-            probs_asc
-            if order == asc
-            else _prefix_probabilities(model, X_inner, order, budget)
-        )
+        probs = probs_asc if order == asc else prefix(order)
+        guard()
         per_method[name] = select_constrained(probs, y_inner, method=name, **common)
+        calibrations[name] = _calibration_records(probs, y_inner)
     for name, chooser in choosers.items():
-        probs = _adaptive_probability_matrix(model, X_inner, chooser=chooser, budget=budget)
+        probs = adaptive(chooser)
+        guard()
         per_method[name] = select_constrained(probs, y_inner, method=name, **common)
+        calibrations[name] = _calibration_records(probs, y_inner)
     # 敏感性对照（不入搜索）：同网格同约束，只把 min_items 提到 1。
+    guard()
     sensitivity = select_constrained(
         probs_asc, y_inner, method="fixed_asc", min_items=1, **common
     )
-    return shared_stop, shared_info, per_method, int(shared_info["grid_size"]), sensitivity
+    return (
+        shared_stop,
+        shared_info,
+        per_method,
+        int(shared_info["grid_size"]),
+        sensitivity,
+        calibrations,
+    )
+
+
+CALIBRATION_ITEM_COUNTS = (0, 1, 5, 10, 20, 40)
+
+
+def _calibration_records(probabilities: np.ndarray, labels: np.ndarray) -> dict:
+    """按题数分层收集 inner-val 概率记录；只读已算好的前缀矩阵，不额外预测。"""
+    records = []
+    for n in CALIBRATION_ITEM_COUNTS:
+        if n >= probabilities.shape[1]:
+            continue
+        column = probabilities[:, n]
+        for i in range(column.shape[0]):
+            records.append({"n": n, "p": float(column[i]), "y": int(labels[i])})
+    return calibration_report(records)
 
 
 def _fit_payload(fit) -> dict:
@@ -472,11 +613,22 @@ def run_smoke(
     budget: int = DEFAULT_BUDGET,
     model_params: dict | None = None,
     clock=None,
-    min_recall: float = STOP_MIN_RECALL,
-    min_specificity: float = STOP_MIN_SPECIFICITY,
+    workpoint: str = DEFAULT_WORKPOINT,
+    min_recall: float | None = None,
+    min_specificity: float | None = None,
+    max_predictions: int | None = None,
 ) -> dict:
+    if workpoint not in WORKPOINTS:
+        raise ValueError(f"unknown workpoint: {workpoint}")
+    wp_recall, wp_specificity = WORKPOINTS[workpoint]
+    effective_recall = float(wp_recall if min_recall is None else min_recall)
+    effective_specificity = float(
+        wp_specificity if min_specificity is None else min_specificity
+    )
+
     now = time.monotonic if clock is None else clock
     started = now()
+    deadline = started + float(wall_seconds)
     arr_X = np.asarray(X, dtype=np.int64)
     arr_y = np.asarray(y, dtype=np.int64)
     if arr_X.shape[1] != 90:
@@ -486,27 +638,29 @@ def run_smoke(
     if max_subjects < 1 or max_episodes < 1 or max_asks < 1 or wall_seconds <= 0:
         raise ValueError("limits must be positive")
 
+    effective_budget = int(min(budget, 90))
+    ledger = Ledger(
+        max_episodes=max_episodes,
+        max_asks=max_asks,
+        deadline=deadline,
+        clock=now,
+        max_predictions=max_predictions,
+    )
+
     splits = build_splits(arr_X, arr_y, seed=seed)
     rng = np.random.default_rng(seed + 17)
     inner_idx = _subset(splits.inner_val, min(256, max_subjects), rng)
     eval_idx = _subset(splits.outer_val, min(max_subjects, max_episodes), rng)
 
     fit_X, fit_y = arr_X[splits.fit], arr_y[splits.fit]
+    # 拟合本身不可中断，是软时限的最大可超时粒度；到期只记原因，不再开启选参与回放。
+    if ledger.wall_hit():
+        ledger.stopped_by = "wall"
     model = HistGradientModel.fit(fit_X, fit_y, seed=TRAIN_SEED, **(model_params or {}))
     tables = TrainAnswers(fit_X)
 
-    p_pos = float(fit_y.mean())
-    p_pos = max(p_pos, 1e-9)
+    p_pos = max(float(fit_y.mean()), 1e-9)
     p_neg = max(1.0 - float(fit_y.mean()), 1e-9)
-
-    effective_budget = int(min(budget, 90))
-    deadline = started + float(wall_seconds)
-    ledger = Ledger(
-        max_episodes=max_episodes,
-        max_asks=max_asks,
-        deadline=deadline,
-        clock=now,
-    )
 
     def eig_chooser(state, p):
         return eig_select(state, p, model, tables)
@@ -521,21 +675,15 @@ def run_smoke(
             c_fp=lambda_fp / p_neg,
         )
 
-    if ledger.wall_hit():
-        ledger.stopped_by = "wall"
-        shared_stop = StopPolicy(
-            max_items=effective_budget,
-            hi=STOP_HI_GRID[0],
-            lo=STOP_LO_GRID[0],
-            thr=STOP_THR_GRID[0],
-            min_items=STOP_MIN_ITEMS,
-        )
-        shared_info = {"order": "ascending", "grid_size": 0, "skipped": True}
-        per_method: dict = {}
-        grid_size = 0
-        sensitivity = None
-    else:
-        shared_stop, shared_info, per_method, grid_size, sensitivity = _select_per_method(
+    try:
+        (
+            shared_stop,
+            shared_info,
+            per_method,
+            grid_size,
+            sensitivity,
+            calibrations,
+        ) = _select_per_method(
             model,
             arr_X[inner_idx],
             arr_y[inner_idx],
@@ -545,10 +693,25 @@ def run_smoke(
             lambda_fp=lambda_fp,
             p_pos=p_pos,
             p_neg=p_neg,
-            min_recall=min_recall,
-            min_specificity=min_specificity,
+            min_recall=effective_recall,
+            min_specificity=effective_specificity,
+            ledger=ledger,
         )
-        ledger.predicted_reveals += int(len(inner_idx) * effective_budget * 5)
+    except WallClockExpired:
+        shared_stop = StopPolicy(
+            max_items=effective_budget,
+            hi=STOP_HI_GRID[0],
+            lo=STOP_LO_GRID[0],
+            thr=STOP_THR_GRID[0],
+            min_items=STOP_MIN_ITEMS,
+        )
+        shared_info = {"order": "ascending", "grid_size": 0, "skipped": True}
+        per_method = {}
+        calibrations = {}
+        grid_size = 0
+        sensitivity = None
+
+    selection_reveals = int(ledger.predicted_reveals)
 
     def stop_for(name):
         fit = per_method.get(name)
@@ -572,8 +735,13 @@ def run_smoke(
         if planned is None:
             continue
         n_ep, n_prefix = planned
+        try:
+            ledger.check_wall()
+        except WallClockExpired:
+            break
         probs = _prefix_probabilities(model, X_eval[:n_ep], order, n_prefix)
-        ledger.predicted_reveals += int(probs.shape[0] * n_prefix)
+        if not ledger.charge_predictions(probs.shape[0] * n_prefix):
+            break
         run = _apply_stop_scan(
             probs,
             y_eval[:n_ep],
@@ -585,9 +753,8 @@ def run_smoke(
         )
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
+        ledger.subjects.update(range(n_ep))
         results.append(_summarise(name, run, y_eval[:n_ep]))
-        if n_prefix < effective_budget and ledger.stopped_by is None:
-            ledger.stopped_by = "asks"
 
     for k in (10, 20, 30, 40):
         if k > effective_budget:
@@ -600,8 +767,13 @@ def run_smoke(
         if k > n_prefix:
             ledger.skipped.append(name)
             continue
+        try:
+            ledger.check_wall()
+        except WallClockExpired:
+            break
         probs = _prefix_probabilities(model, X_eval[:n_ep], tuple(range(1, 91)), k)
-        ledger.predicted_reveals += int(probs.shape[0] * k)
+        if not ledger.charge_predictions(probs.shape[0] * k):
+            break
         run = _apply_fixed_k(
             probs,
             y_eval[:n_ep],
@@ -614,6 +786,7 @@ def run_smoke(
         )
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
+        ledger.subjects.update(range(n_ep))
         results.append(_summarise(name, run, y_eval[:n_ep]))
 
     for name, chooser in (("eig", eig_chooser), ("dynamic_greedy", greedy_chooser)):
@@ -625,26 +798,29 @@ def run_smoke(
         if planned is None:
             continue
         n_ep, _ = planned
-        outcome = _simulate_sequential(
-            model,
-            tables,
-            X_eval[:n_ep],
-            y_eval[:n_ep],
-            chooser=chooser,
-            stop=chosen,
-            budget=effective_budget,
-            ledger=ledger,
-            lambda_fn=lambda_fn,
-            lambda_fp=lambda_fp,
-            p_pos=p_pos,
-            p_neg=p_neg,
-        )
+        try:
+            outcome = _simulate_sequential(
+                model,
+                tables,
+                X_eval[:n_ep],
+                y_eval[:n_ep],
+                chooser=chooser,
+                stop=chosen,
+                budget=effective_budget,
+                ledger=ledger,
+                lambda_fn=lambda_fn,
+                lambda_fp=lambda_fp,
+                p_pos=p_pos,
+                p_neg=p_neg,
+            )
+        except WallClockExpired:
+            break
         run = outcome["run"]
-        if len(run["predictions"]):
-            results.append(_summarise(name, run, y_eval[: len(run["predictions"])]))
+        results.append(_summarise(name, run, y_eval[: len(run["predictions"])]))
         if outcome["truncated"] and ledger.stopped_by is None:
             ledger.stopped_by = "asks"
 
+    reference_rows = 0
     if ledger.stopped_by is None:
         for name, positive in (("all_positive", True), ("all_negative", False)):
             if ledger.wall_hit():
@@ -670,6 +846,7 @@ def run_smoke(
                 "reasons": {REASON_BUDGET: int(n_ep)},
             }
             ledger.episodes += n_ep
+            ledger.subjects.update(range(n_ep))
             results.append(_summarise(name, zero_run, labels))
 
         if ledger.stopped_by is None:
@@ -690,11 +867,18 @@ def run_smoke(
                 "reasons": {REASON_BUDGET: int(n_ep)},
             }
             ledger.episodes += n_ep
+            ledger.subjects.update(range(n_ep))
+            reference_rows = n_ep
             results.append(_summarise("all_ask_r0", full_run, labels))
 
     elapsed = now() - started
     if elapsed >= wall_seconds and ledger.stopped_by is None:
         ledger.stopped_by = "wall"
+
+    inner_labels = arr_y[inner_idx]
+    inner_prior = float(np.mean(arr_y[splits.fit]))
+    prior_vector = np.full(inner_labels.shape[0], inner_prior, dtype=float)
+    partial_episodes = int(sum(int(row.get("partial_episodes") or 0) for row in results))
 
     complete = ledger.stopped_by is None and bool(results)
     return {
@@ -707,13 +891,20 @@ def run_smoke(
             "p_pos": float(p_pos),
             "p_neg": float(p_neg),
             "n_items": int(arr_X.shape[1]),
+            "workpoint": workpoint,
+            "constraints": {
+                "min_recall": float(effective_recall),
+                "min_specificity": float(effective_specificity),
+            },
             "model_params": model.params(),
             "model_params_hash": model.params_hash(),
         },
         "diagnostics": {
             "empty_state_probability": float(model.probability(empty_state(90))),
             "train_prior": float(p_pos),
-            "zero_ask_policies": [row["policy"] for row in results if row["mean_asks"] == 0.0],
+            "zero_ask_policies": [
+                row["policy"] for row in results if row.get("mean_asks") == 0.0
+            ],
         },
         "split": {
             "fit": int(len(splits.fit)),
@@ -728,28 +919,45 @@ def run_smoke(
             "shared": _fit_payload_dict(shared_info, shared_stop, per_method),
             "per_method": {name: _fit_payload(fit) for name, fit in per_method.items()},
             "constraints": {
-                "min_recall": float(min_recall),
-                "min_specificity": float(min_specificity),
+                "min_recall": float(effective_recall),
+                "min_specificity": float(effective_specificity),
             },
             "grid_size": int(grid_size),
-            "selection_reveals": int(len(inner_idx) * effective_budget * 5),
+            "selection_reveals": int(selection_reveals),
             "sensitivity_min_items": (
                 _fit_payload(sensitivity) | {"min_items": 1}
                 if sensitivity is not None
                 else {"status": "skipped", "policy": None, "inner": None, "min_items": 1}
             ),
         },
+        "calibration": {
+            "scope": "inner_val_only",
+            "by_method": calibrations,
+            "fit_prior_baseline": {
+                "n": int(inner_labels.shape[0]),
+                "p": inner_prior,
+                "observed_rate": float(np.mean(inner_labels)),
+                "brier": float(brier_score(prior_vector, inner_labels)),
+                "log_loss": float(log_loss(prior_vector, inner_labels)),
+            },
+        },
         "results": results,
         "limits": {
             "max_subjects": int(max_subjects),
             "max_episodes": int(max_episodes),
             "max_asks": int(max_asks),
+            "max_predictions": (
+                None if ledger.max_predictions is None else int(ledger.max_predictions)
+            ),
             "wall_seconds": float(wall_seconds),
-            "subjects_used": int(len(eval_idx)),
+            "subjects_sampled": int(len(eval_idx)),
+            "subjects_used": int(len(ledger.subjects)),
             "episodes_used": int(ledger.episodes),
             "asks_used": int(ledger.asks),
             "predicted_reveals": int(ledger.predicted_reveals),
-            "reference_asks": int(90 * len(eval_idx)),
+            "partial_episodes": partial_episodes,
+            "reference_asks_theoretical": int(90 * len(eval_idx)),
+            "reference_rows_used": int(reference_rows),
             "reference_asks_counted": False,
             "elapsed_seconds": float(elapsed),
             "stopped_by": ledger.stopped_by or "completed",

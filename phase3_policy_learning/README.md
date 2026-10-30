@@ -12,6 +12,7 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
    策略只能看到已揭示的题与 `mask`，看不到未答项、行号、模式哈希、真实标签或人口学。
 2. `src/p3/stop.py`：共同停止器，沿用 p21 的 S3 语义（预算优先，`p >= hi` 判阳、`p <= lo` 判阴，
    等号进入对应分支），所有策略共用同一实例、同一预算与同一停止权利。
+   逐步回放、批量扫描与选参三处都调用 `decide` 这一份实现，不另写第二套语义。
 3. `src/p3/greedy.py`：真正动态的风险下降 Greedy，每步重算
    `L(s)=min(C_FN·p(s), C_FP·(1-p(s)))` 与
    `U(j|s)=L(s)-Σ_k q(k|s,j)·L(s⊕(j,k))-1`，并列取最小题号，`U ≤ 0` 不额外获得停止权。
@@ -24,9 +25,10 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 8. `src/p3/calibration.py`：Brier、log loss、可靠性分箱与按题数分层的校准诊断（含边际基线）。
 9. `src/p3/stop_selection.py`：约束式停止器选参——同一 80 组网格下，每个方法在自己的
    inner-val 前缀矩阵上筛 `recall ≥ min_recall`、`specificity ≥ min_specificity`，
-   再取最省题配置；无可行解报 `infeasible`，不静默放宽。
+   再按 `(最省题, 更高召回, 更高特异, hi, lo, thr)` 取第一个；无可行解报 `infeasible`，不静默放宽。
 10. `src/p3/smoke.py`：受限真实烟测编排（固定序 / 固定 K / EIG / 动态 Greedy / 全阳 / 全阴 / 全答 R0），
-    含 `Ledger` 额度账本：只 fit 一次、每策略执行前分配额度、`stopped_by ∈ {asks, episodes, wall, completed}`。
+    含 `Ledger` 额度账本：只 fit 一次、每策略执行前分配额度、
+    `stopped_by ∈ {asks, episodes, wall, predictions, completed}`。
 
 ## 2. 契约摘要
 
@@ -36,10 +38,20 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
 - 非法动作（越界 / 重复 / bool / 小数 / 字符串 / 预算耗尽 / terminal 之后再 step）抛 `ActionError`，
   不静默纠正，且不改变状态。
 - R0 标签冻结：总分 ≥ 70，或正分题数 > 43，或任一主因子分数和 ≥ 该因子题数；附加 7 题只进总分与正分题数。
+- 工作点预注册三档：`primary = 0.95/0.80`（主分析）、`secondary = 0.90/0.80`（次分析）、
+  `dev = 0.80/0.80`（仅开发诊断，不得追称预注册）。默认 `primary`。
 - 停止器工作点**按方法各自选择**（同一网格、同一约束），共享阈值只作消融对照；
-  主方案 `min_items=0`，另报 `min_items=1` 敏感性。
-- 额度口径分三类：`asks_used`（真实揭示）、`predicted_reveals`（选参与敏感性对照的前缀计算）、
-  `reference_asks = 90 × 受测者数`（全答参考成本，不计入 `max_asks`）。
+  主方案 `min_items=0`，另报 `min_items=1` 敏感性（只报，不入搜索）。
+- 额度口径互相独立：
+  - `asks_used`：评估阶段真实揭示事件（含固定序/固定 K 的批量揭示）；
+  - `predicted_reveals`：inner-val 选参与敏感性对照的前缀计算，另有独立上限 `max_predictions`
+    （`None` 表示不设上限）；
+  - `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used`：全答参考成本，
+    `reference_asks_counted = false`，不冒充环境 ASK；
+  - `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分别报告；
+  - `partial_episodes`：被资源截断、未走完策略预算的 episode，单列且不进入任何完整指标。
+- 额度只按**完整预算**分配：剩余 ASK 不够一条完整预算时放弃该方法并记 `stopped_by="asks"`，
+  不缩短策略预算、不把强制分类伪装成完整轨迹。
 
 完整契约见 `SPEC.md`。
 
@@ -55,19 +67,23 @@ python phase3_policy_learning/scripts/verify_environment.py --out phase3_policy_
 
 python phase3_policy_learning/scripts/audit_data.py --data "$env:SCL90_ANALYSIS_READY" --out phase3_policy_learning/outputs/audit
 
-python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 --out phase3_policy_learning/outputs/smoke
+python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261030 --workpoint primary --max-subjects 512 --max-episodes 5000 --max-asks 200000 --wall-seconds 7200 --out phase3_policy_learning/outputs/smoke
 ```
 
 `SCL90_ANALYSIS_READY` 必须显式指向 `analysis_ready.csv`；空路径不会自动搜索其他副本。
 `audit_data.py` 支持 `--expect-sha256`，摘要不符会记为 `hard_failures` 并以退出码 1 结束。
 `smoke_baselines.py` 同样支持 `--expect-sha256`（不符即退出码 1、不写报告），并在输出 JSON 的
 `manifest` 里记录数据摘要/字节数/行数、解释器与依赖版本、`git_commit`。
+`--workpoint` 选 `primary`/`secondary`/`dev`，`--min-recall`/`--min-specificity` 可显式覆盖，
+`--max-predictions` 给 inner-val 预计算揭示设独立上限。
 
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
 - `outputs/synthetic/env.json`：解释器、依赖版本、常量与数据可用性。
-- `outputs/smoke.json` / `outputs/smoke.csv`：策略对照结果、停止阈值选择、额度使用与诊断。
+- `outputs/smoke.json` / `outputs/smoke.csv`：策略对照结果、每方法停止工作点、校准诊断
+  （`calibration.by_method` 与 `calibration.fit_prior_baseline`，作用域仅 inner-val）、
+  额度账本与诊断。
 - `outputs/` 已被 `.gitignore` 忽略，不进入提交。
 
 ## 5. 结论边界
@@ -76,7 +92,8 @@ python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANAL
   其中停止器与 p21 逐点对拍、R0 与 `scl90ml.data.compute_r0_labels` 逐位对拍。
 - 真实层是**受限烟测**，证明管线在真实数据上可运行、上限与分区纪律被遵守，
   **不证明** Phase3 有学习收益。动态 Greedy 无收益不能推出长期无收益。
-- 已知限制：首版真实烟测中共同预测器对「尚未回答任何题」的全缺失输入输出极低概率
-  （`diagnostics.empty_state_probability` 远低于 `train_prior`），使自适应策略在第 0 题判阴。
-  该问题已在本轮整改：fit 分区加入随机遮蔽训练，空状态统一回退 fit 先验；
-  **但真实烟测未获授权重跑，因此旧结果不再代表当前实现**，也不据此宣称方法收益。
+- 首版真实烟测暴露的共同预测器空状态低概率问题，已由随机遮蔽训练 + 空状态回退 fit 先验修复；
+  但该版结果是在修复前产出的，**不再代表当前实现**，也不据此宣称任何方法收益。
+  本轮整改未获授权重跑真实烟测，因此当前仓库不含修复后的真实结果。
+- 固定序 `asc`/`balanced`/`desc` 只是简单顺序基线，**不能**当作已复现的 AUC/L1/Greedy 强基线；
+  强基线适配属于下一轮比较准备范围。

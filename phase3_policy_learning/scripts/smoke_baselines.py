@@ -27,12 +27,14 @@ sys.path.insert(0, str(_REPO / "src"))
 from p3.audit import write_json  # noqa: E402
 from p3.constants import (  # noqa: E402
     DEFAULT_BUDGET,
+    DEFAULT_WORKPOINT,
     ITEM_COLS,
     SMOKE_MAX_ASKS,
     SMOKE_MAX_EPISODES,
     SMOKE_MAX_SUBJECTS,
     SMOKE_WALL_SECONDS,
     SPLIT_SEED,
+    WORKPOINTS,
 )
 from p3.scoring import r0_labels  # noqa: E402
 from p3.smoke import run_smoke  # noqa: E402
@@ -40,9 +42,11 @@ from p3.smoke import run_smoke  # noqa: E402
 CSV_FIELDS = [
     "policy",
     "n_episodes",
+    "partial_episodes",
     "mean_reward",
     "mean_asks",
     "p90_asks",
+    "total_asks",
     "recall",
     "specificity",
     "ppv",
@@ -100,6 +104,19 @@ def main(argv=None) -> int:
     parser.add_argument("--lambda-fn", type=float, default=1.0)
     parser.add_argument("--lambda-fp", type=float, default=1.0)
     parser.add_argument("--max-iter", type=int, default=None, help="override model iterations (diagnostics only)")
+    parser.add_argument(
+        "--workpoint",
+        default=DEFAULT_WORKPOINT,
+        choices=sorted(WORKPOINTS),
+        help="recall/specificity workpoint; primary=0.95/0.80, secondary=0.90/0.80, dev=0.80/0.80",
+    )
+    parser.add_argument("--min-recall", type=float, default=None, help="override workpoint recall")
+    parser.add_argument(
+        "--min-specificity", type=float, default=None, help="override workpoint specificity"
+    )
+    parser.add_argument(
+        "--max-predictions", type=int, default=None, help="cap on inner-val precomputed reveals"
+    )
     parser.add_argument("--out", required=True)
     parser.add_argument("--csv", default=None)
     parser.add_argument("--expect-sha256", default=None, help="expected data digest")
@@ -145,6 +162,10 @@ def main(argv=None) -> int:
         lambda_fp=args.lambda_fp,
         budget=args.budget,
         model_params=params,
+        workpoint=args.workpoint,
+        min_recall=args.min_recall,
+        min_specificity=args.min_specificity,
+        max_predictions=args.max_predictions,
     )
 
     report["manifest"] = {
@@ -173,7 +194,8 @@ def main(argv=None) -> int:
 
     limits = report["limits"]
     print(
-        f"[smoke] episodes={limits['episodes_used']} asks={limits['asks_used']} "
+        f"[smoke] workpoint={report['config']['workpoint']} episodes={limits['episodes_used']} "
+        f"asks={limits['asks_used']} partial={limits['partial_episodes']} "
         f"stopped_by={limits['stopped_by']} elapsed={limits['elapsed_seconds']:.1f}s out={args.out}"
     )
     return 0

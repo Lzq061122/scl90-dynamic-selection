@@ -153,7 +153,16 @@ def select_constrained(
     if not feasible:
         return StopFit(method, "infeasible", None, None, grid_size, constraints)
 
-    feasible.sort(key=lambda item: (item[0], item[1]))
+    feasible.sort(
+        key=lambda item: (
+            item[0],
+            -item[3]["recall"],
+            -item[3]["specificity"],
+            item[2].hi,
+            item[2].lo,
+            item[2].thr,
+        )
+    )
     asks, neg_reward, policy, stats = feasible[0]
     report = {
         **stats,

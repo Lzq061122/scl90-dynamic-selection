@@ -3,8 +3,8 @@
 生成时间：整改第二轮，工作树 `scl90-phase3-dev`，分支 `dev/phase3-constrained-replay`，
 基线 `bfc698de784e6a144a45070254388a81caa6a8d6`。
 
-结论先行：**机制层全过（147 项）；真实层按审查顺序整改了资源额度、遮蔽预测器、
-约束式选参与报告口径，真实烟测本轮未获授权、未重跑，因此不宣称 Phase3 存在学习收益。**
+结论先行：**机制层全过（156 项）；真实层按审查顺序整改了资源额度、墙钟硬检查、截断隔离、
+遮蔽预测器、约束式选参与校准接入，真实烟测本轮未获授权、未重跑，因此不宣称 Phase3 存在学习收益。**
 
 ## 0. 环境
 
@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**147 passed**，退出码 0。逐文件覆盖：
+结果：**156 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -44,9 +44,10 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_split.py` | 6 | 四块互斥且覆盖全体、无组跨集合、inner 只从 train 切出、确定性 |
 | `tests/test_leakage.py` | 5 | 同可见前缀不同隐藏后缀/标签 → 概率、EIG、Greedy、ASK 奖励、`reset` 状态完全相同；state 不含行号/哈希 |
 | `tests/test_audit.py` | 10 | schema、缺列、越界、R0 对拍、SHA 不符即失败、JSON 可序列化 |
-| `tests/test_limits.py` | 4 | `max_asks=1` 硬上限并报 `stopped_by="asks"`；`max_episodes=1` 报 `"episodes"`；注入假时钟报 `"wall"`；完成态 `asks_used` 等于各策略实际揭示之和（排除全答参考） |
+| `tests/test_limits.py` | 4 | `max_asks=1` 硬上限并报 `stopped_by="asks"`；`max_episodes=1` 报 `"episodes"`；注入假时钟报 `"wall"`；完成态 `asks_used` 等于各策略实际揭示之和（排除全答参考）；`reference_asks_theoretical` 与 `subjects_sampled` 对账 |
 | `tests/test_calibration.py` | 7 | Brier/log loss/可靠性分箱；按题数分层与边际基线；空输入 |
 | `tests/test_stop_selection.py` | 6 | 约束下最省题；无解报 `infeasible` 不静默放宽；约束胜过原始奖励；`min_items=1` 强制至少问一题；评估次数等于网格 |
+| `tests/test_review_round2.py` | 9 | 批量扫描与逐步 `decide` 在含 `min_items` 时逐前缀一致；被截断前缀不全判；`Ledger.plan` 只分配完整预算；墙钟到点后矩阵调用次数停止增长；逐 episode 循环到点即退；主/次/开发工作点写进 `config.constraints`；`max_predictions` 为独立上限 |
 | `tests/test_smoke.py` | 12 | 只 fit 一次、`outer_test="not_used"`、策略齐全、80 组网格、每方法独立工作点、`min_items=1` 敏感性、额度上限、同 seed 确定、混淆基线按标签条件奖励 |
 | `tests/test_scripts.py` | 8 | 三个 CLI 入口的退出码与产物；`--expect-sha256` 不符时退出码 1 且不写报告 |
 
@@ -93,20 +94,33 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 - 旧报告把 `asc/balanced/desc` 当作已复现的 AUC/L1/Greedy 强基线，属**过度声明**；
   强基线缺口尚未补齐，本轮不声称已复现。
 
+**注意字段不兼容**：上表产出于 `reference_asks` / `stopped_by ∈ {asks, episodes, wall, completed}`
+那一版口径；当前实现已改为 `reference_asks_theoretical` + `reference_rows_used` +
+`subjects_sampled` / `subjects_used`，并新增 `predictions` 停止原因与 `partial_episodes`。
+两者不可逐字段比较，也不可把旧数字迁移到新报告里。
+
 ## 4. 本轮整改（对应审查阻断一/阻断二）
 
 ### 4.1 资源额度与退出原因（阻断一）
 
 - 新增 `Ledger`：`asks` / `episodes` / `predicted_reveals` 三类计数各自独立，
-  **每个策略执行前**按剩余额度分配 `(episodes, prefix)`，分配失败即停后续工作。
-- `stopped_by ∈ {asks, episodes, wall, completed}`，且 `complete` 只在完全没有截断时为真；
-  被额度跳过的策略登记在 `skipped_policies`。
+  `predicted_reveals` 另有独立上限 `max_predictions`；**每个策略执行前**按剩余额度
+  分配**完整预算** `(episodes, budget)`，剩余 ASK 不够一整条预算即放弃该方法，
+  不缩短策略预算。
+- `stopped_by ∈ {asks, episodes, wall, predictions, completed}`，且 `complete` 只在完全没有截断时为真；
+  被额度跳过的策略登记在 `skipped_policies`，`val_infeasible` 只登记方法、不改全局停止原因。
 - 口径：
   - `asks_used`：评估阶段真实揭示事件（含固定序/固定 K 的批量揭示）；
-  - `reference_asks = 90 × subjects_used` 单列，`reference_asks_counted=false`，不冒充环境 ASK；
-  - `predicted_reveals`：inner-val 选参与敏感性对照的前缀揭示，单独报告，不占 `max_asks`。
-- 墙钟用可注入 `clock`，覆盖拟合、选参、预测与回放；到点即停并记 `wall`。
-- 回归用例 `tests/test_limits.py` 覆盖 `max_asks=1`、`max_episodes=1`、假时钟三种击穿。
+  - `predicted_reveals`：inner-val 选参与敏感性对照的前缀揭示，另设上限，不占 `max_asks`；
+  - `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used` 单列，
+    `reference_asks_counted=false`，不冒充环境 ASK；
+  - `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分开报告；
+  - `partial_episodes`：被资源截断、未走完预算的 episode，不进入任何完整指标。
+- 墙钟用可注入 `clock`，在拟合前、每方法、每受测者、每题、每次有界矩阵调用前后检查；
+  到点用 `WallClockExpired` 中止，**不再开启下一次调用**。拟合本身不可中断，
+  是软时限的最大可超时粒度。
+- 回归用例 `tests/test_limits.py`（3 类上限）与 `tests/test_review_round2.py`
+  （`plan` 只给完整预算、假时钟断言矩阵调用次数停止增长、逐 episode 循环到点即退）。
 
 ### 4.2 遮蔽预测器与空状态先验（阻断二，前半）
 
@@ -120,19 +134,27 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 
 - `select_constrained`：每个方法在**自己的** inner-val 前缀矩阵上，用同一 80 组网格，
   过滤 `recall ≥ min_recall` 且 `specificity ≥ min_specificity`，再按
-  `(mean_asks, -mean_reward)` 取最省题配置；无可行解返回 `status="infeasible"`，
-  由调用方登记为 `skipped`，不静默放宽、不伪造结果。
-- 预注册门槛 `STOP_MIN_RECALL = STOP_MIN_SPECIFICITY = 0.80`；同时保留
-  自然升序 + 最大平均奖励的**共享阈值**作为消融对照（`stop_selection.shared`）。
-- 可行性实测（开发诊断，非选参依据）：真实 inner 256 行在 0.80/0.80 下有 58 个可行配置，
-  最省题者 `mean_asks ≈ 24.66`、`recall ≈ 0.872`、`specificity ≈ 0.871`。
+  `(最省题, 更高召回, 更高特异, hi, lo, thr)` 取第一个可行配置；无可行解返回
+  `status="infeasible"`，由调用方登记为 `skipped`，不静默放宽、不伪造结果。
+- 工作点预注册三档：`primary = 0.95/0.80`（主分析）、`secondary = 0.90/0.80`（次分析）、
+  `dev = 0.80/0.80`（仅开发诊断，不追称预注册），默认 `primary`，
+  实际取值写入 `config.constraints` 并由 `--workpoint` / `--min-recall` / `--min-specificity` 控制。
+  同时保留自然升序 + 最大平均奖励的**共享阈值**作为消融对照（`stop_selection.shared`）。
+- **更正**：先前报告里「真实 inner 256 行在 0.80/0.80 下 58 个可行配置」来自一次性开发探针，
+  探针脚本与产物未入库、未留 SHA 与命令记录，**不构成可引用证据**，本报告撤回该数字；
+  若需引用，必须在正式受限 run 中重新产出并附 manifest。
 - `min_items=1` 敏感性：同网格同约束下单独再选一次（`stop_selection.sensitivity_min_items`），
-  只作对照，不入搜索。
+  只作对照，不入搜索；逐步、批量与选参三处共用 `stop.decide`。
 
-### 4.4 校准诊断
+### 4.4 校准诊断（已接入烟测路径）
 
 - 新增 `src/p3/calibration.py`：Brier、log loss、等宽可靠性分箱，可按题数分层并给边际基线。
-  用于定位退化是模型层还是阈值层；本轮仅提供工具与单元测试，未在真实数据上出新结论。
+- 已接入 `smoke.py`：每个方法复用自己的 inner-val 前缀矩阵，按题数 `0/1/5/10/20/40` 汇总，
+  输出 `calibration.by_method`；另用 **fit 集阳性率的常数预测器** 单独计算
+  `calibration.fit_prior_baseline`（Brier / log loss），不把「同集最优常数」冒充 fit 基线。
+- 作用域标注 `calibration.scope = "inner_val_only"`：这些数字是**开发诊断**，
+  同一批 inner 数据同时用于选参，不能当作外部验证证据；outer test 全程不读。
+- 本轮未在真实数据上产出新校准结论（真实烟测未获授权重跑）。
 
 ## 5. 已知限制（不得当作 PASS）
 
@@ -141,8 +163,10 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 3. `λ_FN = λ_FP = c = 1` 只是机制参数：此时 `L(s) ≤ 1` 而问一题花 1，
    一步动态 Greedy 的 `U ≤ 0` 属尺度必然，不能据此判断方法无收益。
 4. 单一人群、单一数据文件、单一种子、单一 λ 配置；未做多折、未做 q 表多类校准报告。
-5. `0.80/0.80` 门槛在合成小数据上可能整体不可行（如实登记为 `infeasible`），
-   单元测试用较低门槛验证机制，不代表真实门槛被放宽。
+5. 三档工作点里 `dev = 0.80/0.80` 只用于开发诊断；合成小数据上该门槛可能整体不可行
+   （如实登记为 `infeasible`），单元测试用较低门槛验证机制，不代表真实门槛被放宽。
+6. 计数的物理边界：`predicted_reveals` 统计的是前缀矩阵的计算揭示，不是环境逐步 ASK；
+   两者不可相加当作总成本。
 
 ## 6. 未做（按派单与审查禁止项）
 

@@ -34,9 +34,17 @@ STOP_HI_GRID = (0.65, 0.75, 0.85, 0.95)
 STOP_LO_GRID = (0.02, 0.05, 0.08, 0.10)
 STOP_THR_GRID = (0.30, 0.40, 0.50, 0.60, 0.70)
 STOP_MIN_ITEMS = 0
-# 约束式选参的预注册门槛：同时满足才视为可行工作点。
-STOP_MIN_RECALL = 0.80
+# 研究工作点（C 协议）：主分析 召回 .95 / 特异 .80，次分析 .90 / .80。
+# .80/.80 仅为开发可行性诊断，不进入主要结论，也不得追称预注册。
+STOP_MIN_RECALL = 0.95
 STOP_MIN_SPECIFICITY = 0.80
+STOP_MIN_RECALL_SECONDARY = 0.90
+WORKPOINTS = {
+    "primary": (STOP_MIN_RECALL, STOP_MIN_SPECIFICITY),
+    "secondary": (STOP_MIN_RECALL_SECONDARY, STOP_MIN_SPECIFICITY),
+    "dev": (0.80, 0.80),
+}
+DEFAULT_WORKPOINT = "primary"
 
 REASON_ASK = 0
 REASON_BUDGET = 1
@@ -81,8 +89,12 @@ __all__ = [
     "STOP_HI_GRID",
     "STOP_LO_GRID",
     "STOP_MIN_ITEMS",
+    "STOP_MIN_RECALL",
+    "STOP_MIN_RECALL_SECONDARY",
+    "STOP_MIN_SPECIFICITY",
     "STOP_THR_GRID",
     "TOTAL_THRESHOLD",
     "TRAIN_SEED",
     "UNANSWERED",
+    "WORKPOINTS",
 ]

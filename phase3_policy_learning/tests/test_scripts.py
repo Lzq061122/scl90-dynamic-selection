@@ -126,7 +126,7 @@ def test_smoke_script_produces_json_and_csv(tmp_path):
     assert "git_commit" in report["manifest"]
     assert csv_out.is_file()
     header = csv_out.read_text(encoding="utf-8").splitlines()[0]
-    assert header.startswith("policy,n_episodes,mean_reward")
+    assert header.startswith("policy,n_episodes,partial_episodes,mean_reward")
 
 
 def test_smoke_script_rejects_missing_data(tmp_path):

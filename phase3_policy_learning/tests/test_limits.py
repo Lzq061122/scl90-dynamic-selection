@@ -91,7 +91,8 @@ def test_completed_run_accounts_every_revealed_item():
     assert limits["stopped_by"] == "completed"
     assert limits["complete"] is True
     assert limits["asks_used"] == exercised_asks(report)
-    assert limits["reference_asks"] == 90 * limits["subjects_used"]
+    assert limits["reference_asks_theoretical"] == 90 * limits["subjects_sampled"]
+    assert limits["reference_rows_used"] <= limits["subjects_sampled"]
     assert limits["reference_asks_counted"] is False
     assert exercised_asks(report) <= limits["max_asks"]
     assert exercised_episodes(report) <= limits["max_episodes"]

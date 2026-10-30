@@ -47,19 +47,30 @@
 - 否则 `p >= hi` → 阳性、`p <= lo` → 阴性（等号进入对应分支）。
 - `min_items = 0`，允许 0 题停止并如实报告。
 - 固定 K 对照：前 K 题只 ASK，第 K 题后按 `p >= thr` 停止。
-- 工作点**按方法各自选择**：同一 80 组网格、同一约束（`recall ≥ 0.80`、`specificity ≥ 0.80`），
-  各自在训练侧 inner-val 前缀上取最省题配置；无可行解记 `infeasible`，不放宽阈值。
+- 工作点预注册三档：`primary = 0.95/0.80`（主分析）、`secondary = 0.90/0.80`（次分析）、
+  `dev = 0.80/0.80`（仅开发诊断，不得追称预注册）；默认 `primary`。
+- 工作点**按方法各自选择**：同一 80 组网格、同一约束，各自在训练侧 inner-val 前缀上
+  按 `(最省题, 更高召回, 更高特异, hi, lo, thr)` 取第一个可行配置；无可行解记 `infeasible`，不放宽阈值。
   「自然升序 + 最大平均奖励」的共享阈值只作消融对照。
 - 主方案 `min_items=0`；另报 `min_items=1` 敏感性，仅作对照，不入搜索。
+- 逐步回放、批量扫描、选参评估共用 `stop.decide` 同一实现；前缀被资源截断（未达 `max_items`
+  且未触发阈值）的 episode 记 incomplete，不产生强制分类。
 
 ## 预测器与额度口径
 
 - 共同预测器 fit 分区内随机遮蔽训练（`k ∈ {0,1,5,10,20,40}` 题可见），抽样只依赖特征与种子，不读标签。
 - 未答任何题（全缺失行）统一返回 fit 集阳性率先验；单条与批量预测一致。
-- 额度分三类计数：`asks_used`（真实揭示）、`predicted_reveals`（选参与敏感性前缀计算）、
-  `reference_asks = 90 × 受测者数`（全答参考成本，不计入 `max_asks`）。
-- 每策略**执行前**分配 `(episodes, prefix)`；分配失败即停后续工作，
-  `stopped_by ∈ {asks, episodes, wall, completed}`，被跳过的策略登记在 `skipped_policies`。
+- 额度分三类计数：`asks_used`（真实揭示）、`predicted_reveals`（选参与敏感性前缀计算，
+  另有独立上限 `max_predictions`，`None` 表示不设上限）、
+  `reference_asks_theoretical = 90 × subjects_sampled` 与 `reference_rows_used`（全答参考成本，
+  `reference_asks_counted = false`，不计入 `max_asks`）。
+- `subjects_sampled`（抽样行数）与 `subjects_used`（真正执行过 episode 的行数）分别报告；
+  `partial_episodes` 单列被截断的 episode，不进入完整指标。
+- 每策略**执行前**分配**完整预算** `(episodes, budget)`；剩余 ASK 不够一条完整预算时放弃该方法，
+  不缩短策略预算。到上限即停后续工作，
+  `stopped_by ∈ {asks, episodes, wall, predictions, completed}`，被跳过的策略登记在 `skipped_policies`。
+- 墙钟在每个方法、每个受测者、每题、每次有界矩阵调用前后检查；到期不开启下一次工作。
+  拟合本身不可中断，是软时限的最大可超时粒度。
 
 ## 验收（机制层）
 
@@ -71,9 +82,15 @@
 6. 动态 Greedy 每状态重算 L/U、只用 train 的 q、不读取未答真值；`U ≤ 0` 不停止；并列确定、动作池一致。
 7. 全阳/全阴与手算混淆矩阵一致；不可行指标为 NA，不得写成 FN=0。
 8. 真实烟测：≤512 受测者、一次共同预测器拟合、≤5,000 episode、≤200,000 ASK、≤7,200 秒，先到停，不自行扩额度。
-9. 额度硬上限：`max_asks=1` 与 `max_episodes=1` 必须真实截断并报对应 `stopped_by`，不得以墙钟或完成态掩盖。
+9. 额度硬上限：`max_asks=1`、`max_episodes=1`、`max_predictions=1` 必须真实截断并报对应 `stopped_by`，不得以墙钟或完成态掩盖。
 10. 遮蔽训练使空状态概率等于 fit 先验，且随机遮蔽抽样与标签无关；`mask_config` 进入参数 hash。
-11. 约束式选参：不可行时不静默放宽（`status="infeasible"`）；`min_items=1` 时工作点至少问一题。
+11. 约束式选参：不可行时不静默放宽（`status="infeasible"`）；`min_items=1` 时工作点至少问一题；
+    主/次/开发三档工作点可从 `config.constraints` 读出。
+12. 截断隔离：资源中断与策略预算终止分开；不完整 episode 的分类与奖励不进完整指标，
+    另有 `partial_episodes` 计数。
+13. 墙钟到点后不再调用矩阵预测（假时钟断言调用次数停止增长，不只断言 `stopped_by`）。
+14. 校准诊断接在 fit/inner 路径上，输出按题数分层的 Brier/log loss/可靠性分箱，
+    并另报固定 fit 先验基线；不读 outer test。
 
 ## failure modes
 
