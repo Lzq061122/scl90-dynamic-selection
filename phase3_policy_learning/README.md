@@ -56,6 +56,14 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
     TD 只对**实际执行**的动作计算，next-state max 只在合法动作中取，terminal 不 bootstrap，
     target 网络不接收梯度。`Budget` 先到停（episodes → asks → wall），checkpoint 保存
     online/target/config/计数。结构、学习率与预算都不在本轮搜索范围内。
+16. `src/p3/real_adapter.py` + `scripts/real_adapter_check.py`：真实环境的**接线与零更新回放**。
+    1-based 题号与 0-based 动作只在适配层转换（`STOP_POS=90`、`STOP_NEG=91` 不是第 91/92 题）；
+    四道预算互相独立（episode / ASK / transition / gradient），更新前先查额度；
+    `FrozenLearner` 让 `remember`、`maybe_update`、`backward`、`optimizer.step`、`sync_target`
+    一旦被调用就抛错。CLI 参数是对冻结合同的复述，超出即退出码 2，不是扩额开关。
+17. `src/p3/real_protocol.py` + `scripts/real_protocol.py`：两候选真实训练的 **prepare-only**
+    信封（各 5,000 episode / 200,000 ASK / 205,000 transition / 25,000 update）与只读资产清单。
+    入口从不训练，`training_authorized` 固定 `false`。
 
 ## 2. 契约摘要
 
@@ -166,6 +174,18 @@ phase3_policy_learning/.venv-approx/Scripts/python.exe phase3_policy_learning/sc
 打印拒绝原因并以 2 退出；上限（≤5,000 episode、≤15,000 ASK、300 s）同样写死在 `approx.py` 里。
 小预算只检验机制，不要求学到近最优，也不构成 SCL-90 证据。
 
+真实适配器的**唯一一次零更新回放**（合同参数不可扩额，超限即退出码 2）：
+
+```powershell
+python phase3_policy_learning/scripts/run_bounded.py --timeout 300 --out phase3_policy_learning/outputs/real-adapter-check/bound.json -- phase3_policy_learning/.venv-approx/Scripts/python.exe phase3_policy_learning/scripts/real_adapter_check.py --data "$env:SCL90_ANALYSIS_READY" --meta phase3_policy_learning/outputs/second-split/evidence/meta.json --source-report phase3_policy_learning/outputs/second-split/report.json --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --seed 20261103 --subjects 32 --budget 40 --max-asks 1280 --max-transitions 1312 --wall-seconds 300 --out phase3_policy_learning/outputs/real-adapter-check
+```
+
+两候选真实训练的 **prepare-only** 信封与只读资产清单（从不训练）：
+
+```powershell
+python phase3_policy_learning/scripts/real_protocol.py --run-dir phase3_policy_learning/outputs/second-split --out phase3_policy_learning/outputs/real-protocol/protocol.json
+```
+
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
@@ -193,6 +213,12 @@ phase3_policy_learning/.venv-approx/Scripts/python.exe phase3_policy_learning/sc
 - `outputs/approx-probe/`（仅本地）：`report.json`（依赖版本、源 SHA、冻结配置、预算与先到停原因、
   四项入口检查、每格 episode/ASK/梯度/target 同步/Q 值范围/参数有限性/checkpoint 名）
   与 `agent-seed*-*.pt`（online/target/config/计数）。同样被 `.gitignore` 忽略。
+- `outputs/real-adapter-check-<sha>/`（仅本地）：`bound.json`（外层进程的退出码、耗时、是否超时）、
+  `report.json`（合同参数与冻结值、24 项 identity/资源/对拍检查、两套 λ 的混淆计数与平均终止奖励、
+  资源账本、源 SHA）、`per_person.jsonl`（32 条逐人轨迹）、`ask_log.jsonl`（每次 ASK 的题号与奖励）。
+- `outputs/real-protocol-<sha>/protocol.json`（仅本地）：两候选 prepare-only 信封
+  （`training_authorized=false`）、只读资产清单（present/missing/not_applicable 与 hash）、
+  `executed.training=false`。
 
 ## 5. 结论边界
 
@@ -218,6 +244,10 @@ phase3_policy_learning/.venv-approx/Scripts/python.exe phase3_policy_learning/sc
   也不证明真实答卷上可学或有收益。真实训练未获授权，`--real-input` 默认拒绝。
 - `q(k|s,j)` 已从连乘写法改为 p2 的「两两条件分布平均」，独立题不再被重复强化；
   EIG 与动态 Greedy 共用这一份 q。旧诊断结果是用旧 q 产出的，不能与新版混比。
+- 真实适配器（`real_adapter.py`）的零更新回放**只证明接线与执行纪律**：32 条轨迹的动作由位置脚本决定，
+  混淆计数（tp/fn/fp/tn）与模型输出无关；0 更新、权重指纹不变、四道预算各自生效。
+  它不证明该网络在本任务上学到了任何东西，两候选真实训练的预算仍为
+  `pending approval; not executable`，入口默认拒绝训练。
   随机 mask 诊断已在真实 inner 跑过一次（1,536 probes / 1,163 唯一状态 / 256 受测者，见 `DIAGNOSTIC_1e338b9.md`）。
 - 资源估算（15 个策略：6 条固定序 + 4 条固定 K + 2 条自适应 + 3 条零询问/全答参考）：
   256 评价行 ≈ 3,840 episodes，仍在 5,000 上限内；强序各 40 题满跑时额外约 30,720 ASK。

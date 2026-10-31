@@ -178,6 +178,26 @@
     合成探针限额 ≤5,000 episode、≤15,000 ASK、300 s，写死在模块里。
     探针通过只证明入口机制可用，不证明小预算下学到近最优，也不构成任何 SCL-90 证据。
 
+31. 真实适配器接线（`src/p3/real_adapter.py` + `scripts/real_adapter_check.py`）：
+    1-based 题号与 0-based 动作只在适配层转换，`STOP_POS=90` / `STOP_NEG=91` 不是第 91/92 题；
+    四道预算互相独立（episode / ASK / transition / gradient），**更新前**先查额度，
+    `max_gradients=0` 时不得出现"检查放行但已更新"；
+    `FrozenLearner` 把 `remember`/`maybe_update`/`backward`/`optimizer.step`/`sync_target`
+    变成异常，回放后 `updates=gradients=transitions=syncs=0`、replay 为空、参数指纹逐位不变；
+    terminal 的 TD target 严格等于 reward，非 terminal 且 next 动作全屏蔽直接报错。
+    CLI 参数是对冻结合同的复述（seed 20261103、32 条、budget 40、ASK 1,280、transition 1,312、300 s），
+    任一偏离即退出码 2，参数不能成为扩额开关；输出目录已存在、数据 SHA 不符、来源报告身份不符均拒绝。
+
+32. 真实训练协议（`src/p3/real_protocol.py` + `scripts/real_protocol.py`，**prepare-only**）：
+    两候选各 5,000 episode / 200,000 ASK / 205,000 transition / 25,000 update，
+    合计 10,000 / 400,000 / 410,000 / 50,000；单候选超信封或合计不符即 `ProtocolError`；
+    `training_authorized` 必须为 `false`、`status="pending approval; not executable"`；
+    入口只写 JSON，`executed.training=false`、`gradient_updates=0`，不扫描 inner、不评 outer。
+
+33. 资产清单（`asset_inventory`）：只读扫描冻结产物，逐项给出 `present`（含字节数与 SHA）
+    / `missing` / `not_applicable`（附原因：q 诊断在独立运行、该划分 primary 下无可行停止配置），
+    **不得**为了填满清单补训练、改工作点或改用 secondary。
+
 ## failure modes
 
 - 数据 SHA 不符 → 记录失败并停止，不改用其他副本。

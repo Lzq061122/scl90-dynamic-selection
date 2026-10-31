@@ -28,8 +28,8 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**256 passed, 2 skipped**，退出码 0。跳过的两个文件依赖 torch，只在
-`phase3_policy_learning/.venv-approx` 里运行（那里 **13 passed**）；其余用例全部在全局解释器下通过。
+结果：**272 passed, 3 skipped**，退出码 0。跳过的三个文件依赖 torch，只在
+`phase3_policy_learning/.venv-approx` 里运行（那里 **32 passed**）；其余用例全部在全局解释器下通过。
 逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
@@ -66,6 +66,10 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_approx.py` | 6 | 180 维编码；0 分与未答编码不同；分值 /4；ASK 掩码屏蔽已答项与预算之后的题；探针只放行三题；`Budget` 先到停且不重置 |
 | `tests/test_approx_net.py`（需 torch） | 10 | 非法动作 Q=1e6 也不可选；terminal 不 bootstrap；只有执行动作获得 target；target 无梯度；checkpoint 往返后输出与动作一致；一次更新改变被训练输出且参数有限；隐藏后缀不影响动作；评估不更新；预算阻断更新；target 按间隔同步 |
 | `tests/test_approx_probe.py`（需 torch） | 3 | `--real-input` 拒绝；输出目录已存在即拒绝；报告结构、四项检查、预算不超上限、checkpoint 存在 |
+| `tests/test_real_adapter.py` | 8 | 1-based 题号与 0-based 动作只在适配处转换、STOP 90/91 不是第 91/92 题；前 16 条 3 题、后 16 条 40 题的计划；交替 POS/NEG；两套 λ 的终止奖励手算；0 分与未答在编码上不同；episodes/ASK/transition/gradient 四道上限各自生效；`FrozenLearner` 把学习调用变成错误 |
+| `tests/test_real_adapter_check.py`（需 torch） | 8 | 合同参数缺项即退出码 2；`--seed/--subjects/--budget/--max-asks/--max-transitions/--wall-seconds` 任一超出冻结值即拒绝且不建目录；缺输入/目录已存在/数据 SHA 不符/Source-report 身份不符分别退出；完整回放 32 episode、688 ASK、0 更新 0 梯度 0 转移、指纹前后一致 |
+| `tests/test_real_protocol.py` | 5 | 两候选各自 5,000 episode / 200,000 ASK / 205,000 transition / 25,000 update，合计等于共享信封；候选共享冻结网络与两套 λ；单候选超信封即 `ProtocolError`；`training_authorized=true` 被拒；资产清单区分 present/missing/not_applicable |
+| `tests/test_real_protocol_script.py` | 3 | prepare-only CLI 写出协议与清单（`executed.training=false`、`gradient_updates=0`）；已存在文件与缺失目录拒绝；干净子进程 `--help` 可运行 |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -400,6 +404,54 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 
 详见 `APPROX_ENTRY_b8c9a53.md`。
 
+## 4.13 真实适配器接线与唯一一次零更新回放（`57b570e`，rebase 前 `1672892`）
+
+按 `reviews/ACTIVE_DISPATCH_REAL_ADAPTER.md`（`1c88921`）执行。该派单只放行**一次**零梯度真实回放，
+真实神经训练、HGB.fit、LR.fit、inner 选参、新 outer 评价均未授权。
+
+实现位置：`src/p3/real_adapter.py`（动作/题号转换、四道预算、交替停止脚本、`FrozenLearner`）、
+`src/p3/real_protocol.py`（两候选 prepare-only 信封、资产清单）、
+`scripts/real_adapter_check.py`（零更新回放入口）、`scripts/real_protocol.py`（prepare-only 入口）。
+
+唯一一次完成的回放（`phase3_policy_learning/outputs/real-adapter-check-1672892/`）：
+
+```powershell
+phase3_policy_learning\scripts\run_bounded.py --timeout 300 --out bound.json -- `
+  .venv-approx\Scripts\python.exe phase3_policy_learning/scripts/real_adapter_check.py `
+  --data <analysis_ready.csv> --meta outputs/second-split/evidence/meta.json `
+  --source-report outputs/second-split/report.json `
+  --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c `
+  --seed 20261103 --subjects 32 --budget 40 --max-asks 1280 --max-transitions 1312 `
+  --wall-seconds 300 --out outputs/real-adapter-check-1672892
+```
+
+- 外层 `exit=0`、`elapsed=4.331 s`（脚本自报 1.911 s），未触发 300 s 时限。
+- 资源：episodes 32、ASK **688**、transitions 0、gradients 0、updates 0、target syncs 0、replay 0、
+  `forbidden_calls=0`；`stopped_by="episodes"`（跑满冻结条数，属完成而非截断）。
+- 参数指纹前后逐位一致（`598dc84a…ade`），优化器状态为空。
+- 24 项 `checks` 全真：数据/元数据/来源报告身份三方一致、fit 行数与 `fit_index_sha256` 对齐、
+  先验对齐、`BALANCED_ORDER` 头部对齐、32 条互不相同、ASK 计数等于计划、
+  两套 λ 的终止奖励与独立重算 `max_abs_reward_delta = 0.0`、记录全部 complete。
+- 脚本化动作（交替 POS/NEG）下的混淆计数：`tp=7, fn=5, fp=9, tn=11`（12 正 / 20 负）。
+  这是接线结果，**不是策略质量**：动作由位置决定，与模型输出无关。
+
+首启失败已登记（不掩盖）：`d044f00` 的一次尝试在**身份核对阶段**因代码误把
+`split.fit` 当作嵌套字典而崩溃（`AttributeError: 'int' object has no attribute 'get'`），
+`exit=1`、耗时 1.975 s、**0 episode / 0 ASK / 未创建输出目录**；修正为读 `manifest.fit_index_sha256`
+与 `manifest.fit_rows` 后重跑一次。该失败记录保留在
+`outputs/real-adapter-check-d044f00/bound.json`。
+
+资产清单（`outputs/real-protocol-80770d9/protocol.json`）：6 项 present（`report.json`、`results.csv`、
+`evidence/meta.json`、`evidence/model.pkl`、`evidence/per_person.jsonl`、`evidence/summary.json`，各带 SHA）；
+`q_diagnostics` 与 5 条 infeasible 策略（`fixed_asc/fixed_balanced/fixed_desc/eig/dynamic_greedy`）
+记 `not_applicable`，未为难看的清单补训练或改工作点。
+
+两候选 prepare-only 配置：各 5,000 episode / 200,000 ASK / 205,000 transition / 25,000 update，
+合计 10,000 / 400,000 / 410,000 / 50,000；`training_authorized=false`、
+`status="pending approval; not executable"`。布局与优化参数与 4.12 节一致，两候选只差 λ（(40,10) 与 (80,10)）。
+
+详见 `REAL_ADAPTER_DELIVERY_1672892.md`。
+
 ## 5. 已知限制（不得当作 PASS）
 
 1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节与 4.6 节），
@@ -436,6 +488,11 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 12. 第 4.12 节的函数近似入口**只到机制层**：没有真实数据接入层、没有奖励尺度接线、
     只验证 CPU 单进程，探针也未达到一次 target 同步（同步路径由单元测试覆盖）。
     5,000 episode 的探针不评估策略质量；"网络 loss 下降"或"训练 reward 高"都不能当作量表证据。
+13. 第 4.13 节的零更新回放只证明**接线与执行纪律**：32 条轨迹的动作由位置脚本决定，
+    混淆计数与奖励与之对应，与网络输出无关；它既不证明该网络在本任务上可学到有用策略，
+    也不构成任何真实学习效果结论。两候选真实训练的预算只是 prepare-only 信封，
+    尚未获批；`scripts/approx_probe.py --real-input` 仍默认拒绝。
+    回放发生过一次前置失败（`d044f00`，身份核对阶段崩溃、0 ASK），已如实登记，未用重试掩盖。
 
 ## 6. 未做（按派单与审查禁止项）
 
@@ -445,7 +502,8 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 本轮已执行的运行，全部来自单独裁定：`83f6832` 的一次 q 诊断与一次 256 行主对照、
 `b07e557` 的一次取证性重放与一次 2,000 draw 配对、`720eb35` 的一次第二划分检查、
 `a881aaf` 的两次合并批合成表格学习（总账见 4.11 节）、`b8c9a53` 的一次受限合成探针
-（仅 toy 三题嵌入 90 题，未读答卷）。
+（仅 toy 三题嵌入 90 题，未读答卷）、`57b570e`（rebase 前 `1672892`）的一次零梯度真实回放
+（32 episode / 688 ASK / 0 更新）。
 没有扩到 512 行、没有多折、没有第三 seed、没有按结果回调配置；
 **没有在真实答卷上训练任何函数近似策略**；
 `smoke-cc0cb90/`、`smoke-1e338b9/` 等旧产物目录保留未覆盖。
