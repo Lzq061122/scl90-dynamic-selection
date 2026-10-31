@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import platform
 import subprocess
@@ -17,6 +18,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch
 
 _HERE = Path(__file__).resolve()
 _REPO = _HERE.parents[2]
@@ -212,6 +214,28 @@ def run_check(args: argparse.Namespace) -> int:
     agent = ApproxAgent(seed=CHECK_SEED)
     fingerprint_before = agent.parameter_fingerprint()
     budget = check_budget()
+
+    # Persist the initial network before any trajectory runs: the checkpoint is the
+    # artifact under test, so it must exist even if the replay later aborts.
+    checkpoint_payload = agent.state_dicts()
+    checkpoint_payload["label"] = "zero-update replay; weights are the frozen initialisation"
+    checkpoint_payload["parameter_fingerprint"] = fingerprint_before
+    checkpoint_payload["source"] = {
+        "data_sha256": data_sha,
+        "source_report_sha256": _sha256(source_path),
+        "meta_sha256": _sha256(meta_path),
+        "fit_index_sha256": index_sha256(splits.fit),
+        "git_commit": _git_commit(),
+    }
+    raw = io.BytesIO()
+    torch.save(checkpoint_payload, raw)
+    checkpoint_bytes = raw.getvalue()
+    checkpoint_sha = hashlib.sha256(checkpoint_bytes).hexdigest()
+    online_state = checkpoint_payload["online"]
+    target_state = checkpoint_payload["target"]
+    target_matches_online = all(
+        torch.equal(online_state[key], target_state[key]) for key in online_state
+    )
 
     rows: list[dict] = []
     ask_log: list[dict] = []
@@ -426,6 +450,15 @@ def run_check(args: argparse.Namespace) -> int:
         },
         "checks": checks,
         "problems": problems,
+        "checkpoint": {
+            "path": "agent.pt",
+            "sha256": checkpoint_sha,
+            "bytes": len(checkpoint_bytes),
+            "format": "torch.save(state_dicts + label + source)",
+            "parameter_fingerprint": fingerprint_before,
+            "target_matches_online": bool(target_matches_online),
+            "saved_before_trajectory": True,
+        },
         "arms": arms_summary,
         "aggregate": {
             "n_records": len(rows),
@@ -447,6 +480,7 @@ def run_check(args: argparse.Namespace) -> int:
     }
 
     out_dir.mkdir(parents=True, exist_ok=False)
+    (out_dir / "agent.pt").write_bytes(checkpoint_bytes)
     (out_dir / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8"
     )

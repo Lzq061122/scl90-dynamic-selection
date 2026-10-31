@@ -12,11 +12,12 @@ torch = pytest.importorskip("torch")
 
 from scl90ml.config import BALANCED_ORDER, ITEM_COLS  # noqa: E402
 
-from p3.approx import ApproxAgent, ApproxError  # noqa: E402
+from p3.approx import ApproxAgent, ApproxError, encode_state  # noqa: E402
 from p3.evidence import index_sha256  # noqa: E402
 from p3.real_adapter import FrozenLearner  # noqa: E402
 from p3.scoring import r0_labels  # noqa: E402
 from p3.split import build_splits  # noqa: E402
+from p3.state import VisibleState  # noqa: E402
 
 import importlib.util  # noqa: E402
 
@@ -204,3 +205,46 @@ def test_frozen_learner_turns_every_update_into_an_error() -> None:
             agent.optimizer.step()
     assert frozen.forbidden_calls == 4
     assert agent.updates == 0
+
+
+def test_checkpoint_is_written_and_reports_its_own_sha(tmp_path: Path) -> None:
+    module = load_script()
+    data, meta, source, sha = write_case(tmp_path)
+    out = tmp_path / "out"
+    code = module.main(contract_args(data, meta, source, sha, out))
+    assert code == 0
+
+    checkpoint = out / "agent.pt"
+    assert checkpoint.is_file()
+    report = json.loads((out / "report.json").read_text(encoding="utf-8"))
+    assert report["checkpoint"]["path"] == "agent.pt"
+    assert report["checkpoint"]["sha256"] == hashlib_of(checkpoint)
+    assert report["checkpoint"]["bytes"] == checkpoint.stat().st_size
+    assert (
+        report["checkpoint"]["parameter_fingerprint"]
+        == report["resources"]["parameter_fingerprint_after"]
+    )
+    assert report["checkpoint"]["target_matches_online"] is True
+
+
+def test_checkpoint_reloads_to_the_same_weights_and_q_values(tmp_path: Path) -> None:
+    module = load_script()
+    data, meta, source, sha = write_case(tmp_path)
+    out = tmp_path / "out"
+    assert module.main(contract_args(data, meta, source, sha, out)) == 0
+
+    payload = torch.load(out / "agent.pt", map_location="cpu", weights_only=False)
+    restored = ApproxAgent(seed=payload["config"]["seed"])
+    restored.online.load_state_dict(payload["online"])
+    restored.target.load_state_dict(payload["target"])
+    assert restored.parameter_fingerprint() == payload["parameter_fingerprint"]
+
+    fresh = ApproxAgent(seed=payload["config"]["seed"])
+    assert fresh.parameter_fingerprint() == payload["parameter_fingerprint"]
+    state = VisibleState(
+        mask=tuple([1] * 3 + [0] * 87),
+        values=tuple([4, 0, 3] + [-1] * 87),
+        n_answered=3,
+    )
+    encoded = encode_state(state)
+    assert np.array_equal(restored.q_values(encoded), fresh.q_values(encoded))
