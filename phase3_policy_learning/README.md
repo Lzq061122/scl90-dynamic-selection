@@ -127,6 +127,14 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 900 --out phase3_
 `HGB.fit` 恰好一次、`LR.fit=0`、不重跑 inner 选参；模型与逐人证据在汇总前落盘，
 任一项身份或聚合校验不符即停（退出码 1）且不重试。
 
+从本轮起，普通烟测也能**自带**逐人证据，不必事后重训：给 `smoke_baselines.py` 加
+`--evidence-dir <空目录>`，run 会在拟合后立刻写模型、在策略运行前写划分/题序/停止器，
+随后按方法追加逐人行。开关默认关闭；打开与关闭的数值结果完全相同（有测试对拍）。
+
+```powershell
+python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3_policy_learning/outputs/second-split/bound.json -- python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261031 --workpoint primary --max-subjects 256 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --evidence-dir phase3_policy_learning/outputs/second-split/evidence --out phase3_policy_learning/outputs/second-split/report.json --csv phase3_policy_learning/outputs/second-split/results.csv
+```
+
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
@@ -145,6 +153,9 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 900 --out phase3_
 - `outputs/evidence-replay/`：`report.json`（身份校验、聚合对拍、manifest、退出原因）、
   `evidence.json`（逐人一行，仅本地）、`model.pkl`（重新拟合的模型序列化，仅本地）。
   三者都标注"新取证产物，非原运行产物"；`outputs/` 已被 `.gitignore` 忽略，不进入提交。
+- `--evidence-dir` 目录（仅本地）：`model.pkl`（拟合后立即写）、`meta.json`（划分索引、
+  模式组与全零落点、题序及其 SHA、每方法停止器与可行性）、`per_person.jsonl`（按方法追加）、
+  `paired_input.json`（`paired.py` 可直接读取）、`summary.json`。目录已存在即拒绝执行。
 
 ## 5. 结论边界
 

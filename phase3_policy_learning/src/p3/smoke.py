@@ -23,7 +23,7 @@ import numpy as np
 
 from scl90ml.config import BALANCED_ORDER, FIXED_ORDER
 
-from .assoc import TrainAnswers
+from .assoc import TOP_K, TrainAnswers
 from .constants import (
     ASK_COST,
     DEFAULT_BUDGET,
@@ -50,10 +50,11 @@ from .constants import (
 )
 from .calibration import brier_score, calibration_report, log_loss
 from .eig import eig_select
+from .evidence import EvidenceWriter, index_sha256
 from .greedy import dynamic_risk_greedy
 from .model import HistGradientModel
 from .scoring import confusion, metrics_from_confusion, r0_labels
-from .split import build_splits
+from .split import build_splits, pattern_group_ids
 from .state import empty_state
 from .stop import StopPolicy, decide
 from .stop_selection import select_constrained
@@ -682,6 +683,90 @@ def _subset(indices: np.ndarray, limit: int, rng) -> np.ndarray:
     return indices[np.sort(picked)]
 
 
+def _split_block(arr_X, indices, labels) -> dict:
+    return {
+        "n": int(len(indices)),
+        "index_sha256": index_sha256(indices),
+        "index_min": int(np.min(indices)) if len(indices) else None,
+        "index_max": int(np.max(indices)) if len(indices) else None,
+        "n_pos": int(np.sum(labels[indices])) if len(indices) else 0,
+        "n_all_zero": int(np.sum(arr_X[indices].sum(axis=1) == 0)) if len(indices) else 0,
+    }
+
+
+def _evidence_meta(
+    *,
+    arr_X,
+    arr_y,
+    splits,
+    inner_idx,
+    eval_idx,
+    seed: int,
+    effective_budget: int,
+    workpoint: str,
+    effective_recall: float,
+    effective_specificity: float,
+    lambda_fn: float,
+    lambda_fp: float,
+    p_pos: float,
+    p_neg: float,
+    model,
+    strong_orders: dict,
+    per_method: dict,
+    extra: dict | None,
+) -> dict:
+    groups = pattern_group_ids(arr_X)
+    group_sizes = np.bincount(groups)
+    orders = {
+        "fixed_asc": tuple(range(1, 91)),
+        "fixed_balanced": tuple(int(v) for v in BALANCED_ORDER),
+        "fixed_desc": tuple(range(90, 0, -1)),
+    }
+    for key, label in (("auc", "fixed_auc"), ("l1", "fixed_l1"), ("greedy", "fixed_greedy")):
+        order = (strong_orders or {}).get(key)
+        if order is not None:
+            orders[label] = tuple(int(v) for v in order)
+    return {
+        **(extra or {}),
+        "config": {
+            "seed": int(seed),
+            "train_seed": int(TRAIN_SEED),
+            "budget": int(effective_budget),
+            "workpoint": workpoint,
+            "constraints": {"min_recall": effective_recall, "min_specificity": effective_specificity},
+            "lambda_fn": float(lambda_fn),
+            "lambda_fp": float(lambda_fp),
+            "p_pos": float(p_pos),
+            "p_neg": float(p_neg),
+        },
+        "split": {
+            "seed": int(seed),
+            "n_rows": int(len(arr_X)),
+            "fit": _split_block(arr_X, splits.fit, arr_y),
+            "inner": _split_block(arr_X, splits.inner_val, arr_y),
+            "eval": _split_block(arr_X, splits.outer_val, arr_y),
+            "outer_test_used": False,
+            "groups": {
+                "n_groups": int(len(group_sizes)),
+                "n_singleton_groups": int(np.sum(group_sizes == 1)),
+                "n_all_zero_rows": int(np.sum(arr_X.sum(axis=1) == 0)),
+            },
+        },
+        "model": {
+            "params": model.params(),
+            "params_hash": model.params_hash(),
+            "prior": float(model.prior),
+            "seed": int(model.seed),
+        },
+        "q": {"version": "pairwise conditional mean", "top_k": int(TOP_K)},
+        "orders": {
+            name: {"head": list(order[:10]), "sha256": hashlib.sha256(np.asarray(order).tobytes()).hexdigest()}
+            for name, order in orders.items()
+        },
+        "stops": {name: _fit_payload(fit) for name, fit in per_method.items()},
+    }
+
+
 def run_smoke(
     X,
     y,
@@ -702,6 +787,8 @@ def run_smoke(
     max_predictions: int | None = SMOKE_MAX_PREDICTIONS,
     strong_orders: dict | None = None,
     greedy_steps: int = STRONG_ORDER_GREEDY_STEPS,
+    evidence_dir=None,
+    evidence_meta: dict | None = None,
 ) -> dict:
     if workpoint not in WORKPOINTS:
         raise ValueError(f"unknown workpoint: {workpoint}")
@@ -737,6 +824,8 @@ def run_smoke(
     inner_idx = _subset(splits.inner_val, min(256, max_subjects), rng)
     eval_idx = _subset(splits.outer_val, min(max_subjects, max_episodes), rng)
 
+    writer = None if evidence_dir is None else EvidenceWriter(evidence_dir)
+
     fit_X, fit_y = arr_X[splits.fit], arr_y[splits.fit]
     p_pos = max(float(fit_y.mean()), 1e-9)
     p_neg = max(1.0 - float(fit_y.mean()), 1e-9)
@@ -771,6 +860,8 @@ def run_smoke(
     else:
         model = HistGradientModel.fit(fit_X, fit_y, seed=TRAIN_SEED, **(model_params or {}))
         tables = TrainAnswers(fit_X)
+        if writer is not None:
+            writer.write_model(model)
 
         # 强题序只由 fit 分区生成，内部 LR/CV 与贪心同样不可中断，
         # 因此与拟合同属软时限边界；生成后立即复查墙钟，超时则全部登记跳过。
@@ -862,6 +953,31 @@ def run_smoke(
     X_eval, y_eval = arr_X[eval_idx], arr_y[eval_idx]
     results: list[dict] = []
 
+    if writer is not None and model is not None:
+        writer.write_meta(
+            _evidence_meta(
+                arr_X=arr_X,
+                arr_y=arr_y,
+                splits=splits,
+                inner_idx=inner_idx,
+                eval_idx=eval_idx,
+                seed=seed,
+                effective_budget=effective_budget,
+                workpoint=workpoint,
+                effective_recall=effective_recall,
+                effective_specificity=effective_specificity,
+                lambda_fn=lambda_fn,
+                lambda_fp=lambda_fp,
+                p_pos=p_pos,
+                p_neg=p_neg,
+                model=model,
+                strong_orders=strong_orders or {},
+                per_method=per_method,
+                extra=evidence_meta,
+            )
+        )
+    eval_groups = pattern_group_ids(arr_X)[eval_idx]
+
     fixed_orders = [
         ("fixed_asc", tuple(range(1, 91))),
         ("fixed_balanced", tuple(int(v) for v in BALANCED_ORDER)),
@@ -902,6 +1018,8 @@ def run_smoke(
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
         ledger.subjects.update(range(n_ep))
+        if writer is not None:
+            writer.append_policy(name, run, eval_idx[:n_ep], y_eval[:n_ep], eval_groups[:n_ep])
         results.append(_summarise(name, run, y_eval[:n_ep], budget=effective_budget))
 
     for k in (10, 20, 30, 40):
@@ -935,6 +1053,8 @@ def run_smoke(
         ledger.asks += int(run["asks"].sum())
         ledger.episodes += n_ep
         ledger.subjects.update(range(n_ep))
+        if writer is not None:
+            writer.append_policy(name, run, eval_idx[:n_ep], y_eval[:n_ep], eval_groups[:n_ep])
         results.append(_summarise(name, run, y_eval[:n_ep], budget=effective_budget))
 
     for name, chooser in (("eig", eig_chooser), ("dynamic_greedy", greedy_chooser)):
@@ -964,6 +1084,9 @@ def run_smoke(
         except WallClockExpired:
             break
         run = outcome["run"]
+        n_done = len(run["predictions"])
+        if writer is not None:
+            writer.append_policy(name, run, eval_idx[:n_done], y_eval[:n_done], eval_groups[:n_done])
         results.append(_summarise(name, run, y_eval[: len(run["predictions"])], budget=effective_budget))
         if outcome["truncated"] and ledger.stopped_by is None:
             ledger.stopped_by = "asks"
@@ -995,6 +1118,8 @@ def run_smoke(
             }
             ledger.episodes += n_ep
             ledger.subjects.update(range(n_ep))
+            if writer is not None:
+                writer.append_policy(name, zero_run, eval_idx[:n_ep], labels, eval_groups[:n_ep])
             results.append(_summarise(name, zero_run, labels, budget=effective_budget))
 
         if ledger.stopped_by is None:
@@ -1017,6 +1142,8 @@ def run_smoke(
             ledger.episodes += n_ep
             ledger.subjects.update(range(n_ep))
             reference_rows = n_ep
+            if writer is not None:
+                writer.append_policy("all_ask_r0", full_run, eval_idx[:n_ep], labels, eval_groups[:n_ep])
             results.append(_summarise("all_ask_r0", full_run, labels, budget=90))
 
     elapsed = now() - started
@@ -1027,6 +1154,10 @@ def run_smoke(
     inner_prior = float(np.mean(arr_y[splits.fit]))
     prior_vector = np.full(inner_labels.shape[0], inner_prior, dtype=float)
     partial_episodes = int(sum(int(row.get("partial_episodes") or 0) for row in results))
+
+    evidence_summary = None
+    if writer is not None:
+        evidence_summary = writer.finalize()
 
     complete = ledger.stopped_by is None and bool(results)
     return {
@@ -1124,6 +1255,7 @@ def run_smoke(
             "skipped_policies": list(ledger.skipped),
         },
         "test_partition_used": False,
+        "evidence": evidence_summary,
     }
 
 

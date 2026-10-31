@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**230 passed**，退出码 0。逐文件覆盖：
+结果：**235 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -58,6 +58,7 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_strong_orders.py` | 14 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、指纹含 p22/p3 源码 SHA 与 fit 行号哈希（内容相同而行号不同即不同指纹）、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
 | `tests/test_q_diagnostics.py` | 10 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数、重复状态只计 `n_unique_states` 且 `independent_units="subject"` |
 | `tests/test_evidence_replay.py` | 6 | 取证重放导出两方法逐人证据（ID 唯一、两条路径 `complete` 一致、`asks` 不超预算）；模型哈希不符即停且不写证据；题序指纹不符即停；聚合对拍不符即停；输出目录已存在则拒绝（退出码 2）；数据 SHA 不符则拒绝（退出码 2） |
+| `tests/test_evidence_export.py` | 5 | 证据目录创建且拒绝覆盖；模型/划分/题序/停止器在策略运行前落盘且可加载；逐人行能重建报告里的 `tp/fn/tn/fp` 与 `total_asks`；开关打开与关闭的 `results`/`limits`/`stop_selection` 逐字段相同；`paired_input.json` 能被 `paired.load_evidence` 读取且与报告聚合一致 |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -290,12 +291,26 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 | 召回 | −0.0250 | [−0.0667, +0.0083] |
 | 特异度 | +0.0441 | [0.0, +0.0882] |
 
-三个区间全部跨过或触到 0，因此这批数据**不区分**两者的题数、召回与特异；
+三个区间全部跨过或触到 0，因此**当前条件性事后分析未显示可明确归因的优势**；
+区间仍容许有意义的正负差异，证据不足以确定方向。不能据此说两者相同或等效，
+也不能说真实差异只是噪声——本研究没有预设等效/非劣界并做相应检验。
 点估计的取舍方向（召回略低、特异略高、题数略多）与第 3.1 节一致，但方向一致不是确认。
 完整口径、复现命令与局限见 `phase3_policy_learning/DIAGNOSTIC_PAIRED_b07e557.md`。
 
 必须单独指出：本次 256 个受测者恰好分属 256 个作答模式组（组大小恒为 1），
 组级重采样在这批样本上**退化为个体级**，不能按组级口径夸大方差保守性。
+
+## 4.9 第二轮前的证据导出开关（默认关闭）
+
+`src/p3/evidence.py` + `run_smoke(..., evidence_dir=...)`：拟合后立刻写 `model.pkl`
+（含先验/参数/哈希），策略运行前写 `meta.json`（划分索引与 SHA、模式组与全零落点、
+题序及 SHA、每方法停止器与可行性、q 版本），随后按方法追加 `per_person.jsonl`，
+结束时生成 `paired.py` 可读的 `paired_input.json`。目录已存在即拒绝。
+
+开关只加文件、不改计算：测试逐字段比对打开与关闭的 `results`/`limits`/`stop_selection`，
+并用逐人行重建报告里的 `tp/fn/tn/fp` 与 `total_asks`。这样第二划分不需要再取证重训。
+
+## 5. 已知限制（不得当作 PASS）
 
 1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节与 4.6 节），
    没有 512 行全量烟测、没有重复运行；`fixed_balanced` / `fixed_desc` /
@@ -318,8 +333,8 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 8. 策略数从 12 增至 15 后，512 行 × 15 = 7,680 episodes 超过 5,000 上限，**必然截断**；
    正式对照前必须先裁剪策略或重新报备 episode 额度，不能沿用旧额度直接跑。
 9. EIG 与 fixed_auc 的配对区间已由一次取证性重放产生（第 4.8 节），但三项区间
-   （平均题数、召回、特异）都跨过或触到 0，因此这批数据**区分不了**两者；
-   点估计的取舍方向（召回 −0.025、特异 +0.044、题数 +0.10）只能作为事后描述。
+   （平均题数、召回、特异）都跨过或触到 0，因此这批数据未显示可明确归因的优势；
+   区间仍容许有意义的正负差异，证据不足以确定方向（非显著不等于等效）。
    该重放仍是一次拟合、单一种子，且 256 人分属 256 个组，组级口径未实际生效。
 
 ## 6. 未做（按派单与审查禁止项）

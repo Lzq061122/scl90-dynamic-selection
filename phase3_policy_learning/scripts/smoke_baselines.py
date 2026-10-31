@@ -145,6 +145,11 @@ def main(argv=None) -> int:
         default=STRONG_ORDER_GREEDY_STEPS,
         help="leading greedy choices for the strong order (rest filled by fit AUC)",
     )
+    parser.add_argument(
+        "--evidence-dir",
+        default=None,
+        help="optional local directory for model, split, orders, stops and per-person rows",
+    )
 
     args = parser.parse_args(argv)
 
@@ -175,24 +180,39 @@ def main(argv=None) -> int:
     y = r0_labels(X)
 
     params = {"max_iter": args.max_iter} if args.max_iter else None
-    report = run_smoke(
-        X,
-        y,
-        seed=args.seed,
-        max_subjects=args.max_subjects,
-        max_episodes=args.max_episodes,
-        max_asks=args.max_asks,
-        wall_seconds=args.wall_seconds,
-        lambda_fn=args.lambda_fn,
-        lambda_fp=args.lambda_fp,
-        budget=args.budget,
-        model_params=params,
-        workpoint=args.workpoint,
-        min_recall=args.min_recall,
-        min_specificity=args.min_specificity,
-        max_predictions=args.max_predictions,
-        greedy_steps=args.greedy_steps,
-    )
+    evidence_meta = {
+        "data_path": str(target),
+        "data_bytes": int(target.stat().st_size),
+        "data_sha256": digest,
+        "data_rows": int(X.shape[0]),
+        "r0_positive": int(y.sum()),
+        "git_commit": _git_commit(),
+        "python_version": platform.python_version(),
+    }
+    try:
+        report = run_smoke(
+            X,
+            y,
+            seed=args.seed,
+            max_subjects=args.max_subjects,
+            max_episodes=args.max_episodes,
+            max_asks=args.max_asks,
+            wall_seconds=args.wall_seconds,
+            lambda_fn=args.lambda_fn,
+            lambda_fp=args.lambda_fp,
+            budget=args.budget,
+            model_params=params,
+            workpoint=args.workpoint,
+            min_recall=args.min_recall,
+            min_specificity=args.min_specificity,
+            max_predictions=args.max_predictions,
+            greedy_steps=args.greedy_steps,
+            evidence_dir=args.evidence_dir,
+            evidence_meta=evidence_meta if args.evidence_dir else None,
+        )
+    except FileExistsError as exc:
+        print(f"[smoke][FAIL] {exc}", file=sys.stderr)
+        return 2
 
     config = report["config"]
     detail = config.get("order_fingerprint_detail") or {}
@@ -216,6 +236,7 @@ def main(argv=None) -> int:
         "p3_source_sha256": detail.get("p3_source_sha256"),
         "order_lr_fits": report["limits"].get("order_lr_fits"),
         "order_lr_fits_upper_bound": report["limits"].get("order_lr_fits_upper_bound"),
+        "evidence_exported": report.get("evidence") is not None,
         "order_generation_seconds": report["limits"].get("order_generation_seconds"),
         "limits": report["limits"],
         "workpoint": config.get("workpoint"),

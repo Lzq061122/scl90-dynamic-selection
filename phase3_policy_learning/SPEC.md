@@ -146,11 +146,16 @@
 26. 区间只作事后探索性分析：冻结比较方向 `eig_minus_fixed_auc`，同时报两方法绝对指标与点估计，
     个体级重采样单列为敏感性且不替代组级；不因区间宽追加次数、不改阈值/奖励/题序，
     也不把 bootstrap 复制当成新增受测者。
-27. 逐人证据只能来自**明确标注的取证性重放**（`reviews/DECISION_82377a1_EVIDENCE_REFIT.md` 授权的一次性例外）：
+27. 逐人证据也可以来自**明确标注的取证性重放**（`reviews/DECISION_82377a1_EVIDENCE_REFIT.md` 授权的一次性例外）：
     冻结字段（`train_seed`、模型参数、mask、先验、per-method 停止器、`model_params_hash`、
     `order_fingerprint`）全部从原报告读取；`HGB.fit` 恰好一次、`LR.fit=0`、不重跑 inner 选参、
     不重算 q 诊断；模型与逐人证据在汇总前落盘并标注"新取证产物，非原运行产物"；
     模型哈希、题序指纹、两组 `tp/fn/tn/fp/total_asks` 任一不符即停（退出码 1）且不重试。
+28. 普通烟测可**自带**逐人证据（`--evidence-dir`，默认关闭）：拟合后立即持久化可加载模型，
+    策略运行前持久化划分索引/组/全零落点/题序及 SHA/每方法停止器，随后按方法追加
+    `subject,group,label,pred,asks,complete` 行并在结束时生成 `paired.py` 可读的配对输入；
+    目录已存在即拒绝（不覆盖）。开关打开与关闭的 `results`/`limits`/`stop_selection` 必须逐字段相同，
+    逐人行必须能重建报告里的 `tp/fn/tn/fp` 与 `total_asks`。
 
 ## failure modes
 
