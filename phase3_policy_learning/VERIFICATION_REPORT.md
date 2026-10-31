@@ -28,7 +28,9 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**250 passed**，退出码 0。逐文件覆盖：
+结果：**256 passed, 2 skipped**，退出码 0。跳过的两个文件依赖 torch，只在
+`phase3_policy_learning/.venv-approx` 里运行（那里 **13 passed**）；其余用例全部在全局解释器下通过。
+逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -61,6 +63,9 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_evidence_export.py` | 5 | 证据目录创建且拒绝覆盖；模型/划分/题序/停止器在策略运行前落盘且可加载；逐人行能重建报告里的 `tp/fn/tn/fp` 与 `total_asks`；开关打开与关闭的 `results`/`limits`/`stop_selection` 逐字段相同；`paired_input.json` 能被 `paired.load_evidence` 读取且与报告聚合一致 |
 | `tests/test_toy.py` | 11 | 两任务联合分布归一；XOR 标签=两位奇偶；精确最优 −0.02/−0.01 与一步风险 Greedy −0.21/−0.01 手算对拍；XOR 差距 .19、控制任务差距 0；环境奖励/终止/重复 ASK/题量屏蔽；置换保分布、预设置换互不相同且非恒等；3 seed 学习者错误率 0 且 regret ≤ .005 |
 | `tests/test_toy_script.py` | 4 | 脚本写出 `report.json` 与 `q_tables.json` 且 ASK 不超上限；目录已存在即拒绝；episode 总数超冻结上限即拒绝；干净子进程（剔除 `PYTHONPATH`）可运行 |
+| `tests/test_approx.py` | 6 | 180 维编码；0 分与未答编码不同；分值 /4；ASK 掩码屏蔽已答项与预算之后的题；探针只放行三题；`Budget` 先到停且不重置 |
+| `tests/test_approx_net.py`（需 torch） | 10 | 非法动作 Q=1e6 也不可选；terminal 不 bootstrap；只有执行动作获得 target；target 无梯度；checkpoint 往返后输出与动作一致；一次更新改变被训练输出且参数有限；隐藏后缀不影响动作；评估不更新；预算阻断更新；target 按间隔同步 |
+| `tests/test_approx_probe.py`（需 torch） | 3 | `--real-input` 拒绝；输出目录已存在即拒绝；报告结构、四项检查、预算不超上限、checkpoint 存在 |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -370,6 +375,31 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 不证明满足 .95/.80 工作点。toy 的一步 Greedy 允许"一步收益 ≤0 就停止"，与本项目真实路径
 "共享 S3 停止器、不因 U≤0 另获停止权"不是同一系统，两者的数值不可互相移植。
 
+**执行总账更正**：上表是单个批次的数字。实际跑了两次完整批次（`outputs/toy-value-run2`
+与 `outputs/toy-value-a29c49b`），合计 **120,000 episode / 179,412 训练 ASK**，
+超出"一批 60,000 episode"的授权范围。第二次虽是确定性重复，仍如实计入预算；
+不撤销数值、不重跑掩盖，两份产物都保留。后续预算须覆盖预验、调试、提交后复跑与失败尝试，
+不能按输出目录各自重新获得额度。
+
+## 4.12 90 题函数近似入口与受限合成探针（`approx.py`，不读真实答卷）
+
+按 `reviews/REVIEW_a881aaf_REAL_LEARNING_DRAFT.md`（`b8c9a53`）第 7 节，本轮只做入口与机制探针。
+
+- 入口：状态 180 维 `[mask(90), masked_score(90)/4]`；动作 92 = 90 ASK + STOP_POS + STOP_NEG；
+  网络 180→64 ReLU→92，online/target 同构；平方损失、Adam `lr=1e-3`、batch 64、replay 20,000、
+  每 4 个转移一次梯度、target 每 500 次同步、ε 由 1 线性降到 .1。
+- 三条语义写死在实现里：只对实际执行的动作算 TD；next max 只在合法动作中取且 terminal 不 bootstrap；
+  非法动作进不了候选。
+- 后端在任务独立环境验证：`phase3_policy_learning/.venv-approx`（`torch 2.15.0+cpu`、`numpy 2.5.4`、
+  `pytest 9.2.0`）；全局解释器仍无 torch，因此主套件跳过两个 torch 文件。
+- 探针（只跑一次）：4,998 episode、6,192 ASK、2,706 次梯度、3.75 s，未触发任何上限；
+  四项入口检查（0 分 vs 未答、非法动作、checkpoint 往返、target 无梯度）全部通过。
+  每格 Q 值有限，checkpoint 全部落盘。
+- 边界：探针把 toy 三题填进 90 题、屏蔽其余 87 个 ASK，只证明接口与数值路径可用；
+  **不证明**小预算下学到近最优，也不构成真实数据上的任何结论。`--real-input` 默认拒绝。
+
+详见 `APPROX_ENTRY_b8c9a53.md`。
+
 ## 5. 已知限制（不得当作 PASS）
 
 1. 只跑过一次 256 行、单一种子、单次拟合的受限诊断（第 3.1 节与 4.6 节），
@@ -403,6 +433,9 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
     它证明的是"表格 Q-learning 在该小任务上能从经验学到精确最优"，既不证明泛化到更长视野、
     也不证明 SCL-90 存在可学的多步价值；真实数据上的学习预算尚未放行。
     该节的"一步 Greedy"允许在一步收益 ≤0 时停止，与真实路径的共享 S3 停止器不是同一系统。
+12. 第 4.12 节的函数近似入口**只到机制层**：没有真实数据接入层、没有奖励尺度接线、
+    只验证 CPU 单进程，探针也未达到一次 target 同步（同步路径由单元测试覆盖）。
+    5,000 episode 的探针不评估策略质量；"网络 loss 下降"或"训练 reward 高"都不能当作量表证据。
 
 ## 6. 未做（按派单与审查禁止项）
 
@@ -410,8 +443,11 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 未从 test 选配置；未改历史代码、结果、模型、报告；未新增前端、服务或部署；
 未在放行的 256 行诊断之外追加运行、扩样或重调工作点。
 本轮已执行的运行，全部来自单独裁定：`83f6832` 的一次 q 诊断与一次 256 行主对照、
-`b07e557` 的一次取证性重放与一次 2,000 draw 配对、`720eb35` 的一次第二划分检查。
+`b07e557` 的一次取证性重放与一次 2,000 draw 配对、`720eb35` 的一次第二划分检查、
+`a881aaf` 的两次合并批合成表格学习（总账见 4.11 节）、`b8c9a53` 的一次受限合成探针
+（仅 toy 三题嵌入 90 题，未读答卷）。
 没有扩到 512 行、没有多折、没有第三 seed、没有按结果回调配置；
+**没有在真实答卷上训练任何函数近似策略**；
 `smoke-cc0cb90/`、`smoke-1e338b9/` 等旧产物目录保留未覆盖。
 唯一的例外是收口裁定（`reviews/CLOSEOUT_00e77f4_SYNTHETIC_VALUE_SCOPE.md`）单列放行的
 **纯合成**表格 Q-learning 批次（3 seed / 60,000 episode / 89,706 ASK / 0.52 s），

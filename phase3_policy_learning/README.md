@@ -47,6 +47,15 @@ SCL-90 Phase3 的受约束回放环境与非 RL 验证层。**不训练 RL/DQN�
     当前缺口：`outputs/smoke-1e338b9/` 只落盘聚合（`report.json` 的 `results` 是每策略一行，
     `results.csv` 13 行），没有逐人向量、没有模型文件，`save_model` 从未被脚本调用。
     因此配对区间**无法**从现有产物生成，详见 `EVIDENCE_GAP_eda3947.md`。
+15. `src/p3/approx.py` + `scripts/approx_probe.py`：90 题函数近似 Q 学习的**入口准备**
+    （不训练真实答卷）。状态 180 维 `[mask(90), masked_score(90)/4]`，未答的分数填 0 但 mask 保留，
+    所以 `0 分` 与 `未答` 编码不同；动作 92 个 = 90 个 ASK + `STOP_POS` + `STOP_NEG`，
+    ASK 严格掩码（已答与预算之后全部屏蔽，`N ≥ 40` 时只剩 STOP）。候选网络 180→64 ReLU→92，
+    online/target 同构；平方损失、Adam `lr=1e-3`、batch 64、replay 20,000、
+    每 4 个环境转移至多一次梯度更新、target 每 500 次更新同步、`ε` 从 1 线性降到 .1。
+    TD 只对**实际执行**的动作计算，next-state max 只在合法动作中取，terminal 不 bootstrap，
+    target 网络不接收梯度。`Budget` 先到停（episodes → asks → wall），checkpoint 保存
+    online/target/config/计数。结构、学习率与预算都不在本轮搜索范围内。
 
 ## 2. 契约摘要
 
@@ -146,6 +155,17 @@ python phase3_policy_learning/scripts/toy_value.py --out-dir phase3_policy_learn
 300 s），脚本拒绝扩额度；输出目录已存在即拒绝。它只回答"学习机制能否在小任务上学到长期价值"，
 不是 SCL-90 证据。
 
+90 题**函数近似**入口的受限合成探针（需要任务独立环境，见 `.venv-approx`）：
+
+```powershell
+phase3_policy_learning/.venv-approx/Scripts/python.exe phase3_policy_learning/scripts/approx_probe.py --out-dir phase3_policy_learning/outputs/approx-probe --episodes 5000 --asks 15000 --wall-seconds 300
+```
+
+探针把两个 toy 任务的三道题填入 90 题编码，其余 87 个 ASK 动作屏蔽，用同一个网络路径走一遍
+编码 / 掩码 / 单动作 TD / target 同步 / checkpoint。它**默认拒绝真实答卷**：`--real-input` 只会
+打印拒绝原因并以 2 退出；上限（≤5,000 episode、≤15,000 ASK、300 s）同样写死在 `approx.py` 里。
+小预算只检验机制，不要求学到近最优，也不构成 SCL-90 证据。
+
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
@@ -170,6 +190,9 @@ python phase3_policy_learning/scripts/toy_value.py --out-dir phase3_policy_learn
 - `outputs/toy-value/`（仅本地）：`report.json`（两任务各 seed 的冻结策略值、精确最优值、
   一步 Greedy 值、错误率、regret、实际 ASK、置换映射、源 SHA）与 `q_tables.json`（学到的 Q 表）。
   合成数据可公开，但这两个文件仍留在被忽略的 `outputs/` 下，不进入提交。
+- `outputs/approx-probe/`（仅本地）：`report.json`（依赖版本、源 SHA、冻结配置、预算与先到停原因、
+  四项入口检查、每格 episode/ASK/梯度/target 同步/Q 值范围/参数有限性/checkpoint 名）
+  与 `agent-seed*-*.pt`（online/target/config/计数）。同样被 `.gitignore` 忽略。
 
 ## 5. 结论边界
 
@@ -189,6 +212,10 @@ python phase3_policy_learning/scripts/toy_value.py --out-dir phase3_policy_learn
   强固定题序（`fixed_auc`/`fixed_l1`/`fixed_greedy`）已按 p22 算法在 fit 分区上适配，并通过合成对齐测试；
   在 `83f6832` 的 256 行主对照里各跑过一次（`DIAGNOSTIC_1e338b9.md`），
   但只有单一工作点、单一 seed，仍不能称"最强基线已复现"。
+- 90 题函数近似入口（`approx.py`）**只到机制层**：编码、动作掩码、单动作 TD、target 同步、
+  checkpoint 与预算先到停有测试与一次受限合成探针覆盖；探针把 toy 三题嵌入 90 题、
+  其余 ASK 屏蔽，只证明接口与数值路径可用，**不证明**在这个小预算下学到了近最优，
+  也不证明真实答卷上可学或有收益。真实训练未获授权，`--real-input` 默认拒绝。
 - `q(k|s,j)` 已从连乘写法改为 p2 的「两两条件分布平均」，独立题不再被重复强化；
   EIG 与动态 Greedy 共用这一份 q。旧诊断结果是用旧 q 产出的，不能与新版混比。
   随机 mask 诊断已在真实 inner 跑过一次（1,536 probes / 1,163 唯一状态 / 256 受测者，见 `DIAGNOSTIC_1e338b9.md`）。
