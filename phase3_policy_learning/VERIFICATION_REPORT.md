@@ -28,7 +28,7 @@ $env:PYTHONPATH="src;phase2_cost_sensitive/src;phase2_1_stop_audit/src;phase2_2_
 python -m pytest -q phase3_policy_learning/tests
 ```
 
-结果：**224 passed**，退出码 0。逐文件覆盖：
+结果：**230 passed**，退出码 0。逐文件覆盖：
 
 | 文件 | 用例 | 覆盖的验收条目 |
 | --- | --- | --- |
@@ -57,6 +57,7 @@ python -m pytest -q phase3_policy_learning/tests
 | `tests/test_q_independence.py` | 10 | 独立题在无关作答后保持自身边际（连乘旧版复现 0.9411758 的反例被击穿）；无已答=边际；完全关联塌缩到观测值；矛盾作答仍归一；top-3 平均与 `conditioning_items` 一致；0 与未答不同；稀疏表无 NaN/负权重；`q_matrix` 已答行清零 |
 | `tests/test_strong_orders.py` | 14 | 三条强序覆盖 1..n 唯一、同 seed 确定、与 `p22` 三条例程逐位对齐、Greedy 前 k 来自贪心其余按 fit AUC 补齐、组不跨折、改 fit 外数据不影响、指纹随 seed/行数/贪心深度变、指纹含 p22/p3 源码 SHA 与 fit 行号哈希（内容相同而行号不同即不同指纹）、折内单类时该序不可用（默认抛错，允许跳过则只保留可用序） |
 | `tests/test_q_diagnostics.py` | 10 | 探针确定且只依赖 shape 与 seed、目标不在已答集、n=0 用边际、手算 log loss/Brier、配对差等于均值差、分层计数守恒、`scope` 可标注策略路径、空清单零计数、重复状态只计 `n_unique_states` 且 `independent_units="subject"` |
+| `tests/test_evidence_replay.py` | 6 | 取证重放导出两方法逐人证据（ID 唯一、两条路径 `complete` 一致、`asks` 不超预算）；模型哈希不符即停且不写证据；题序指纹不符即停；聚合对拍不符即停；输出目录已存在则拒绝（退出码 2）；数据 SHA 不符则拒绝（退出码 2） |
 
 ## 2. 真实数据只读审计（已运行）
 
@@ -257,6 +258,11 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 `src/p3/paired.py`（组级分层 bootstrap、对拍、无效 draw 计数、个体级敏感性）与
 `scripts/paired_analysis.py`（对拍失败退出码 1、输出只含聚合），配套 14 项测试。
 工具在合成证据上验证；真实 2,000 draw 等待逐人证据与单独放行。
+
+逐人证据的补齐路径已由 `reviews/DECISION_82377a1_EVIDENCE_REFIT.md`（`ac79ede`）授权：
+仅允许一次明确标注的取证性 `HGB` 重新拟合，随后重放 `eig` 与 `fixed_auc` 两人。
+实现为 `scripts/evidence_replay.py`，冻结字段只从原报告读取，`HGB.fit ≤ 1`、`LR.fit = 0`，
+模型哈希 / 题序指纹 / 两组聚合任一不符即停。执行记录见 4.8 节。
 
 ## 5. 已知限制（不得当作 PASS）
 

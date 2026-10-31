@@ -146,6 +146,11 @@
 26. 区间只作事后探索性分析：冻结比较方向 `eig_minus_fixed_auc`，同时报两方法绝对指标与点估计，
     个体级重采样单列为敏感性且不替代组级；不因区间宽追加次数、不改阈值/奖励/题序，
     也不把 bootstrap 复制当成新增受测者。
+27. 逐人证据只能来自**明确标注的取证性重放**（`reviews/DECISION_82377a1_EVIDENCE_REFIT.md` 授权的一次性例外）：
+    冻结字段（`train_seed`、模型参数、mask、先验、per-method 停止器、`model_params_hash`、
+    `order_fingerprint`）全部从原报告读取；`HGB.fit` 恰好一次、`LR.fit=0`、不重跑 inner 选参、
+    不重算 q 诊断；模型与逐人证据在汇总前落盘并标注"新取证产物，非原运行产物"；
+    模型哈希、题序指纹、两组 `tp/fn/tn/fp/total_asks` 任一不符即停（退出码 1）且不重试。
 
 ## failure modes
 

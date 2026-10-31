@@ -107,14 +107,25 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3
 `--workpoint` 选 `primary`/`secondary`/`dev`，`--min-recall`/`--min-specificity` 可显式覆盖，
 `--max-predictions` 给 inner-val 预计算揭示设独立上限。
 
-配对区间分析（后处理，需要本地逐人证据文件；当前尚无该文件）：
+配对区间分析（后处理，需要本地逐人证据文件）：
 
 ```powershell
-python phase3_policy_learning/scripts/paired_analysis.py --evidence phase3_policy_learning/outputs/evidence-replay/rows.json --out phase3_policy_learning/outputs/paired.json --draws 2000 --seed 20261031 --expect-a 114,6,111,25,1431 --expect-b 117,3,105,31,1405 --individual-sensitivity
+python phase3_policy_learning/scripts/paired_analysis.py --evidence phase3_policy_learning/outputs/evidence-replay/evidence.json --out phase3_policy_learning/outputs/paired.json --draws 2000 --seed 20261031 --expect-a 114,6,111,25,1431 --expect-b 117,3,105,31,1405 --individual-sensitivity
 ```
 
 `--expect-a` / `--expect-b` 是 `tp,fn,tn,fp,total_asks`；对拍不上直接退出码 1 且不写结果。
 输出只含聚合与区间，不写逐人行。
+
+逐人证据由**取证性重放**补出（`reviews/DECISION_82377a1_EVIDENCE_REFIT.md` 授权的一次性例外）：
+
+```powershell
+python phase3_policy_learning/scripts/run_bounded.py --timeout 900 --out phase3_policy_learning/outputs/bound-evidence-replay.json -- python phase3_policy_learning/scripts/evidence_replay.py --data "$env:SCL90_ANALYSIS_READY" --expect-data-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --original-report phase3_policy_learning/outputs/smoke-1e338b9/report.json --out-dir phase3_policy_learning/outputs/evidence-replay --max-subjects 256 --max-episodes 512 --max-asks 20480 --max-prefix 20480 --wall-seconds 780 --expect-a 114,6,111,25,1431 --expect-b 117,3,105,31,1405
+```
+
+`evidence_replay.py` 的冻结字段（`train_seed`、模型参数、mask、先验、per-method 停止器、
+`model_params_hash`、`order_fingerprint`）全部从 `--original-report` 读取，不用当前默认值猜补；
+`HGB.fit` 恰好一次、`LR.fit=0`、不重跑 inner 选参；模型与逐人证据在汇总前落盘，
+任一项身份或聚合校验不符即停（退出码 1）且不重试。
 
 ## 4. 产物
 
@@ -129,8 +140,11 @@ python phase3_policy_learning/scripts/paired_analysis.py --evidence phase3_polic
 - `outputs/q_diagnostics.json`：q 的多类诊断（`scope="random_mask"`），
   仅聚合指标，不含逐人答卷。
 - `outputs/paired.json`：组级配对 bootstrap 的点估计、百分位区间、有效/无效 draw 数与组大小分布。
-  现有 `outputs/smoke-1e338b9/` **不足以**生成它（只有聚合、没有逐人向量与模型）。
-- `outputs/` 已被 `.gitignore` 忽略，不进入提交。
+  `outputs/smoke-1e338b9/` **不足以**生成它（只有聚合、没有逐人向量与模型），
+  逐人证据由 `evidence_replay.py` 的取证性重放补齐。
+- `outputs/evidence-replay/`：`report.json`（身份校验、聚合对拍、manifest、退出原因）、
+  `evidence.json`（逐人一行，仅本地）、`model.pkl`（重新拟合的模型序列化，仅本地）。
+  三者都标注"新取证产物，非原运行产物"；`outputs/` 已被 `.gitignore` 忽略，不进入提交。
 
 ## 5. 结论边界
 
