@@ -164,28 +164,27 @@ def asset_inventory(run_dir: Path) -> dict:
     if report.is_file():
         try:
             payload = json.loads(report.read_text(encoding="utf-8"))
-            skipped = [str(name) for name in payload.get("skipped_policies", [])]
+            skipped = [str(name) for name in payload.get("limits", {}).get("skipped_policies", [])]
         except json.JSONDecodeError:
             skipped = []
 
-    for name, note in (
-        ("q_diagnostics", "produced by a separate q probe run, not stored here"),
-        ("fixed_balanced", "no feasible stop configuration in this split"),
-        ("dynamic_greedy", "no feasible stop configuration in this split"),
-    ):
-        if name in skipped:
-            status = "not_applicable"
-        elif name == "q_diagnostics":
-            status = "not_applicable"
-        else:
-            status = "not_applicable"
+    items.append(
+        {
+            "name": "q_diagnostics",
+            "status": "not_applicable",
+            "bytes": None,
+            "sha256": None,
+            "note": "produced by a separate q probe run, not stored here",
+        }
+    )
+    for name in skipped:
         items.append(
             {
                 "name": name,
-                "status": status,
+                "status": "not_applicable",
                 "bytes": None,
                 "sha256": None,
-                "note": note,
+                "note": "no feasible stop configuration in this split",
             }
         )
     return {"run_dir": str(run_dir), "items": items, "skipped_policies": skipped}

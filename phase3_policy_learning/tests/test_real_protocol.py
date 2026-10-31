@@ -60,7 +60,12 @@ def test_authorised_training_is_refused_by_the_validator() -> None:
 def test_inventory_marks_present_missing_and_not_applicable(tmp_path: Path) -> None:
     run = tmp_path / "run"
     (run / "evidence").mkdir(parents=True)
-    (run / "report.json").write_text(json.dumps({"skipped_policies": ["eig"]}), encoding="utf-8")
+    (run / "report.json").write_text(
+        json.dumps(
+            {"limits": {"skipped_policies": ["eig", "fixed_balanced", "dynamic_greedy"]}}
+        ),
+        encoding="utf-8",
+    )
     (run / "evidence" / "meta.json").write_text(json.dumps({"split": {}}), encoding="utf-8")
     (run / "evidence" / "model.pkl").write_bytes(b"\x80\x02}")
 
@@ -72,4 +77,6 @@ def test_inventory_marks_present_missing_and_not_applicable(tmp_path: Path) -> N
     assert by_name["evidence/per_person.jsonl"]["status"] == "missing"
     assert by_name["q_diagnostics"]["status"] == "not_applicable"
     assert by_name["fixed_balanced"]["status"] == "not_applicable"
-    assert by_name["dynamic_greedy"]["note"]
+    assert by_name["fixed_balanced"]["note"]
+    assert by_name["dynamic_greedy"]["status"] == "not_applicable"
+    assert inventory["skipped_policies"] == ["eig", "fixed_balanced", "dynamic_greedy"]
