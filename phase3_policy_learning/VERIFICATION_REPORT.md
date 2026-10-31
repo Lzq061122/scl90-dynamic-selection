@@ -404,7 +404,7 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 
 详见 `APPROX_ENTRY_b8c9a53.md`。
 
-## 4.13 真实适配器接线与唯一一次零更新回放（`57b570e`，rebase 前 `1672892`）
+## 4.13 真实适配器接线与唯一一次零更新回放（`d477337`）
 
 按 `reviews/ACTIVE_DISPATCH_REAL_ADAPTER.md`（`1c88921`）执行。该派单只放行**一次**零梯度真实回放，
 真实神经训练、HGB.fit、LR.fit、inner 选参、新 outer 评价均未授权。
@@ -413,7 +413,7 @@ XOR 的一步策略只能问 Z（−0.01）后按 .8 概率判，留下 20% 错�
 `src/p3/real_protocol.py`（两候选 prepare-only 信封、资产清单）、
 `scripts/real_adapter_check.py`（零更新回放入口）、`scripts/real_protocol.py`（prepare-only 入口）。
 
-唯一一次完成的回放（`phase3_policy_learning/outputs/real-adapter-check-1672892/`）：
+唯一一次完成的回放（`phase3_policy_learning/outputs/real-adapter-check-d477337/`）：
 
 ```powershell
 phase3_policy_learning\scripts\run_bounded.py --timeout 300 --out bound.json -- `
@@ -422,13 +422,15 @@ phase3_policy_learning\scripts\run_bounded.py --timeout 300 --out bound.json -- 
   --source-report outputs/second-split/report.json `
   --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c `
   --seed 20261103 --subjects 32 --budget 40 --max-asks 1280 --max-transitions 1312 `
-  --wall-seconds 300 --out outputs/real-adapter-check-1672892
+  --wall-seconds 300 --out outputs/real-adapter-check-d477337
 ```
 
-- 外层 `exit=0`、`elapsed=4.331 s`（脚本自报 1.911 s），未触发 300 s 时限。
+- 外层 `exit=0`、`elapsed=4.436 s`（脚本自报 1.974 s），未触发 300 s 时限。
 - 资源：episodes 32、ASK **688**、transitions 0、gradients 0、updates 0、target syncs 0、replay 0、
   `forbidden_calls=0`；`stopped_by="episodes"`（跑满冻结条数，属完成而非截断）。
 - 参数指纹前后逐位一致（`598dc84a…ade`），优化器状态为空。
+- 初始化检查点已落盘：`agent.pt` 144,461 B、`sha256=2f215fb8…c42fe`、`target == online` 为真；
+  加载后权重指纹与回放前一致，对新状态给出与同 seed 新网络相同的 Q 值（测试覆盖）。
 - 24 项 `checks` 全真：数据/元数据/来源报告身份三方一致、fit 行数与 `fit_index_sha256` 对齐、
   先验对齐、`BALANCED_ORDER` 头部对齐、32 条互不相同、ASK 计数等于计划、
   两套 λ 的终止奖励与独立重算 `max_abs_reward_delta = 0.0`、记录全部 complete。
@@ -440,6 +442,11 @@ phase3_policy_learning\scripts\run_bounded.py --timeout 300 --out bound.json -- 
 `exit=1`、耗时 1.975 s、**0 episode / 0 ASK / 未创建输出目录**；修正为读 `manifest.fit_index_sha256`
 与 `manifest.fit_rows` 后重跑一次。该失败记录保留在
 `outputs/real-adapter-check-d044f00/bound.json`。
+
+执行总账（两次完整回放）：第 1 次在 `57b570e`（rebase 前 `1672892`）完成，32 episode / 688 ASK、
+检查全真，但**未保存 `agent.pt`**（派单 C 节要求）；补齐持久化后在 `d477337` 重跑一次，
+同样 32 episode / 688 ASK、参数指纹与混淆计数逐字段相同。合计 64 episode / 1,376 ASK / 0 更新，
+未扩额、未改冻结参数；第 2 次是为补齐缺失产物，不是新增授权。
 
 资产清单（`outputs/real-protocol-80770d9/protocol.json`）：6 项 present（`report.json`、`results.csv`、
 `evidence/meta.json`、`evidence/model.pkl`、`evidence/per_person.jsonl`、`evidence/summary.json`，各带 SHA）；

@@ -215,7 +215,8 @@ python phase3_policy_learning/scripts/real_protocol.py --run-dir phase3_policy_l
   与 `agent-seed*-*.pt`（online/target/config/计数）。同样被 `.gitignore` 忽略。
 - `outputs/real-adapter-check-<sha>/`（仅本地）：`bound.json`（外层进程的退出码、耗时、是否超时）、
   `report.json`（合同参数与冻结值、24 项 identity/资源/对拍检查、两套 λ 的混淆计数与平均终止奖励、
-  资源账本、源 SHA）、`per_person.jsonl`（32 条逐人轨迹）、`ask_log.jsonl`（每次 ASK 的题号与奖励）。
+  资源账本、源 SHA）、`per_person.jsonl`（32 条逐人轨迹）、`ask_log.jsonl`（每次 ASK 的题号与奖励）、
+  `agent.pt`（回放前冻结的 online/target 权重 + 配置 + 来源；report 里的 `checkpoint` 段给出其 SHA）。
 - `outputs/real-protocol-<sha>/protocol.json`（仅本地）：两候选 prepare-only 信封
   （`training_authorized=false`）、只读资产清单（present/missing/not_applicable 与 hash）、
   `executed.training=false`。

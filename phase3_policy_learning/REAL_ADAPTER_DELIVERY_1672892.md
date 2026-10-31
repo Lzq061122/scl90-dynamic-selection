@@ -1,6 +1,7 @@
 # 真实学习接入交付包（零更新回放）
 
-执行 SHA：`57b570e`（rebase 前为 `1672892`，代码字节相同；rebase 只为叠加派单提交 `1c88921`）
+执行 SHA：`d477337`（含派单 C 节要求的初始化检查点；此前 `57b570e`（rebase 前 `1672892`）
+的一次执行未保存 `agent.pt`，见 3.1 总账）
 协议与资产清单修复：`e0060b1`（rebase 前 `80770d9`，只影响 prepare-only 入口）
 派单：`reviews/ACTIVE_DISPATCH_REAL_ADAPTER.md`（`1c88921`）
 日期：2026-11-01
@@ -26,7 +27,7 @@
 | `src/p3/real_adapter.py` | 1-based 题号 ↔ 0-based 动作、STOP 90/91 映射、两道题计划（前 16 条 3 题 / 后 16 条 40 题）、交替 POS/NEG 停止脚本、两套 λ 的终止奖励与独立重算、四道预算、`FrozenLearner` |
 | `src/p3/real_protocol.py` | 两候选 prepare-only 信封、`validate_protocol`、只读资产清单 |
 | `src/p3/approx.py`（改动） | `Budget` 增 transitions/gradients 与 `charge_transition`/`may_update`；`td_targets` 让 terminal 严格等于 reward，非 terminal 且全屏蔽的 next 动作直接报错 |
-| `scripts/real_adapter_check.py` | 零更新回放入口（合同参数 + 冻结上限校验） |
+| `scripts/real_adapter_check.py` | 零更新回放入口（合同参数 + 冻结上限校验）；初始化后先把网络与来源写入 `agent.pt`，再逐条回放 |
 | `scripts/real_protocol.py` | prepare-only 协议与资产清单入口（从不训练） |
 
 ### 预算接线
@@ -39,11 +40,13 @@
 
 ## 3. 唯一一次完成的零更新回放
 
-产物：`outputs/real-adapter-check-1672892/`（私有，gitignore）。
+产物：`outputs/real-adapter-check-d477337/`（私有，gitignore）。该次回放是派单要求的
+**唯一一次执行**的补齐版：首次 `57b570e` 的执行缺少派单 C 节要求的「初始化后保存检查点」，
+因此按同一冻结参数重跑一次并补上 `agent.pt`，两次结果逐字段一致（见 3.1）。
 
 | 指标 | 值 |
 | --- | --- |
-| 外层退出码 / 时限 | `0` / `4.331 s`（脚本自报 1.911 s，上限 300 s） |
+| 外层退出码 / 时限 | `0` / `4.436 s`（脚本自报 1.974 s，上限 300 s） |
 | episodes / ASK | 32 / **688** |
 | transitions / gradients / updates / target syncs | 0 / 0 / 0 / 0 |
 | replay buffer | 0 |
@@ -52,6 +55,7 @@
 | `forbidden_calls` | 0（学习调用一次都没被触发） |
 | `stopped_by` | `episodes`（跑满冻结条数，属完成） |
 | 24 项 `checks` | 全部为真 |
+| `agent.pt` | 144,461 B / `2f215fb8…c42fe`，`target == online` 为真 |
 
 身份核对（三方）：数据 SHA `0889d014…f0c` 与期望值、`meta.data_sha256` 一致；
 fit 行数 8,551 与 `fit_index_sha256 = 0fc9d643…a1a98e` 与冻结报告 `manifest` 一致；
@@ -73,6 +77,17 @@ fit 行数 8,551 与 `fit_index_sha256 = 0fc9d643…a1a98e` 与冻结报告 `man
 `AttributeError: 'int' object has no attribute 'get'`，`exit=1`、1.975 s，
 **0 episode / 0 ASK / 未创建输出目录**。修正为读 `manifest.fit_index_sha256` 与 `manifest.fit_rows`
 后重跑一次完成；失败快照保留在 `outputs/real-adapter-check-d044f00/bound.json`。
+
+### 3.1 执行总账（两次完整回放，如实登记）
+
+| 执行 | 代码 SHA | 结果 | 缺口 |
+| --- | --- | --- | --- |
+| 第 1 次 | `57b570e`（rebase 前 `1672892`） | 32 episode / 688 ASK / 0 更新 / 检查全真 | 未保存 `agent.pt`（派单 C 节要求） |
+| 第 2 次（补齐） | `d477337` | 32 episode / 688 ASK / 0 更新 / 检查全真 / `agent.pt` 144,461 B | 无 |
+
+两次合计 **64 episode / 1,376 ASK / 0 更新**，均在冻结参数（seed 20261103、32 条、budget 40、
+ASK ≤1,280、transition ≤1,312、300 s）内；第二次不是新增授权，而是补齐第一次缺失的持久化产物，
+其 ASK 数与参数指纹与第一次逐字段相同（688、`598dc84a…e5ade`、混淆计数 7/5/9/11、奖励 −19.2610 / −33.5126）。
 
 ## 4. 基线/分区资产清单
 

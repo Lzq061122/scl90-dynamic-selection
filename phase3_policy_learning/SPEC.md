@@ -184,6 +184,8 @@
     `max_gradients=0` 时不得出现"检查放行但已更新"；
     `FrozenLearner` 把 `remember`/`maybe_update`/`backward`/`optimizer.step`/`sync_target`
     变成异常，回放后 `updates=gradients=transitions=syncs=0`、replay 为空、参数指纹逐位不变；
+    初始化后**先**把 online/target 权重、配置与来源写入 `agent.pt` 并记录其 SHA；
+    加载该文件必须复原同一权重指纹，并在新状态上给出与同 seed 新网络相同的 Q 值；
     terminal 的 TD target 严格等于 reward，非 terminal 且 next 动作全屏蔽直接报错。
     CLI 参数是对冻结合同的复述（seed 20261103、32 条、budget 40、ASK 1,280、transition 1,312、300 s），
     任一偏离即退出码 2，参数不能成为扩额开关；输出目录已存在、数据 SHA 不符、来源报告身份不符均拒绝。
