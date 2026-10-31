@@ -19,6 +19,8 @@
 
 执行提交 `b07e55718c270a7c5737cfe655778ad99c3d590c`（工作树干净，
 `execution_tree_dirty=false`）；算法来源仍是 `83f6832`，二者在 manifest 中分开记录。
+该提交后来叠加审查方裁定 `ac79ede` 后变为 `de3ca9a`（仅父提交不同，
+`evidence_replay.py` 字节哈希同为 `5800ac51…c37b`），manifest 保留执行当时的 SHA。
 
 | 项目 | 冻结值（来自原报告） | 本次重放 | 判定 |
 | --- | --- | --- | --- |

@@ -278,6 +278,8 @@ python phase3_policy_learning/scripts/audit_data.py --data <analysis_ready.csv> 
 各 256 条完整轨迹、0 partial。资源：episodes 512、环境 ASK 2836、前缀揭示 10240、
 耗时 408.39 s（外层 900 s 未触发）。执行提交 `b07e557`、工作树干净，
 算法来源 `83f6832` 与执行提交在 manifest 中分开记录。
+`b07e557` 后来因叠加审查方裁定 `ac79ede` 而变为 `de3ca9a`（仅父提交不同，
+`evidence_replay.py` 字节哈希同为 `5800ac51…c37b`），manifest 保留的是执行当时的 SHA。
 
 随后 `scripts/paired_analysis.py` 跑 2000 / 2000 个有效 draw（seed `20261031`，
 组级按标签分层，0.14 s）：
