@@ -67,7 +67,11 @@ def write_case(tmp_path: Path, *, rows: int = 900) -> tuple[Path, Path, Path, st
         json.dumps(
             {
                 "config": {"model_params_hash": "a" * 64, "seed": 20261031},
-                "split": {"fit": fit_meta},
+                "split": {"fit": int(splits.fit.size)},
+                "manifest": {
+                    "fit_index_sha256": index_sha256(splits.fit),
+                    "fit_rows": int(splits.fit.size),
+                },
             }
         ),
         encoding="utf-8",

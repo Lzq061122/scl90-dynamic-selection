@@ -170,11 +170,11 @@ def run_check(args: argparse.Namespace) -> int:
         source.get("config", {}).get("model_params_hash") == meta["model"]["params_hash"]
     )
     checks["source_report_fit_index_matches_meta"] = (
-        source.get("split", {}).get("fit", {}).get("index_sha256")
+        source.get("manifest", {}).get("fit_index_sha256")
         == meta["split"]["fit"]["index_sha256"]
     )
     checks["source_report_fit_rows_match_meta"] = (
-        int(source.get("split", {}).get("fit", {}).get("n", -1)) == int(meta["split"]["fit"]["n"])
+        int(source.get("manifest", {}).get("fit_rows", -1)) == int(meta["split"]["fit"]["n"])
     )
     if not all(checks.values()):
         print("[real-adapter] input identity mismatch; stopping before any replay")
