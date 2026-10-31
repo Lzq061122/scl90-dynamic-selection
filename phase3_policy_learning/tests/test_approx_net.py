@@ -209,3 +209,38 @@ def test_budget_stops_further_gradient_updates() -> None:
     budget.stop("wall")
     assert agent.maybe_update(budget) is False
     assert agent.updates == 0
+
+
+def test_terminal_target_is_exactly_the_reward_even_with_an_all_false_next_mask() -> None:
+    agent = approx.ApproxAgent(seed=21, batch_size=2)
+    state = approx.encode_state(make_state({1: 1}))
+    dead = np.zeros(approx.N_ACTIONS, dtype=bool)
+    batch = [
+        approx.Transition(state, approx.ID_STOP_POS, 0.0, state, True, dead),
+        approx.Transition(state, approx.ID_STOP_NEG, -2.5, state, True, dead),
+    ]
+    targets = agent.td_targets(batch)
+    assert np.isfinite(targets).all()
+    assert targets == pytest.approx([0.0, -2.5])
+
+
+def test_non_terminal_sample_without_a_legal_next_action_is_an_error() -> None:
+    agent = approx.ApproxAgent(seed=22, batch_size=1)
+    state = approx.encode_state(make_state({1: 1}))
+    dead = np.zeros(approx.N_ACTIONS, dtype=bool)
+    batch = [approx.Transition(state, 1, -1.0, state, False, dead)]
+    with pytest.raises(approx.ApproxError):
+        agent.td_targets(batch)
+
+
+def test_maybe_update_rechecks_the_budget_instead_of_only_reading_the_flag() -> None:
+    agent = approx.ApproxAgent(seed=23, batch_size=4)
+    state = approx.encode_state(make_state({1: 0}))
+    mask = np.ones(approx.N_ACTIONS, dtype=bool)
+    for _ in range(4):
+        agent.remember(approx.Transition(state, 2, 1.0, state, True, mask))
+    budget = approx.Budget(max_gradients=0)
+    assert budget.stopped_by is None
+    assert agent.maybe_update(budget) is False
+    assert agent.updates == 0
+    assert budget.stopped_by == "gradients"

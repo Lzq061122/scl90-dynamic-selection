@@ -86,9 +86,12 @@ class Budget:
 
     max_episodes: int = PROBE_MAX_EPISODES
     max_asks: int = PROBE_MAX_ASKS
+    max_transitions: int | None = None
+    max_gradients: int | None = None
     wall_seconds: float = PROBE_WALL_SECONDS
     episodes: int = 0
     asks: int = 0
+    transitions: int = 0
     gradients: int = 0
     rewards: int = 0
     stopped_by: str | None = None
@@ -104,22 +107,41 @@ class Budget:
             self.stopped_by = reason
 
     def check(self) -> bool:
-        """Return False once any limit is reached, recording the first reason."""
+        """Return False once any *work* limit is reached, recording the first reason.
+
+        ``max_gradients`` is deliberately not part of this check: it is the
+        permission to update, not a reason to stop reading.  A zero-update run
+        must still be able to walk the whole scripted trajectory.
+        """
         if self.stopped_by is not None:
             return False
         if self.episodes >= self.max_episodes:
             self.stop("episodes")
         elif self.asks >= self.max_asks:
             self.stop("asks")
+        elif self.max_transitions is not None and self.transitions >= self.max_transitions:
+            self.stop("transitions")
         elif self.elapsed() >= self.wall_seconds:
             self.stop("wall")
         return self.stopped_by is None
+
+    def may_update(self) -> bool:
+        """Whether one more gradient step is still inside the gradient cap."""
+        if self.max_gradients is None:
+            return True
+        if self.gradients >= self.max_gradients:
+            self.stop("gradients")
+            return False
+        return True
 
     def charge_episode(self) -> None:
         self.episodes += 1
 
     def charge_ask(self) -> None:
         self.asks += 1
+
+    def charge_transition(self) -> None:
+        self.transitions += 1
 
     def charge_gradient(self) -> None:
         self.gradients += 1
@@ -248,11 +270,43 @@ if nn is not None:
                 return False
             if len(self._buffer) < self.batch_size:
                 return False
-            if budget.stopped_by is not None:
+            if not budget.check():
+                return False
+            if not budget.may_update():
                 return False
             self._update_once()
             budget.charge_gradient()
             return True
+
+        def td_targets(self, batch: list[Transition]) -> np.ndarray:
+            """TD targets for one batch.
+
+            A terminal sample targets exactly its reward: the bootstrap branch is
+            decided by ``done``, never by multiplying ``(1 - done)`` into a
+            possibly non-finite max, so an all-false ``next_mask`` cannot leak
+            ``0 * -inf`` into the target.  A non-terminal sample with no legal
+            next action is an error rather than a silent zero bootstrap.
+            """
+            next_states = torch.as_tensor(
+                np.stack([t.next_state for t in batch]), dtype=torch.float32
+            )
+            rewards = torch.as_tensor([t.reward for t in batch], dtype=torch.float32)
+            dones = torch.as_tensor([t.done for t in batch], dtype=torch.bool)
+            next_masks = torch.as_tensor(
+                np.stack([t.next_mask for t in batch]), dtype=torch.bool
+            )
+            with torch.no_grad():
+                q_next = self.target(next_states)
+                q_next = q_next.masked_fill(~next_masks, float("-inf"))
+                best_next = q_next.max(dim=1).values
+                if bool(torch.any(~dones & ~torch.isfinite(best_next))):
+                    raise ApproxError(
+                        "non-terminal sample has no legal next action"
+                    )
+                zero = torch.zeros_like(best_next)
+                bootstrap = torch.where(dones, zero, best_next)
+                targets = rewards + self.gamma * bootstrap
+            return targets.detach().numpy()
 
         def _update_once(self) -> None:
             import random as _random
@@ -260,24 +314,12 @@ if nn is not None:
             rng = _random.Random(self.seed + self.updates)
             batch = rng.sample(self._buffer, self.batch_size)
             states = torch.as_tensor(np.stack([t.state for t in batch]), dtype=torch.float32)
-            next_states = torch.as_tensor(
-                np.stack([t.next_state for t in batch]), dtype=torch.float32
-            )
             actions = torch.as_tensor([t.action for t in batch], dtype=torch.int64)
-            rewards = torch.as_tensor([t.reward for t in batch], dtype=torch.float32)
-            dones = torch.as_tensor([t.done for t in batch], dtype=torch.float32)
-            next_masks = torch.as_tensor(
-                np.stack([t.next_mask for t in batch]), dtype=torch.bool
-            )
 
             q_all = self.online(states)
             q_taken = q_all.gather(1, actions.unsqueeze(1)).squeeze(1)
-            with torch.no_grad():
-                q_next = self.target(next_states)
-                q_next = q_next.masked_fill(~next_masks, float("-inf"))
-                best_next = q_next.max(dim=1).values
-                targets = rewards + self.gamma * (1.0 - dones) * best_next
-            loss = torch.mean((q_taken - targets.detach()) ** 2)
+            targets = torch.as_tensor(self.td_targets(batch), dtype=torch.float32)
+            loss = torch.mean((q_taken - targets) ** 2)
             self.optimizer.zero_grad(set_to_none=True)
             loss.backward()
             self.optimizer.step()
