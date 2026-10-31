@@ -163,6 +163,9 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3
   其中停止器与 p21 逐点对拍、R0 与 `scl90ml.data.compute_r0_labels` 逐位对拍。
 - 真实层是**受限烟测**，证明管线在真实数据上可运行、上限与分区纪律被遵守，
   **不证明** Phase3 有学习收益。动态 Greedy 无收益不能推出长期无收益。
+- 第二划分检查（`DIAGNOSTIC_SECOND_SPLIT.md`）只给稳定性线索：同一个 0.95/0.80 工作点
+  在两个划分上给出不同的可行集合（第二划分 `eig`/`dynamic_greedy`/`fixed_asc` 均不可行），
+  因此没有第二份配对区间；两个划分来自同一批答卷，**不能**相加成 512 个独立受测者。
 - 首版真实烟测暴露的共同预测器空状态低概率问题，已由随机遮蔽训练 + 空状态回退 fit 先验修复；
   该版结果是在修复前产出的，**不再代表当前实现**。
   修复后按限定复核放行跑过一次 256 行诊断（`DIAGNOSTIC_cc0cb90.md`）：零题概率等于 fit 先验，
