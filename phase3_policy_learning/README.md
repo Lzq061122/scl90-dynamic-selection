@@ -135,6 +135,17 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 900 --out phase3_
 python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3_policy_learning/outputs/second-split/bound.json -- python phase3_policy_learning/scripts/smoke_baselines.py --data "$env:SCL90_ANALYSIS_READY" --seed 20261031 --workpoint primary --max-subjects 256 --max-episodes 5000 --max-asks 200000 --max-predictions 200000 --wall-seconds 7200 --expect-sha256 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c --evidence-dir phase3_policy_learning/outputs/second-split/evidence --out phase3_policy_learning/outputs/second-split/report.json --csv phase3_policy_learning/outputs/second-split/results.csv
 ```
 
+合成任务上的最小长期价值验证（独立于真实数据，不读 `analysis_ready.csv`）：
+
+```powershell
+python phase3_policy_learning/scripts/toy_value.py --out-dir phase3_policy_learning/outputs/toy-value --seeds 0,1,2 --episodes 10000 --wall-seconds 300
+```
+
+`toy.py` 定义两个精确可解任务（信息协同 XOR、简单控制），用表格 Q-learning 从抽样经验学习，
+再按已知联合分布**精确**评估冻结策略。全局上限写死在模块里（≤60,000 episode、≤180,000 ASK、
+300 s），脚本拒绝扩额度；输出目录已存在即拒绝。它只回答"学习机制能否在小任务上学到长期价值"，
+不是 SCL-90 证据。
+
 ## 4. 产物
 
 - `outputs/audit.json`：行数/列数/schema、R0 双算法对拍、重复模式、四块划分摘要、文件 SHA256。
@@ -156,6 +167,9 @@ python phase3_policy_learning/scripts/run_bounded.py --timeout 7200 --out phase3
 - `--evidence-dir` 目录（仅本地）：`model.pkl`（拟合后立即写）、`meta.json`（划分索引、
   模式组与全零落点、题序及其 SHA、每方法停止器与可行性）、`per_person.jsonl`（按方法追加）、
   `paired_input.json`（`paired.py` 可直接读取）、`summary.json`。目录已存在即拒绝执行。
+- `outputs/toy-value/`（仅本地）：`report.json`（两任务各 seed 的冻结策略值、精确最优值、
+  一步 Greedy 值、错误率、regret、实际 ASK、置换映射、源 SHA）与 `q_tables.json`（学到的 Q 表）。
+  合成数据可公开，但这两个文件仍留在被忽略的 `outputs/` 下，不进入提交。
 
 ## 5. 结论边界
 

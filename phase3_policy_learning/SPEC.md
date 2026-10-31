@@ -156,6 +156,14 @@
     `subject,group,label,pred,asks,complete` 行并在结束时生成 `paired.py` 可读的配对输入；
     目录已存在即拒绝（不覆盖）。开关打开与关闭的 `results`/`limits`/`stop_selection` 必须逐字段相同，
     逐人行必须能重建报告里的 `tp/fn/tn/fp` 与 `total_asks`。
+29. 合成长期价值机制验证（`src/p3/toy.py` + `scripts/toy_value.py`，不读任何真实答卷）：
+    两个精确可解任务（信息协同 XOR、简单控制）与固定 toy 奖励（ASK −0.01、错判 −1、正确 0、γ=1、
+    terminal 不 bootstrap）；表格 Q-learning 只看可观测状态，ε=0.1、学习率 1/访问次数、初始 Q=0；
+    精确解与一步风险 Greedy 是**独立参照**，不得用来初始化 Q 或选动作；每 seed 用固定非恒等置换
+    重编号，报告映射；全局上限（≤60,000 episode、≤180,000 ASK、300 s）在代码里强制，输出目录唯一。
+    验收：XOR 的一步值与精确值必须有 .19 的差距、控制任务两者一致；3 个 seed 的冻结策略在精确评估下
+    错误率 0 且 regret ≤ .005；Q 表、配置、源 SHA、每 seed 的回报/错误/题量全部落盘。
+    通过只证明学习机制在该小任务上可行，不构成 SCL-90 收益证据，也不得与真实 S3 停止器口径混用。
 
 ## failure modes
 
