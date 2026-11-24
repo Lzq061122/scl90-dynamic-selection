@@ -240,12 +240,42 @@ C6 公平版比的是两种**筛人信号**（q 阀 vs 已答均分阀），它*
 | dynamic | 10 | 113 | 76 | **+37** | **3.0e−6** | 99 | 0.14 |
 
 **判定与限定**：
-1. "风险建模没有价值"**不能覆盖选题用途**：L≥5 时风险加权目标显著优于标准分类收益目标
-   （+17~+40 人）；但 L=1 在 dynamic 上显著**更差**（−12，p=0.023）。
+1. "风险建模没有价值"**不能覆盖选题用途**：选题用途的存活结论**以第 8 条的 FDR 校正为准**
+   （fixed L=5/L=10 与 dynamic L=10 显著；**dynamic L=1 反向且同样显著**；dynamic L=3/L=5 不显著）。
+   （本条第 1 版曾写"L≥5 时显著（p≤0.043）"，该未校正表述已作废，仅留此处作修订痕迹。）
 2. 也**不能**据此说"值得投"：同格与静态复核题序 `fixed_review` 比均不显著（p≥0.14），
    而静态题序不需要实时推理、成本更低。
 3. **可归因性有限**：两臂同时换了"探针（困难加权 vs 基础）"与"目标函数（贝叶斯漏报代价 vs
    |p−0.5| 下降）"，差异**不可单独归因于困难群体加权**；若要归因，需再加一个
    "加权探针 + standard 目标"的臂（本实验未做）。
-4. 准确表述：**"不必为门控用途投入；选题用途的增量存在（L≥5），但被更便宜的静态复核题序覆盖。"**
-   已同步到 `SUMMARY.md` §0、§5 (f)、§9。
+4. 准确表述（**FDR 校正后的定稿版**）：**"不必为门控用途投入；选题用途在部分预算上有增量、
+   但不单调，且被更便宜的静态复核题序覆盖。"** 已同步到 `SUMMARY.md` §0、§5 (f)、§9 与
+   `c_robust/SUMMARY.md` D-RC3 第 4 条。
+5. **多重比较（env 建议）**：`c_item_signal_pairs.csv` 新增 `q_value_bh` / `q_bh_lt_0.05` /
+   `p_value_family`（族 = 本表 8 格，`V.bh_fdr`）。**4/8 存活 q<0.05**：fixed L=5 (0.0453)、
+   fixed L=10 (6e−5)、**dynamic L=1 负向 (0.0453)**、dynamic L=10 (2.4e−5)；`dynamic L=3/5`
+   的 p=.058/.043 在 FDR 下不再显著（q=.0774/.0687）。→ 引用时必须写"dynamic 小预算下显著更差"
+   这条负向也存活，**不能**把结果写成"预算越大越好"。
+6. **交互检验（C6 是否条件于选题机制；r-audit 提出，我已独立复现）**：新增
+   `scripts/c_20_gate_x_item.py` → `c_gate_x_item_pairs.csv`（16 行）。把两臂选题目标都换成
+   standard 后，两类筛人阀仍不可区分：fixed 62/61、85/83、99/98、107/107（p=1.0/.63/1.0/1.0）；
+   dynamic 26/26、42/41、51/51、75/74（p 全 1.0）→ **16 格最大 |Δ|=5 人、最小 p=0.125**。
+   与 r-audit 的 `x_c/audit_c_gate_x_item_interaction.csv` 逐格一致，且与
+   `c_item_signal_pairs.csv` 的 risk−standard 差（fixed L=10 +40、dynamic L=10 +37）自洽。
+   → C6 的"未能排除"**不是**只在困难加权选题下成立，`c_confound_controls.csv` 的 C6/C6b/C6c
+   verdict 无需再加限定。
+7. **长表口径（env 建议）**：`c_confound_controls.csv` 新增 `source_table` 列，把每类对照指向
+   权威源表（C6b→`c_confound_c6_pairs.csv`、C6c→`c_item_signal_pairs.csv`、
+   C5→`c_matched_operating_points.csv`、C2→`c_threshold_sensitivity.csv` 等），
+   长表只保留 note，正式引用以 pair 表为准。`SUMMARY.md` §1 末尾也加了一句方法学说明
+   （"每行 verdict 可顺 source_table 回到原表，正文只从表里抄数"）。
+8. **FDR 措辞更正（r-audit 自我更正，AUDIT_C §13.7.1）**：其原先推荐的"L≥5 时显著（p≤0.043）"
+   在 BH 校正下**不成立**（dynamic L=3/L=5 的 q=.077/.069 不显著）。已按改正版改写
+   `SUMMARY.md` §0、§5(f)、§9 与 `c_robust/SUMMARY.md` D-RC3：只有 fixed L=5 (q=.045)、
+   fixed L=10 (q=5.9e−5)、dynamic L=10 (q=2.4e−5) 与**方向相反的 dynamic L=1 (q=.045)** 存活；
+   并明确"不能写 L≥5 都显著"、"不能写深预算单调更好"。
+9. **BH 数值显示差异（已澄清，不是实现差异）**：r-audit 表内记 fixed L=10 ≈0.0001、dynamic L=10 ≈0，
+   是**4 位小数显示**把 `5.862e−5` 显示成 0.0001、`2.413e−5` 显示成 0.0000；
+   与其实现相同，均为 `exp01.stats.bh_fdr`（标准 BH step-up + 单调化）。
+   本报告统一用全精度 5.9e−5 / 2.4e−5（= `c_item_signal_pairs.csv` 的 `q_value_bh` 列）。
+   该条原先被我误述为"rank=1 的实现差异"，已按 r-audit 澄清更正。

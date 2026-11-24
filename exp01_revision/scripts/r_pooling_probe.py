@@ -15,6 +15,9 @@ R7 审查发现的 high 级问题同源。
 运行：`python exp01_revision/scripts/r_pooling_probe.py`
 """
 
+# ⚠️ 本脚本只做最小复现，输出写到 outputs/r2/_probe/，不得覆盖主产物 r2_multiclass.py 的同名文件。
+
+
 from __future__ import annotations
 
 import time
@@ -99,9 +102,10 @@ def main() -> None:
                          "n_rows": n_va, "n_repeats": N_REPEATS})
 
     df = pd.DataFrame(rows)
-    df.to_csv(OUT / "r2_pooling_contrast.csv", index=False, encoding="utf-8")
+    (OUT / "_probe").mkdir(parents=True, exist_ok=True)
+df.to_csv(OUT / "_probe" / "r2_pooling_contrast.csv", index=False, encoding="utf-8")
     dfc = pd.DataFrame(cov_rows)
-    dfc.to_csv(OUT / "r2_pooling_coverage.csv", index=False, encoding="utf-8")
+    dfc.to_csv(OUT / "_probe" / "r2_pooling_coverage.csv", index=False, encoding="utf-8")
     pd.set_option("display.width", 200)
     print(df.round(4).to_string(index=False))
     print()

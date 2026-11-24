@@ -53,15 +53,25 @@ AGGREGATE_OK_KEYS = {"items_k", "item_order", "order", "items_asked"}
 
 
 # ---------------------------------------------------------------- 基础
+def git_committable() -> tuple[list[str], str]:
+    """会入库的文件集合 = tracked ∪ untracked（尊重 .gitignore）。
+
+    **不要用 `git add -An`**：它的输出取决于索引状态——一旦有人执行过 `git add`，
+    已暂存文件就不再出现在 dry-run 里，计数会从"全量"莫名变成"本次变更"
+    （实测同一棵树：`git add -An` 报 5 个，实际会入库 162 个）。
+    这里用 `git ls-files --cached --others --exclude-standard`，口径与索引状态无关。
+    """
+    cp = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", str(EXP02)],
+        cwd=str(REPO), capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    files = [ln.strip() for ln in cp.stdout.splitlines() if ln.strip()]
+    return sorted(set(files)), "git ls-files --cached --others --exclude-standard"
+
+
 def git_added() -> list[str]:
-    cp = subprocess.run(["git", "add", "-An", str(EXP02)], cwd=str(REPO),
-                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    out = []
-    for line in cp.stdout.splitlines():
-        m = re.match(r"add '(.+)'$", line.strip())
-        if m:
-            out.append(m.group(1).replace("/", "\\"))
-    return sorted(set(out))
+    """兼容旧调用：等同 git_committable()[0]。"""
+    return git_committable()[0]
 
 
 def git_ignored(path: Path) -> bool:
@@ -127,7 +137,7 @@ def main() -> int:
     args = ap.parse_args()
 
     C.ensure_dirs()
-    added = git_added()
+    added, enum_method = git_committable()
     blocks: list[str] = []
     warns: list[str] = []
     stamp = __import__("datetime").datetime.now().isoformat(timespec="seconds")
@@ -137,7 +147,8 @@ def main() -> int:
         "# 隐私与入库审查（privacy_final）", "",
         f"- 阶段：**{stage_zh}**",
         f"- 生成时间：{stamp}",
-        f"- 扫描范围：`exp02_hidden_stratification/**`（含 `git add -An` 会入库的全部文件）",
+        f"- 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**"
+        f"（枚举方式 `{enum_method}`，与 git 索引状态无关）",
         "",
     ]
 

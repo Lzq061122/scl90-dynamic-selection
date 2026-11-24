@@ -1,0 +1,10 @@
+{
+  "d_fig1_horizon_contrast.png": {
+    "source": "../../d/d_horizon_contrast.csv",
+    "info_scope": "answered_k"
+  },
+  "d_fig2_policy_comparison.png": {
+    "source": "../../d/d_policy_comparison.csv",
+    "info_scope": "answered_k"
+  }
+}

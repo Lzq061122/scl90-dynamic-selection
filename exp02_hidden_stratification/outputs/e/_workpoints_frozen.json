@@ -1,8 +1,8 @@
 {
-  "frozen_at": "2026-11-24T20:37:48",
+  "frozen_at": "2026-11-24T20:44:41",
   "declared_at": "2026-11-24T20:34:13",
   "grid_sha256": "fa88005ec438a3686b476b6fd6b6538943f71bd49026483508021aabff8bff8a",
-  "calib_config_table_sha256": "5b7ab94f015dd41f5b771dcb6b1b1c773b72bdc588ef4fbaa1af9756e8bba6b8",
+  "calib_config_table_sha256": "d0093902bb7fc8afa07b64ef1bd86792eca681f6137ab3e7a8c2baabd93a5943",
   "calib_n": 3018,
   "calib_positives": 1465,
   "selection_rule": "只在 calib 分区上选：满足 recall>=target 且 specificity>=constraint 的配置中取 mean_items 最小；并列依次取 K_max 小、k_min 小、tau 大",

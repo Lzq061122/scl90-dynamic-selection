@@ -1,0 +1,17 @@
+{
+  "e_fig1_frontier_recall_items.png": {
+    "source": "../../e/e_frontier.csv",
+    "info_scope": "answered_k"
+  },
+  "e_fig2_budget_distribution.png": {
+    "source": "../../e/e_budget_dist.csv",
+    "info_scope": "answered_k",
+    "source_extra": [
+      "../../e/e_workpoints.csv"
+    ]
+  },
+  "e_fig3_pareto_frontier.png": {
+    "source": "../../e/e_pareto.csv",
+    "info_scope": "answered_k"
+  }
+}
