@@ -1,0 +1,8 @@
+scope,object,n,claim,measured,verdict,note
+env_step,50 人 × 12 题,600,step 返回分数 == 真实作答,max|Δ|=0.0,pass,1-based 题号
+trace_alignment,b_static_greedy__stop0.15__logit,50,items/answers/stop/pred 与真实答卷一致,n_bad=0,pass,停止时刻按 tau=0.15 & k_min=5 逐人复算
+trace_aggregate,同上（全 2156 人重算）,2156,recall/specificity/G3/mean_items/median/share 与 b_grid_results 一致,"{""recall"": 0.9121693121693122, ""specificity"": 0.9273327828241122, ""G3_recall"": 0.8451025056947609, ""mean_items"": 9.504174397031539, ""median_items"": 5.0, ""share_stopped"": 0.9438775510204082}",pass,≤1.8e-15
+counterfactual,static_greedy τ=0.15（50 人抽样）,50,added_items 是 40 题序列的后缀（同一状态继续）,"suffix=True, prefix=False, no_reanswer=True",pass,可判别：重跑会得到前缀
+counterfactual_agg,static_greedy τ=0.15（全部）,3101,83→44（≤5:11、≤10:25）；1123→56（≤5:3、≤10:16）,"{""stopped_negative_true_positive"": {""n"": 83, ""recovered_n"": 44, ""within5"": 11, ""within10"": 25}, ""stopped_negative_true_negative"": {""n"": 1123, ""recovered_n"": 56, ""within5"": 3, ""within10"": 16}}",pass,与 b_counterfactual_recovery 逐位一致
+02C_arms,fixed 池 16 臂,40,所有臂起点 rows 与 p_stop 相同,max|Δp0|=0.0,pass,起点状态逐位相同
+02C_replay,c_replay_validation.csv,178,realized 来自真实作答回放,"{""has_realized"": true, ""has_random_expectation"": true}",pass,同时给随机期望与比值

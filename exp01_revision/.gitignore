@@ -5,3 +5,4 @@ outputs/cache/
 private/
 __pycache__/
 *.pyc
+outputs/**/_scripts/

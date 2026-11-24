@@ -1,7 +1,7 @@
 # 隐私与入库审查（privacy_final）
 
 - 阶段：**终审（Lead 汇总前）**
-- 生成时间：2026-11-24T21:04:15
+- 生成时间：2026-11-24T21:05:41
 - 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**（枚举方式 `git ls-files --cached --others --exclude-standard`，与 git 索引状态无关）
 
 ## 1. 会入库的 CSV（header 扫描）
@@ -66,6 +66,10 @@
 | `exp02_hidden_stratification/outputs/x/_detail/x2_02a_support_recomputed.csv` | `scheme,n_levels,n_cells_shared,share_G3_in_shared,share_G7_in_shared,levels` | ok |
 | `exp02_hidden_stratification/outputs/x/_detail/x2_02b_component_check.csv` | `swap,method_a,method_b,policy_a,policy_b,clf_a,clf_b,mode_a,mode_b,n_changed,changed,self_consistent` | ok |
 | `exp02_hidden_stratification/outputs/x/_detail/x2_02b_counterfactual_check.csv` | `row,stop_step,n_added,added_is_suffix,added_is_prefix,no_reanswer` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02c_q.csv` | `baseline,L,arm_a,arm_b,p_value_recommended,q_value_bh,q_recomputed,q_bh_lt_0.05` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02d_equivalence_check.csv` | `decision_rule,k,method_a,method_b,metric,point,lo,hi,p_value_recommended,p_boot_descriptive,mcnemar_b,mcnemar_` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02e_frontier_reconcile.csv` | `key,in_frontier,same_config` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02e_workpoints_reconcile.csv` | `key,in_csv,same_config,frozen_status,csv_status` | ok |
 | `exp02_hidden_stratification/outputs/x/_detail/x2_env_trace_reconcile.csv` | `table,key,metric,claimed,recomputed,diff,tolerance,verdict` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_checks.csv` | `﻿check_id,category,expectation,measured,verdict,severity,evidence` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_contrasts.csv` | `﻿baseline,L,contrast,n_a,n_b,d_per_1000,lo,hi,mcnemar_b,mcnemar_c,p_value,equal_counts,note` | ok |
@@ -100,6 +104,7 @@
 | `exp02_hidden_stratification/outputs/figures/c/_manifest.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/lead/test_confirm.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/_detail/x2_02a_summary.json` | 无 | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02c_de_summary.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/_detail/x2_env_trace_summary.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/d_e_selftest.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/evaluate_version.json` | 无 | ok |
@@ -120,12 +125,14 @@
 | `exp02_hidden_stratification\outputs\cache\probe.json` | ✔ ignored |
 | `exp02_hidden_stratification\private\x.csv` | ✔ ignored |
 
-## 4. `outputs/**` 下不得出现 `.py`
+## 4. `outputs/**` 下不得出现 `.py`（`_scripts/` 为声明例外，须已被 ignore）
 
-| 文件 | 会入库 |
-|---|---|
-| `exp02_hidden_stratification\outputs\x\_scripts\x2_02a_verify.py` | **是 → BLOCK** |
-| `exp02_hidden_stratification\outputs\x\_scripts\x2_env_trace.py` | **是 → BLOCK** |
+| 文件 | 已声明例外 | 会入库 |
+|---|---|---|
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_02a_verify.py` | 是（`outputs/**/_scripts/`） | **是 → BLOCK** |
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_02c_de.py` | 是（`outputs/**/_scripts/`） | 否（已 ignore） |
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_02e_config.py` | 是（`outputs/**/_scripts/`） | 否（已 ignore） |
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_env_trace.py` | 是（`outputs/**/_scripts/`） | **是 → BLOCK** |
 
 ## 5. 图表（可识别信息）
 
@@ -170,11 +177,11 @@
 
 | 维度 | 判定 | 依据 |
 |---|---|---|
-| 逐人字段（CSV/JSON/ignore/源表） | BLOCK | 会入库 198 文件（CSV 69 / JSON 29）；BLOCK 2 / WARN 0 |
+| 逐人字段（CSV/JSON/ignore/源表） | BLOCK | 会入库 203 文件（CSV 73 / JSON 30）；BLOCK 2 / WARN 0 |
 | 图内容（像素级） | UNVERIFIED | 模型无图像输入；仅完成代码级代理检查 |
 
-- BLOCK: E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp02_hidden_stratification\outputs\x\_scripts\x2_02a_verify.py: outputs 下的 .py 会入库
-- BLOCK: E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp02_hidden_stratification\outputs\x\_scripts\x2_env_trace.py: outputs 下的 .py 会入库
+- BLOCK: exp02_hidden_stratification/outputs/x/_scripts/x2_02a_verify.py: outputs 下的 .py 会入库；**已被 git 追踪 → .gitignore 对它无效**，修法：`git rm --cached exp02_hidden_stratification/outputs/x/_scripts/x2_02a_verify.py`（保留本地文件）或迁到 `scripts/`
+- BLOCK: exp02_hidden_stratification/outputs/x/_scripts/x2_env_trace.py: outputs 下的 .py 会入库；**已被 git 追踪 → .gitignore 对它无效**，修法：`git rm --cached exp02_hidden_stratification/outputs/x/_scripts/x2_env_trace.py`（保留本地文件）或迁到 `scripts/`
 
 ### 待办备注（不影响本文件结论）
 - `a_group_recall.csv` 与 `a_group_curve.csv`：**已确认不是别名**（前者 K=20 单预算、144 行、33,820 B；后者 K=5..40 曲线、768 行、183,725 B，sha256 不同），登记于 `outputs/a/deviations.md` D-A3，`scripts/ab_verify.py` 有硬检查防回归。若将来退化为同一份内容，汇总时按**一份**计。

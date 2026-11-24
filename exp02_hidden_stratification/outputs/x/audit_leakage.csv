@@ -1,0 +1,16 @@
+layer,target,check,result,verdict
+tracked_files,exp02_hidden_stratification/**,表头 + 真实 pattern_hash 内容级,198 个文件 / 禁用列 0 / S 列 0 / hash 0,pass
+gitignore,exp02_hidden_stratification/outputs/_traces/a.jsonl,git check-ignore --no-index,ignored: exp02_hidden_stratification/.gitignore:3:outputs/**/_traces/	exp02_hidden_stratification/outputs/_traces/a.jsonl,pass
+gitignore,exp02_hidden_stratification/outputs/c/_traces/a.jsonl,git check-ignore --no-index,ignored: exp02_hidden_stratification/.gitignore:3:outputs/**/_traces/	exp02_hidden_stratification/outputs/c/_traces/a.jsonl,pass
+gitignore,exp02_hidden_stratification/outputs/cache/a.npz,git check-ignore --no-index,ignored: exp02_hidden_stratification/.gitignore:5:outputs/cache/	exp02_hidden_stratification/outputs/cache/a.npz,pass
+gitignore,exp02_hidden_stratification/private/a.json,git check-ignore --no-index,ignored: exp02_hidden_stratification/.gitignore:4:private/	exp02_hidden_stratification/private/a.json,pass
+gitignore,exp02_hidden_stratification/outputs/x/_detail/a.csv,git check-ignore --no-index,NOT_IGNORED,fail
+gitignore,exp02_hidden_stratification/private/runs/a.npz,git check-ignore --no-index,ignored: exp02_hidden_stratification/.gitignore:4:private/	exp02_hidden_stratification/private/runs/a.npz,pass
+per_person,outputs/_traces + private + cache,逐人文件体量与位置,527 文件 / 0.32 GB（全部在忽略路径）,pass
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02c_de_summary.json,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02c_q.csv,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02d_equivalence_check.csv,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02e_config_reconcile.csv,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02e_frontier_reconcile.csv,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_02e_workpoints_reconcile.csv,未跟踪且未被忽略,pending_或_已清理,note
+untracked,exp02_hidden_stratification/outputs/x/_detail/x2_leakage_tracked.csv,未跟踪且未被忽略,pending_或_已清理,note

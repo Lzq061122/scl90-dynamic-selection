@@ -208,21 +208,42 @@ def main() -> int:
     lines.append("")
 
     # 4) outputs/** 下的 .py
+    #    规则：outputs 只放结果，.py 不得入库。
+    #    `outputs/**/_scripts/**` 是**声明的例外**（审计/核复脚本的临时存放处，
+    #    在 .gitignore 里显式排除）：不入库 → 记 INFO 而非 BLOCK；
+    #    但若它没被 ignore，仍按 BLOCK 处理，不允许悄悄进库。
     py_all = sorted(EXP02.joinpath("outputs").rglob("*.py"))
     py_committable = [p for p in py_all if not git_ignored(p)]
-    lines += ["## 4. `outputs/**` 下不得出现 `.py`", ""]
+    declared = [p for p in py_all if "_scripts" in p.parts]
+    lines += ["## 4. `outputs/**` 下不得出现 `.py`（`_scripts/` 为声明例外，须已被 ignore）", ""]
     if not py_all:
         lines.append("- 无（✔）")
     else:
-        lines += ["| 文件 | 会入库 |", "|---|---|"]
+        lines += ["| 文件 | 已声明例外 | 会入库 |", "|---|---|---|"]
         for p in py_all:
             rel = str(p).replace(str(REPO) + "\\", "")
             ig = git_ignored(p)
-            lines.append(f"| `{rel}` | {'否（已 ignore，仍建议清）' if ig else '**是 → BLOCK**'} |")
+            is_decl = "_scripts" in p.parts
+            lines.append(
+                f"| `{rel}` | {'是（`outputs/**/_scripts/`）' if is_decl else '否'} | "
+                f"{'否（已 ignore）' if ig else '**是 → BLOCK**'} |"
+            )
         for p in py_committable:
-            blocks.append(f"{p}: outputs 下的 .py 会入库")
+            rel = str(p).replace(str(REPO) + "\\", "").replace("\\", "/")
+            tracked = subprocess.run(["git", "ls-files", "--error-unmatch", rel], cwd=str(REPO),
+                                     capture_output=True).returncode == 0
+            hint = (f"；**已被 git 追踪 → .gitignore 对它无效**，修法："
+                    f"`git rm --cached {rel}`（保留本地文件）或迁到 `scripts/`"
+                    if tracked else "；未追踪且未被 ignore → 补 .gitignore 即可")
+            blocks.append(f"{rel}: outputs 下的 .py 会入库{hint}")
         if py_all and not py_committable:
-            warns.append(f"outputs 下有 {len(py_all)} 个 .py（已被 ignore，但违反『outputs 只放结果』）")
+            if declared and len(declared) == len(py_all):
+                warns.append(
+                    f"outputs 下有 {len(py_all)} 个 .py，全部位于已声明的 `_scripts/` 且已被 ignore"
+                    f"（不入库、不影响结论；正式脚本仍建议移到 `scripts/`）"
+                )
+            else:
+                warns.append(f"outputs 下有 {len(py_all)} 个 .py（已被 ignore，但违反『outputs 只放结果』）")
     lines.append("")
 
     # 5) 图表可识别性

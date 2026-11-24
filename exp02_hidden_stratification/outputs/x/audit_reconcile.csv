@@ -1,0 +1,114 @@
+section,table,key,metric,claimed,recomputed,diff,tolerance,verdict
+02A,a_overall_by_budget.csv,static_greedy/K=5,threshold_from_calib,0.5524655435026445,0.5524655435026445,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=5,recall,0.8232804232804233,0.8232804232804233,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=5,specificity,0.8976052848885219,0.8976052848885219,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=5,worst_group_recall,0.7744874715261959,0.7744874715261959,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=5,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=20,threshold_from_calib,0.364658513153902,0.364658513153902,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=20,recall,0.9470899470899472,0.9470899470899471,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=20,specificity,0.9042113955408752,0.9042113955408753,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=20,worst_group_recall,0.9111617312072892,0.9111617312072893,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=20,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_group_recall.csv,static_greedy/K=20/G3,recall,0.9111617312072892,0.9111617312072893,1.1102230246251565e-16,1e-06,pass
+02A,a_group_recall.csv,static_greedy/K=20/G7,recall,1.0,1.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=40,threshold_from_calib,0.3330411850696656,0.3330411850696656,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=40,recall,0.9544973544973544,0.9544973544973545,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=40,specificity,0.9000825763831544,0.9000825763831544,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=40,worst_group_recall,0.9043280182232346,0.9043280182232346,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,static_greedy/K=40,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=5,threshold_from_calib,0.5866178601165726,0.5866178601165726,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=5,recall,0.7936507936507936,0.7936507936507936,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=5,specificity,0.9132947976878611,0.9132947976878613,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=5,worst_group_recall,0.7084282460136674,0.7084282460136674,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=5,spec_within_tol,0.0,0.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=20,threshold_from_calib,0.4113673843564066,0.41136738435640663,5.551115123125783e-17,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=20,recall,0.9216931216931216,0.9216931216931217,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=20,specificity,0.8992568125516103,0.8992568125516103,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=20,worst_group_recall,0.8633257403189066,0.8633257403189066,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=20,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_group_recall.csv,fixed_high_value/K=20/G3,recall,0.8633257403189066,0.8633257403189066,0.0,1e-06,pass
+02A,a_group_recall.csv,fixed_high_value/K=20/G7,recall,0.994413407821229,0.994413407821229,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=40,threshold_from_calib,0.3598037008450566,0.3598037008450566,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=40,recall,0.9375661375661376,0.9375661375661376,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=40,specificity,0.8976052848885219,0.8976052848885219,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=40,worst_group_recall,0.8792710706150342,0.8792710706150342,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,fixed_high_value/K=40,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=5,threshold_from_calib,0.5789302940168018,0.5789302940168018,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=5,recall,0.5671957671957671,0.5671957671957671,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=5,specificity,0.9033856317093312,0.9033856317093312,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=5,worst_group_recall,0.3849658314350797,0.38496583143507973,5.551115123125783e-17,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=5,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=20,threshold_from_calib,0.5613476742116769,0.5613476742116769,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=20,recall,0.7661375661375661,0.7661375661375661,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=20,specificity,0.9058629232039636,0.9058629232039637,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=20,worst_group_recall,0.5626423690205011,0.5626423690205011,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=20,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_group_recall.csv,original_order/K=20/G3,recall,0.5626423690205011,0.5626423690205011,0.0,1e-06,pass
+02A,a_group_recall.csv,original_order/K=20/G7,recall,0.9832402234636872,0.9832402234636871,1.1102230246251565e-16,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=40,threshold_from_calib,0.4542174386295009,0.4542174386295009,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=40,recall,0.8814814814814815,0.8814814814814815,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=40,specificity,0.9033856317093312,0.9033856317093312,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=40,worst_group_recall,0.7562642369020501,0.7562642369020501,0.0,1e-06,pass
+02A,a_overall_by_budget.csv,original_order/K=40,spec_within_tol,1.0,1.0,0.0,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=5/G3_vs_G7/none,point,-0.1417136457922398,-0.14171364579223988,8.326672684688674e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=5/G3_vs_G7/flip_bin,point,0.0542475132566462,0.054247513256646215,1.3877787807814457e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=5/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,static_greedy/K=5/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,static_greedy/K=20/G3_vs_G7/none,point,-0.0888382687927107,-0.08883826879271073,2.7755575615628914e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=20/G3_vs_G7/flip_bin,point,-0.0165184396059514,-0.016518439605951445,4.5102810375396984e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=20/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,static_greedy/K=20/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,static_greedy/K=40/G3_vs_G7/none,point,-0.0956719817767653,-0.09567198177676539,9.71445146547012e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=40/G3_vs_G7/flip_bin,point,-0.0066073758423805,-0.006607375842380586,8.586881206085195e-17,1e-06,pass
+02A,a_severity_controlled.csv,static_greedy/K=40/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,static_greedy/K=40/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=5/G3_vs_G7/none,point,-0.2189460556623103,-0.2189460556623103,0.0,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=5/G3_vs_G7/flip_bin,point,0.0054462971164549,0.005446297116454966,6.591949208711867e-17,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=5/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=5/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=20/G3_vs_G7/none,point,-0.1310876675023223,-0.13108766750232237,5.551115123125783e-17,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=20/G3_vs_G7/flip_bin,point,-0.0481069628813904,-0.04810696288139047,6.938893903907228e-17,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=20/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=20/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=40/G3_vs_G7/none,point,-0.1207289293849658,-0.12072892938496582,2.7755575615628914e-17,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=40/G3_vs_G7/flip_bin,point,-0.0165184396059514,-0.016518439605951445,4.5102810375396984e-17,1e-06,pass
+02A,a_severity_controlled.csv,fixed_high_value/K=40/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,fixed_high_value/K=40/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=5/G3_vs_G7/none,point,-0.4334699227548644,-0.43346992275486446,5.551115123125783e-17,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=5/G3_vs_G7/flip_bin,point,-0.1064002968531175,-0.10640029685311758,8.326672684688674e-17,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=5/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=5/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=20/G3_vs_G7/none,point,-0.420597854443186,-0.420597854443186,0.0,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=20/G3_vs_G7/flip_bin,point,-0.0362448080629136,-0.03624480806291364,4.163336342344337e-17,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=20/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=20/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=40/G3_vs_G7/none,point,-0.2437357630979498,-0.24373576309794986,5.551115123125783e-17,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=40/G3_vs_G7/flip_bin,point,-0.0297331912907125,-0.029733191290712578,7.979727989493313e-17,1e-06,pass
+02A,a_severity_controlled.csv,original_order/K=40/G3_vs_G7/severity,point,,,,1e-06,nan_both
+02A,a_severity_controlled.csv,original_order/K=40/G3_vs_G7/both,point,,,,1e-06,nan_both
+02A,a_common_support.csv,flip_bin,n_cells_shared,2.0,2.0,0.0,1e-06,pass
+02A,a_common_support.csv,flip_bin,share_G3_in_shared,0.3075170842824601,0.30751708428246016,5.551115123125783e-17,1e-06,pass
+02A,a_common_support.csv,severity,n_cells_shared,0.0,0.0,0.0,1e-06,pass
+02A,a_common_support.csv,severity,share_G3_in_shared,0.0,0.0,0.0,1e-06,pass
+02A,a_common_support.csv,flip_x_severity,n_cells_shared,0.0,0.0,0.0,1e-06,pass
+02A,a_common_support.csv,flip_x_severity,share_G3_in_shared,0.0,0.0,0.0,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),recall,0.9121693121693122,0.9121693121693122,0.0,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),specificity,0.9273327828241122,0.9273327828241122,0.0,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),G3_recall,0.8451025056947609,0.8451025056947609,0.0,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),mean_items,9.50417439703154,9.50417439703154,1.7763568394002505e-15,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),median_items,5.0,5.0,0.0,1e-06,pass
+02B,b_grid_results.csv,static_greedy__early_stop_tau0.15 (trace b_static_greedy__stop0.15__logit),share_stopped_early,0.9438775510204082,0.9438775510204082,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_positive,n,83.0,83.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_positive,recovered_n,44.0,44.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_positive,within5,11.0,11.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_positive,within10,25.0,25.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_negative,n,1123.0,1123.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_negative,recovered_n,56.0,56.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_negative,within5,3.0,3.0,0.0,1e-06,pass
+02B,b_counterfactual_recovery.csv,static_greedy/tau0.15/stopped_negative_true_negative,within10,16.0,16.0,0.0,1e-06,pass
+02C,c_item_signal_pairs.csv,BH-FDR(8 格),max_abs_q_diff,5.551115123125783e-17,0.0,5.551115123125783e-17,1e-06,pass
+02C,c_item_signal_pairs.csv,q<0.05 计数,n_survivors,4,4,0,0.0,pass
+02C,_traces/c_arms/*.npz,起点概率一致性,max_abs_dp0,0.0,0.0,0.0,1e-12,pass
+02C,c_strategy_comparison.csv,零挽回不造单位成本,n_items_per_recovered_nan,8,8,0.0,0.0,pass
+02D,d_equivalence.csv,verdict 重算一致（严格规则 lo>δ，δ=0.02）,n_match,163,162,1,1.0,pass
+02E,_workpoints_frozen.sha256,sha256 自校验,sha_match,1,1,0,0.0,pass
