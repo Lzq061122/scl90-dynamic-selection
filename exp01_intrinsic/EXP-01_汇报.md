@@ -4,7 +4,7 @@
 > **对应实验**：EXP-01（`exp01_intrinsic/`）
 > **完整技术报告**：`EXP-01_数据内在规律研究报告.md`（706 行，本轮唯一权威版本）
 > **云端仓库**：<https://github.com/Lzq061122/scl90-dynamic-selection>
-> **分支 / 提交**：`research/exp01-data-intrinsic` 与 `main`，均指向 `b25e03a`
+> **分支**：`research/exp01-data-intrinsic`（与 `main` 同步）；版本以分支最新提交为准
 > **写作时间**：2026-11-24
 
 ---
@@ -290,8 +290,8 @@ test 群体构成与 val 同构（G0 1210 / G2 15 / G3 425 / G5 61 / G6 75 / G7 
 | 项 | 值 |
 |---|---|
 | 仓库 | <https://github.com/Lzq061122/scl90-dynamic-selection> |
-| 分支 | `research/exp01-data-intrinsic`（与 `main` 内容一致） |
-| 提交 | `b25e03a`（`chore(exp01): 数据路径支持 SCL90_ANALYSIS_READY 环境变量覆盖`） |
+| 分支 | `research/exp01-data-intrinsic`（与 `main` 同步，两者 tip 一致） |
+| 版本 | 以分支最新提交为准（本文件随每次修订一起提交，不锚定具体 commit hash） |
 | EXP-01 根目录 | [`exp01_intrinsic/`](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic) |
 | 文件数 | **126** 个（83 个结果文件 · 15 张图 · 17 个脚本 · 6 个共享模块 · 5 个根文档） |
 
