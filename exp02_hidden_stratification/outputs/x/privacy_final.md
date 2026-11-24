@@ -1,7 +1,7 @@
 # 隐私与入库审查（privacy_final）
 
 - 阶段：**终审（Lead 汇总前）**
-- 生成时间：2026-11-24T20:53:17
+- 生成时间：2026-11-24T20:58:23
 - 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**（枚举方式 `git ls-files --cached --others --exclude-standard`，与 git 索引状态无关）
 
 ## 1. 会入库的 CSV（header 扫描）
