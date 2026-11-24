@@ -1,7 +1,7 @@
 # 隐私与入库审查（privacy_final）
 
 - 阶段：**终审（Lead 汇总前）**
-- 生成时间：2026-11-24T20:48:36
+- 生成时间：2026-11-24T20:51:45
 - 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**（枚举方式 `git ls-files --cached --others --exclude-standard`，与 git 索引状态无关）
 
 ## 1. 会入库的 CSV（header 扫描）
@@ -41,6 +41,7 @@
 | `exp02_hidden_stratification/outputs/c/c_risk_curve.csv` | `﻿baseline,info_scope,group,n_added,n,p_median,p_q25,p_q75,share_above_tau,y_pos_share` | ok |
 | `exp02_hidden_stratification/outputs/c/c_strategy_comparison.csv` | `﻿baseline,arm,L,route,info_scope,pool_n,pool_pos,pool_neg,recovered,new_fp,recovered_per_1000,new_fp_per_1000,` | ok |
 | `exp02_hidden_stratification/outputs/c/c_threshold_sensitivity.csv` | `﻿tau,pool_n,pool_pos,recovered,new_fp,recovered_per_1000,new_fp_per_1000,recovery_rate_of_pool_pos,info_scope,` | ok |
+| `exp02_hidden_stratification/outputs/c/c_vs_random_pairs.csv` | `﻿baseline,info_scope,L,arm_a,arm_ref,code,n_reviewed_a,n_reviewed_ref,depth_per_subject,added_items_a,added_it` | ok |
 | `exp02_hidden_stratification/outputs/c_robust/c_robust_pools.csv` | `﻿config,tau,kmin,pool_n,pool_pos,pool_neg,pool_share_of_val,stop_step_median,stop_step_p90,start_positive_pred` | ok |
 | `exp02_hidden_stratification/outputs/c_robust/c_robust_recovery_composition.csv` | `﻿block,info_scope,arm,L,stratum,group,N,N_units,positives,recovered,new_fp,share_of_all_recovered,recall,gate_` | ok |
 | `exp02_hidden_stratification/outputs/c_robust/c_robust_stoprule.csv` | `﻿config,tau,kmin,baseline,arm,role,label_zh,L,pool_n,pool_pos,pool_neg,recovered,new_fp,recall,recovered_per_1` | ok |
@@ -58,6 +59,7 @@
 | `exp02_hidden_stratification/outputs/e/e_group_budget.csv` | `﻿method,cell,group,spec_target,recall_target,N,positives,recall,gate_recall,mean_items,median_items,info_scope` | ok |
 | `exp02_hidden_stratification/outputs/e/e_pareto.csv` | `﻿method,spec_target,stop_family,mean_items,recall,specificity,g3_recall,worst_recall,hard_recall,share_full90,` | ok |
 | `exp02_hidden_stratification/outputs/e/e_workpoints.csv` | `﻿method,arm_label_zh,recall_target,spec_target,stop_family,tau_judge,delta,k_min,k_max,fixed_k,threshold_from_` | ok |
+| `exp02_hidden_stratification/outputs/lead/test_confirm.csv` | `split,policy,budget,n,n_pos,auc,recall,specificity,balanced_acc,brier,recall_G3,n_G3,recall_G5,n_G5,recall_G6,` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_checks.csv` | `﻿check_id,category,expectation,measured,verdict,severity,evidence` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_contrasts.csv` | `﻿baseline,L,contrast,n_a,n_b,d_per_1000,lo,hi,mcnemar_b,mcnemar_c,p_value,equal_counts,note` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_gate_structure.csv` | `﻿baseline,L,n_recovered_risk_aware,n_recovered_severity,recovered_sets_identical,symmetric_difference,n_recove` | ok |
@@ -89,6 +91,7 @@
 | `exp02_hidden_stratification/outputs/e/_workpoints_frozen.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/e/_workpoints_frozen_v1_before_info_scope.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/figures/c/_manifest.json` | 无 | ok |
+| `exp02_hidden_stratification/outputs/lead/test_confirm.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/d_e_selftest.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/evaluate_version.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/fig_manifests/a.json` | 无 | ok |
@@ -155,12 +158,12 @@
 
 | 维度 | 判定 | 依据 |
 |---|---|---|
-| 逐人字段（CSV/JSON/ignore/源表） | PASS | 会入库 176 文件（CSV 60 / JSON 26）；BLOCK 0 / WARN 0 |
+| 逐人字段（CSV/JSON/ignore/源表） | PASS | 会入库 181 文件（CSV 62 / JSON 27）；BLOCK 0 / WARN 0 |
 | 图内容（像素级） | UNVERIFIED | 模型无图像输入；仅完成代码级代理检查 |
 
 
 ### 待办备注（不影响本文件结论）
 - `a_group_recall.csv` 与 `a_group_curve.csv`：**已确认不是别名**（前者 K=20 单预算、144 行、33,820 B；后者 K=5..40 曲线、768 行、183,725 B，sha256 不同），登记于 `outputs/a/deviations.md` D-A3，`scripts/ab_verify.py` 有硬检查防回归。若将来退化为同一份内容，汇总时按**一份**计。
-- 02E 出图后需重跑本脚本 `--stage final`，届时**图内容维度仍是 UNVERIFIED**（环境限制不随阶段变化），但逐人字段维度会基于 02E 的新表重新核。
+- 本文件为**终审版**：逐人字段维度按全量（tracked ∪ untracked，`git ls-files`）复核；图内容维度按上文**永久标 UNVERIFIED**（环境限制，不随阶段变化）。若终审后仍有新产物写入 `exp02_hidden_stratification/**`，需重跑 `--stage final --strict` 并更新本文件的计数与时间戳。
 
 > 生成：`scripts/x_privacy_scan.py --stage final`｜`evaluate.py` sha256 见 `outputs/x/evaluate_version.json`｜本文件可入库（不含逐人字段）

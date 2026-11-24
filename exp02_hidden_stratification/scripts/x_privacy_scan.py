@@ -337,9 +337,19 @@ def main() -> int:
         "- `a_group_recall.csv` 与 `a_group_curve.csv`：**已确认不是别名**（前者 K=20 单预算、144 行、"
         "33,820 B；后者 K=5..40 曲线、768 行、183,725 B，sha256 不同），登记于 `outputs/a/deviations.md` D-A3，"
         "`scripts/ab_verify.py` 有硬检查防回归。若将来退化为同一份内容，汇总时按**一份**计。",
-        "- 02E 出图后需重跑本脚本 `--stage final`，届时**图内容维度仍是 UNVERIFIED**"
-        "（环境限制不随阶段变化），但逐人字段维度会基于 02E 的新表重新核。",
     ]
+    if args.stage == "final":
+        lines.append(
+            "- 本文件为**终审版**：逐人字段维度按全量（tracked ∪ untracked，`git ls-files`）复核；"
+            "图内容维度按上文**永久标 UNVERIFIED**（环境限制，不随阶段变化）。"
+            "若终审后仍有新产物写入 `exp02_hidden_stratification/**`，需重跑 "
+            "`--stage final --strict` 并更新本文件的计数与时间戳。"
+        )
+    else:
+        lines.append(
+            "- 本文件为**预审版**；产物齐备后需重跑 `--stage final --strict`。"
+            "图内容维度届时仍是 UNVERIFIED（环境限制不随阶段变化）。"
+        )
     lines += ["", f"> 生成：`scripts/x_privacy_scan.py --stage {args.stage}`｜`evaluate.py` sha256 见 "
                   f"`outputs/x/evaluate_version.json`｜本文件可入库（不含逐人字段）", ""]
 
