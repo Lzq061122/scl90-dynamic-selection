@@ -1,0 +1,199 @@
+{
+  "env": {
+    "python": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "data": {
+    "shape": [
+      14371,
+      122
+    ],
+    "n_rows": 14371,
+    "missing_item_cols": [],
+    "item_dtype": [
+      "int64"
+    ],
+    "has_nan": false,
+    "min": 0,
+    "max": 4
+  },
+  "groups": {
+    "counts": {
+      "0": 8069,
+      "1": 0,
+      "2": 84,
+      "3": 2839,
+      "4": 0,
+      "5": 409,
+      "6": 471,
+      "7": 2499
+    },
+    "n_positive": 6302,
+    "positive_rate": 0.4385220235195881
+  },
+  "shared": {
+    "seed": 20261021,
+    "sha256_ok": true
+  },
+  "other_seeds": [
+    {
+      "seed": 20261022,
+      "train": 10060,
+      "val": 2156,
+      "test": 2155,
+      "cross": 0,
+      "test_pos": 945
+    },
+    {
+      "seed": 20261023,
+      "train": 10060,
+      "val": 2156,
+      "test": 2155,
+      "cross": 0,
+      "test_pos": 945
+    },
+    {
+      "seed": 20261024,
+      "train": 10060,
+      "val": 2156,
+      "test": 2155,
+      "cross": 0,
+      "test_pos": 945
+    }
+  ],
+  "margins": {
+    "n_pst_eq_43": 115,
+    "legacy_reproduced": true,
+    "legacy_maxdiff_margin_c1": 4.440892098500626e-16,
+    "strict_min_sat_nan_diff": 8,
+    "strict_min_sat_value_diff": 94,
+    "strict_min_sat_maxdiff": 1.2152325465864724,
+    "strict_n_satisfied_diff": 115
+  },
+  "tally": {
+    "可采信": 31,
+    "清单项": 17,
+    "需修正": 8
+  },
+  "severity": {
+    "-": 48,
+    "minor": 4,
+    "major": 4
+  },
+  "findings": [
+    {
+      "check_id": "S04",
+      "verdict": "需修正",
+      "severity": "minor",
+      "measured": "阈值、MAIN_FACTORS、GROUP_BITS 在 exp01/config.py 内被重新硬编码（数值一致，但非 import）"
+    },
+    {
+      "check_id": "S06",
+      "verdict": "需修正",
+      "severity": "major",
+      "measured": "C3 用 np.argmax(factor_means) 取单一触发因子；当多个因子均分并列 ≥1 时只报第一个（按 MAIN_FACTORS 顺序）"
+    },
+    {
+      "check_id": "S07",
+      "verdict": "需修正",
+      "severity": "minor",
+      "measured": "缓存文件存在=True，但 get_dataset 只在不存在时写入、从不读取，每次调用都完整重算"
+    },
+    {
+      "check_id": "M02",
+      "verdict": "需修正",
+      "severity": "major",
+      "measured": "实测：阳性 5413 正 / 889 零 / 0 负；阴性 0 正 / 8061 负 → 该列是**带符号的最近边界距离**（正=已越过最近边界，0=正好压在已满足条件的边界上，负=尚未越过）"
+    },
+    {
+      "check_id": "M03",
+      "verdict": "需修正",
+      "severity": "major",
+      "measured": "按 phase3 原样（ddof=1 且 pst>=43 视为满足）复刻：margin_c1 max|diff|=4.441e-16，min_satisfied_margin 与 n_satisfied 完全一致=True；换成 R0 严格口径（pst>43）后：n_satisfied 分歧 115 条、min_satisfied_margin 数值分歧 94 条（max|diff|=1.215）、NaN 模式分歧 8 条"
+    },
+    {
+      "check_id": "T04",
+      "verdict": "需修正",
+      "severity": "major",
+      "measured": "输入 301 个 p（1 个 NaN）→ 输出有限值 0/301（NaN 经 np.minimum.accumulate 传播到全体）"
+    },
+    {
+      "check_id": "T08",
+      "verdict": "需修正",
+      "severity": "minor",
+      "measured": "a 有 4 个并列 0.5 时 top3 取 [0, 1, 2]（argsort 稳定 → 退化为最小题号序）"
+    },
+    {
+      "check_id": "T09",
+      "verdict": "需修正",
+      "severity": "minor",
+      "measured": "I(X;Y|Z)=0.020151（实现跳过 <5 条的条件层且不重归一权重）"
+    }
+  ],
+  "counts": {
+    "0": 8069,
+    "1": 0,
+    "2": 84,
+    "3": 2839,
+    "4": 0,
+    "5": 409,
+    "6": 471,
+    "7": 2499
+  },
+  "split_counts": {
+    "train": 10060,
+    "val": 2156,
+    "test": 2155
+  },
+  "split_positive": {
+    "train": 4412,
+    "val": 945,
+    "test": 945
+  },
+  "group_by_split_recomputed": {
+    "G0": {
+      "train": 5648,
+      "val": 1211,
+      "test": 1210
+    },
+    "G1": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    },
+    "G2": {
+      "train": 54,
+      "val": 15,
+      "test": 15
+    },
+    "G3": {
+      "train": 1975,
+      "val": 439,
+      "test": 425
+    },
+    "G4": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    },
+    "G5": {
+      "train": 290,
+      "val": 58,
+      "test": 61
+    },
+    "G6": {
+      "train": 321,
+      "val": 75,
+      "test": 75
+    },
+    "G7": {
+      "train": 1772,
+      "val": 358,
+      "test": 369
+    }
+  }
+}

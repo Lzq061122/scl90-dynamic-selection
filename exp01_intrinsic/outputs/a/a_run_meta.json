@@ -1,0 +1,182 @@
+{
+  "experiment": "EXP-01A 阳性判定结构与群体分布",
+  "script": "scripts/a_group_structure.py",
+  "python": "3.14.7",
+  "numpy": "2.5.2",
+  "pandas": "3.0.6",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "sklearn": "1.9.1",
+  "data_sha256_ok": true,
+  "data_sha256_expected": "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c",
+  "n_rows": 14371,
+  "checks": {
+    "recompute total == ds.total": true,
+    "recompute pst == ds.pst": true,
+    "recompute factor_means == ds.factor_means": true,
+    "recompute max_factor_mean == ds.max_factor_mean": true,
+    "recompute c1 == ds.c1": true,
+    "recompute c2 == ds.c2": true,
+    "recompute c3 == ds.c3": true,
+    "recompute group == ds.group_name": true,
+    "group>0 <=> y": true,
+    "n == 14371": true,
+    "sha256 ok": true
+  },
+  "rule_layer": {
+    "factor_sizes": {
+      "somatisation": 12,
+      "obsessive": 10,
+      "relationship": 9,
+      "depression": 13,
+      "anxiety": 10,
+      "Hostility": 6,
+      "Terrorism": 7,
+      "paranoia": 6,
+      "Psychotic": 10
+    },
+    "n_factor_items": 83,
+    "n_free_items_not_in_any_factor": 7,
+    "not_c3_capacity_per_factor": {
+      "somatisation": 11,
+      "obsessive": 9,
+      "relationship": 8,
+      "depression": 12,
+      "anxiety": 9,
+      "Hostility": 5,
+      "Terrorism": 6,
+      "paranoia": 5,
+      "Psychotic": 9
+    },
+    "upper_bound_total_when_not_C3": 102,
+    "upper_bound_pst_when_not_C3": 81,
+    "c1_threshold": 70,
+    "c2_threshold_strict_gt": 43,
+    "c3_threshold_ge": 1.0,
+    "logically_reachable": {
+      "G1": true,
+      "G4": true
+    },
+    "observed_n": {
+      "G0": 8069,
+      "G1": 0,
+      "G2": 84,
+      "G3": 2839,
+      "G4": 0,
+      "G5": 409,
+      "G6": 471,
+      "G7": 2499
+    },
+    "note": "见证答卷仅在规则层构造并逐条复算验证，用于证明 G1/G4 不是规则禁止；不写入任何统计与模型，也不改动 analysis_ready.csv。"
+  },
+  "gap": {
+    "max_total_when_not_C3": 68.0,
+    "max_pst_when_not_C3": 68.0,
+    "max_total_when_not_C3_and_not_C2": 58.0,
+    "max_pst_when_not_C3_and_not_C1": 68.0,
+    "min_max_factor_mean_when_C1": 1.0,
+    "n_not_C3_with_total_ge_60": 17,
+    "n_not_C3_with_total_ge_65": 3,
+    "n_not_C3_with_total_ge_68": 1,
+    "n_C1": 2908,
+    "gap_total_to_C1_threshold": 2.0,
+    "n_C1_and_not_C3": 0,
+    "c1_implies_c3_violations": 0
+  },
+  "key_numbers": {
+    "n_total": 14371,
+    "n_positive": 6302,
+    "positive_rate": 0.4385220235195881,
+    "group_n": {
+      "G0": 8069,
+      "G1": 0,
+      "G2": 84,
+      "G3": 2839,
+      "G4": 0,
+      "G5": 409,
+      "G6": 471,
+      "G7": 2499
+    },
+    "group_share_of_all": {
+      "G0": 0.561477976480412,
+      "G1": 0.0,
+      "G2": 0.0058451047247929854,
+      "G3": 0.1975506227819915,
+      "G4": 0.0,
+      "G5": 0.028460093243337276,
+      "G6": 0.032774337206874955,
+      "G7": 0.17389186556259134
+    },
+    "G0_share": 0.561477976480412,
+    "G0_share_ci": [
+      0.5533498915501764,
+      0.5695732032931071
+    ],
+    "G3_share_of_positive": 0.450491907331006,
+    "G7_share_of_positive": 0.39654078070453824,
+    "c1_implies_c3_violations": 0,
+    "n_unique_patterns": 13280,
+    "c3_binding_share": {
+      "G2": {
+        "绑定=C1 总分": 0.0,
+        "绑定=C2 阳性题数": 1.0,
+        "绑定=C3 因子均分": 0.0
+      },
+      "G3": {
+        "绑定=C1 总分": 0.0,
+        "绑定=C2 阳性题数": 0.0,
+        "绑定=C3 因子均分": 1.0
+      },
+      "G5": {
+        "绑定=C1 总分": 1.0,
+        "绑定=C2 阳性题数": 0.0,
+        "绑定=C3 因子均分": 0.0
+      },
+      "G6": {
+        "绑定=C1 总分": 0.0,
+        "绑定=C2 阳性题数": 0.505307855626327,
+        "绑定=C3 因子均分": 0.49469214437367304
+      },
+      "G7": {
+        "绑定=C1 总分": 0.3405362144857943,
+        "绑定=C2 阳性题数": 0.5098039215686274,
+        "绑定=C3 因子均分": 0.14965986394557823
+      }
+    },
+    "positive_share_total_below_70": 0.5385591875595049,
+    "positive_share_binding_lt_0.25_but_total_z_ge_0.25": 0.10836277974087162,
+    "spearman_z1_vs_dist_positive": 0.5165261163003322,
+    "n_on_boundary_positive": 889,
+    "n_on_boundary_negative": 8,
+    "unique_trigger_share": {
+      "G2": 0.0,
+      "G3": 0.6745332863684396,
+      "G5": 0.012224938875305624,
+      "G6": 0.3885350318471338,
+      "G7": 0.004401760704281713
+    },
+    "max_total_when_not_C3": 68.0,
+    "boot_seed": 20261124,
+    "n_boot": 1000,
+    "split_seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "four_seed_group_counts_identical": true,
+    "font": "Microsoft YaHei"
+  },
+  "outputs": [
+    "outputs/a/a_group_distribution.csv",
+    "outputs/a/a_components_overlap.csv",
+    "outputs/a/a_group_descriptives.csv",
+    "outputs/a/a_c3_factor_trigger.csv",
+    "outputs/a/a_boundary_margins.csv",
+    "outputs/a/a_sample_adequacy.csv",
+    "outputs/a/a_rule_witness.json",
+    "outputs/figures/a/a_overlap.png",
+    "outputs/figures/a/a_group_sizes.png",
+    "outputs/figures/a/a_margin_dist.png"
+  ]
+}

@@ -1,0 +1,12 @@
+group,script,returncode,seconds,n_files,n_identical,n_differing,verdict,note
+A,scripts/a_group_structure.py,0,4.4,12,12,0,逐位一致,
+B,scripts/b_profiles.py,0,82.6,15,14,1,逐位一致（仅挂钟字段）,仅有时间戳/耗时字段变化：outputs/b/run_meta.json
+C,scripts/c_item_value.py,0,15.1,15,15,0,逐位一致,
+D,scripts/d_dependence.py,0,234.2,25,24,1,逐位一致（仅挂钟字段）,仅有时间戳/耗时字段变化：outputs/d/d_run_summary.json
+E,scripts/e_probe.py,0,180.8,14,14,0,逐位一致,
+CACHE,(exp01.data.get_dataset 自动写),0,,,,0,可采信,无变化
+FIG-A,outputs/figures/a,0,,3,3,0,可采信,存在 3 张，最小 80599 B；缺失=无；SUMMARY 未引用=无；过小=无
+FIG-B,outputs/figures/b,0,,3,3,0,可采信,存在 3 张，最小 96231 B；缺失=无；SUMMARY 未引用=无；过小=无
+FIG-C,outputs/figures/c,0,,3,3,0,可采信,存在 3 张，最小 121371 B；缺失=无；SUMMARY 未引用=无；过小=无
+FIG-D,outputs/figures/d,0,,3,3,0,可采信,存在 3 张，最小 92371 B；缺失=无；SUMMARY 未引用=无；过小=无
+FIG-E,outputs/figures/e,0,,3,3,0,可采信,存在 3 张，最小 120928 B；缺失=无；SUMMARY 未引用=无；过小=无

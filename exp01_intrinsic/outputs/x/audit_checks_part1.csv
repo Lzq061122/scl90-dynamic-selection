@@ -1,0 +1,57 @@
+check_id,category,expectation,measured,verdict,severity,evidence,note
+D01,数据指纹,SHA256 == 0889d014bc969eb8…,一致,可采信,-,E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\phase1_audit\outputs\analysis_ready.csv,
+D02,数据规模,行数 14371、90 题列齐全、0–4 整数、无缺失,"rows=14371, cols=122, 缺题列=0, min=0, max=4, NaN=False, dtype=['int64']",可采信,-,E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\phase1_audit\outputs\analysis_ready.csv,
+L01,口径复核,G0..G7 计数与 group_distribution.csv 逐条一致,"全部一致：G0=8069, G1=0, G2=84, G3=2839, G4=0, G5=409, G6=471, G7=2499",可采信,-,phase3_positive_heterogeneity/outputs/group_distribution.csv,
+L02,口径复核,"每个 G 组的 (C1,C2,C3) 位模式与 group_distribution.csv 的 c1/c2/c3 列一致",全部一致,可采信,-,group_distribution.csv 的 c1/c2/c3 列,
+L03,口径复核,R0 阳性总数 6302、阳性率 43.85%,"实测 n_positive=6302, rate=0.438522",可采信,-,data_audit.md §7,
+L04,口径复核,"单项条件命中数 C1=2908, C2=3054, C3=6218（data_audit §7 表）","C1=2908, C2=3054, C3=6218",可采信,-,data_audit.md §7,
+L05,口径复核,components_overlap.csv 的 8 种组合计数逐条一致,全部一致,可采信,-,components_overlap.csv,
+S01,共享模块,exp01.data 的 y/c1/c2/c3/group/total/pst/factor_means/pattern_hash 与独立重算逐条一致,y: 不一致 0 条；total: 不一致 0 条；pst: 不一致 0 条；c1: 不一致 0 条；c2: 不一致 0 条；c3: 不一致 0 条；group_code: 不一致 0 条；group_name: 不一致 0 条；pattern_hash: 不一致 0 条；max_factor_mean: max|diff|=0.000e+00；factor_means: max|diff|=0.000e+00,可采信,-,src/exp01/data.py:139-199,
+S02,共享模块,"exp01.config.GROUP_BITS 与实测 (C1,C2,C3) 位模式（含空组）一致","G0:(0, 0, 0)；G1:(1, 0, 0)；G2:(0, 1, 0)；G3:(0, 0, 1)；G4:(1, 1, 0)；G5:(1, 0, 1)；G6:(0, 1, 1)；G7:(1, 1, 1)",可采信,-,src/exp01/config.py:77-80,
+S03,共享模块,"C1/C2/C3 阈值在 exp01 / p3c / scl90ml 三处一致且为 (70,43,1.0)","{""exp01"": [70, 43, 1.0], ""p3c"": [70, 43, 1.0], ""scl90ml"": [70, 43, 1.0]}",可采信,-,src/exp01/config.py:49-51,
+S04,共享模块,共享模块声称「标签口径不重定义」是否字面成立,阈值、MAIN_FACTORS、GROUP_BITS 在 exp01/config.py 内被重新硬编码（数值一致，但非 import）,需修正,minor,src/exp01/config.py:49-80 与 p3c/config.py:60-132 重复声明同一组常量,当前数值逐字一致，不产生结果偏差；但任一侧单独修改会静默分叉，且违反 config.py 文件头「不重定义」的自我声明。建议改为 from p3c.config import ... 后断言相等。
+S05,共享模块,FACTOR_ITEMS / MAIN_FACTORS 在 exp01、p3c、scl90ml 与本脚本四处一致,四处一致,可采信,-,src/exp01/data.py:41 re-export p3c.config,
+S06,共享模块,共享模块把 max_factor_mean 的 argmax 用作 C3 触发因子是否有歧义,C3 用 np.argmax(factor_means) 取单一触发因子；当多个因子均分并列 ≥1 时只报第一个（按 MAIN_FACTORS 顺序）,需修正,major,src/exp01/data.py:233-235（dominant_factor）,spec §4 EXP-01A 要求 a_c3_factor_trigger.csv 统计 argmax 分布**并**给出并列情况计数。dominant_factor 本身正确，但必须同时输出 ties 计数，不能把唯一 argmax 当作「唯一触发因子」。
+S07,共享模块,get_dataset 的缓存是否被读取（写而不读会造成误导）,缓存文件存在=True，但 get_dataset 只在不存在时写入、从不读取，每次调用都完整重算,需修正,minor,src/exp01/data.py:156-176,不影响结果正确性（重算而非读缓存），但缓存文件会被误认为是权威中间产物；若有人手工改缓存并期待生效会白忙。建议要么真正读缓存并校验参数，要么删掉写入逻辑。
+S08,共享模块,共享模块对标签/划分是「转发同一实现」还是「独立复核」,exp01.data 直接调用 p3c.data.load_dataset / frozen_split，属同一实现转发：p3c 若错，共享模块必错；本轮的口径独立性由本审计脚本的独立重算提供（L01–L05/P01–P06 全 0 差异）,可采信,-,"src/exp01/data.py:37-41,148-152",结论可采信的前提是：任何引用 exp01.data 结果的地方，都应以本表的独立重算为对账基准，而不是以『共享模块通过自检』作为口径正确的证据。
+P01,划分复核,独立重实现的 frozen_split 与 exp01.data.get_dataset().split 逐条 0 差异,不一致记录数 = 0 / 14371,可采信,-,independent_group_split(seed=20261021) vs p3c.data.frozen_split,
+P02,划分复核,split_manifest.json 的 seed / 记录数 / 阳性数 / 阳性率逐条一致,10060/2156/2155；阳性 4412/945/945,可采信,-,outputs/split_manifest.json,
+P03,划分复核,测试集恰为 2155 条（spec §0 历史使用声明的前提）,test n=2155,可采信,-,EXPERIMENT_SPEC_EXP01.md:17,
+P04,划分复核,group_by_split.csv 的 8 组 × (total/train/val/test) 逐个一致,全部一致,可采信,-,group_by_split.csv,
+P05,划分复核,任一作答模式不跨 train/val/test（防重复模式泄漏）,跨集合模式数 = 0,可采信,-,p3c.data.frozen_split 文档,
+P06,划分复核,全零答卷 726 份且整体落在 train（val/test 各 0）,"total==0 共 726 份；train=726, val=0, test=0；全零记录阳性数=0",可采信,-,README.md:100 / data_audit.md §8,
+P07,划分复核,种子 20261022–24 可复现且无跨集合模式（无历史冻结记录可比）,20261022: 10060/2156/2155 cross=0 test_pos=945; 20261023: 10060/2156/2155 cross=0 test_pos=945; 20261024: 10060/2156/2155 cross=0 test_pos=945,可采信,-,EXPERIMENT_SPEC_EXP01.md:66,这三个种子没有历史冻结产物，只能做内部一致性核对，不能做外部对账。
+M01,边界裕度,compute_margins 的 5 列与独立重算逐列一致（ddof=0、C2 严格）,5 列全部一致,可采信,-,src/exp01/data.py:90-124,
+M02,边界裕度,dist_to_boundary 按 data.py:86/97-98 的表述应为「-max(标准化裕度)」且全列 ≤0,实测：阳性 5413 正 / 889 零 / 0 负；阴性 0 正 / 8061 负 → 该列是**带符号的最近边界距离**（正=已越过最近边界，0=正好压在已满足条件的边界上，负=尚未越过）,需修正,major,src/exp01/data.py:81-87（MARGIN_COLUMNS 注释）与 :90-124（实现）互相矛盾,数值本身正确（阳性取已满足条件的 min z，阴性取全部 z 的 max），错的是文档措辞与符号约定：文档写「取负后的距离」，实现未取负。EXP-01A 若按文档期望「非负距离」给 a_boundary_margins.csv 分位数或画 a_margin_dist.png，会把符号读反（阳性变成「大负数」）。必须统一表述，并在 SUMMARY 说明 0 值（889 条阳性正好压在边界上）的含义。
+M03,边界裕度,phase3 历史 sample_margins.csv 的边界口径可与冻结 R0（pst>43）同时成立,按 phase3 原样（ddof=1 且 pst>=43 视为满足）复刻：margin_c1 max|diff|=4.441e-16，min_satisfied_margin 与 n_satisfied 完全一致=True；换成 R0 严格口径（pst>43）后：n_satisfied 分歧 115 条、min_satisfied_margin 数值分歧 94 条（max|diff|=1.215）、NaN 模式分歧 8 条,需修正,major,phase3 scripts/run_c1.py:68-88（sat 用 m2>=0、sd 用 ddof=1）vs exp01 data.py:104-113（m2>0、ddof=0）,"**实质性口径冲突**：phase3 把 pst==43（共 115 条）当作「C2 已满足」，而冻结 R0 是 pst>43，二者在边界带上不是同一组人。后果：历史 threshold_margin_analysis.csv 的 [0,0.1) 等边界层里混入了按 R0 判阴性的记录，「越接近边界越易漏」的结论在 pst==43 这一小段上不成立。exp01 的 m2>0 与 R0 一致，是本轮的正确修正；但两轮的 margin 列不可混用：①exp01 的 m1/m2/m3 是原始分，phase3 的 margin_c* 是标准化值；②标准化 sd 的 ddof 从 1 变成 0（尺度差 sqrt(n/(n-1))≈1.0000348）；③满足条件的判定从 m2>=0 收紧为 m2>0。"
+M04,边界裕度,C2 边界从 pst>=43 放宽到 pst>43 会影响多少人（说明边界敏感度）,pst==43 的记录 115 条，其中当前按 R0 判为阴性的 8 条 → 若误用 pst>=43 作标签，阳性数会从 6302 变成 6310,可采信,-,data_audit.md:77（记录的边界变体 6310）,"与 data_audit.md 记录的「放宽 C2 为 PST>=43 → 6,310」完全吻合（6302+8=6310），说明历史文档的边界敏感度描述准确；冻结 R0 仍是 pst>43，本轮不得改用放宽口径。"
+T01,统计工具,stats.auc_score 与 sklearn.roc_auc_score 在强并列下一致（并列取平均秩）,200 次随机（每例 0–4 强并列分数）max|diff| = 1.110e-16,可采信,-,src/exp01/stats.py:75-83,
+T02,统计工具,cliffs_delta == 2*AUC-1 == 暴力定义（并列计 0.5）,"delta=-0.028668, 暴力=-0.028668, |delta-(2AUC-1)|=0.000e+00",可采信,-,src/exp01/stats.py:65-72,
+T03,统计工具,bh_fdr 与参考 BH 实现一致,300 个 p 值 max|diff| = 0.000e+00,可采信,-,src/exp01/stats.py:150-159,
+T04,统计工具,bh_fdr 对含 NaN 的 p 值应有可预期行为（逐题扫描常出现 NaN）,输入 301 个 p（1 个 NaN）→ 输出有限值 0/301（NaN 经 np.minimum.accumulate 传播到全体）,需修正,major,src/exp01/stats.py:150-159,只要有一个 NaN，倒数累积最小值会把全体 q 变成 NaN。EXP-01C/D 逐题扫描会遇到 NaN（某群体 AUC 未定义、组内单类等）。调用方须先过滤非有限 p 值，或在 bh_fdr 内部丢弃。
+T05,统计工具,wilson_ci 边界正确（k=0 下界为 0，区间包含点估计）,"(0,100)=[0.000000,0.036993]；(84,14371)=[0.004724,0.007230]",可采信,-,src/exp01/stats.py:162-169,
+T06,统计工具,cluster_bootstrap_indices 按整簇重抽样（簇成员整块出现）,20 轮抽样：全部满足整簇倍数,可采信,-,src/exp01/stats.py:23-33,
+T07,统计工具,重复模式数据上聚类 CI 应宽于 iid CI（iid 会虚高精度）,聚类 CI 宽 20.0000 vs iid CI 宽 0.5005（比值 39.96）,可采信,-,src/exp01/stats.py:23-59 与 :172-181,bootstrap_mean_ci 不做聚类，只能用于无重复模式的量。A 组报群体均值 CI 必须用 cluster_bootstrap_ci（spec §3.2）。
+T08,统计工具,rank_agreement 的 top-k 在并列值下有明确 tie-break 规则,"a 有 4 个并列 0.5 时 top3 取 [0, 1, 2]（argsort 稳定 → 退化为最小题号序）",需修正,minor,src/exp01/stats.py:140-141,并列时 top-k 由题号顺序而非数据决定；单题 0–4 分极易完全同分，C 组的 c_rank_by_group / c_coverage / c_specialist_items 会因此在并列处任意（但可复现）。必须在 SUMMARY 报并列题数，并显式声明 tie-break 规则。
+T09,统计工具,conditional_mi 对小样本条件层的丢弃行为需被知晓,I(X;Y|Z)=0.020151（实现跳过 <5 条的条件层且不重归一权重）,需修正,minor,src/exp01/stats.py:102-115,跳过层后 Σw<1，只能当 I 的下界近似。D 组控制变量应选层数少、每层样本足的变量（如按因子/群体分层），否则会系统性低估条件依赖。
+H01,历史一致性,「仅 C1 = 0 人」与数据一致，且 G1 在规则上可达（非规则禁止）,"实测 G1=0；构造见证卷 → total=70, pst=18, max_fac=0.923 → (c1,c2,c3)=(1,0,0) = G1",可采信,-,data_audit.md §7 / C0_HETEROGENEITY_REPORT.md §1.1,
+H02,历史一致性,G4（C1+C2 无 C3）同样规则可达但观测为 0,"实测 G4=0；构造见证卷 → total=74, pst=74, max_fac=0.923 → G4",可采信,-,C0_HETEROGENEITY_REPORT.md:54,
+H03,历史一致性,「726 份全零答卷」= total==0 的记录数，与 split_manifest 的 n_all_zero 一致,total==0 共 726 份（5.05%），全在 train，全部为阴性,可采信,-,data_audit.md:49 / README.md:100,
+H04,历史一致性,「测试集已被历史使用」可核实：历史结果表的 N 等于测试集分组计数,"全部吻合：G0=1210, G1=0, G2=15, G3=425, G4=0, G5=61, G6=75, G7=369",可采信,-,"phase3_positive_heterogeneity/outputs/subgroup_metrics.csv（seed=20261021, method=fixed_short_l1）",
+X01,泄漏清单,y/c1/c2/c3/group/total/pst/factor_means/max_factor_mean/margins 只能作标签或评估量，不得进入任何特征矩阵,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X02,泄漏清单,所有拟合量必须 train-only：scaler、分位数、单题 AUC 排序、greedy 题序、EIG 先验、校准器；val 只用于选阈值/操作点,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X03,泄漏清单,不得用 val 或 test 选超参/阈值/题序/最佳题量；test 只允许 Lead 汇总时一次性读取,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X04,泄漏清单,划分必须来自 data.get_dataset(seed) 或 p3c.data.frozen_split；记录级随机划分只能作泄漏对照并显式标注,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X05,泄漏清单,所有 CI 必须按 pattern_hash 聚类重抽样；iid bootstrap 只能出现在反例/对照中,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X06,泄漏清单,compute_margins 用全样本（含 test）标准差做尺度：描述性可用，一旦当特征或阈值即构成全样本标准化泄漏,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X07,泄漏清单,pattern_hash / pattern_group_size 是全体派生量（含跨集合计数信息），不得作为特征,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X08,泄漏清单,bh_fdr 遇 NaN 会整体失效：逐题扫描必须先过滤非有限 p 值并在 SUMMARY 报过滤条数,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X09,泄漏清单,top-K 与排序在并列值下必须报并列题数并声明 tie-break 规则,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X10,泄漏清单,4 个划分种子的稳定性检验必须每次在对应 train 上重新拟合，不得复用主种子的拟合结果,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X11,泄漏清单,EXP-01E 掩码必须同时满足：未答=NaN、已答 0 分=0.0、模型输入只含已答题、打乱未答题后预测逐位不变,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X12,泄漏清单,group 标签由规则确定性生成；不得用模型概率反推 group 做分层评估（循环论证）,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X13,泄漏清单,多层扫描（群体×题×题量×模型）须预注册主检验 + 族内 FDR，并保留阴性结果,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X14,泄漏清单,任何「看起来很好」的结果必须同时报告最可能的替代解释（泄漏/规则定义/小样本/多重比较）与排除尝试（spec §5）,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X15,泄漏清单,不得把 exp01 的 m1_total/m2_pst/m3_factor（原始分）与 phase3 的 margin_c*（标准化值）直接比较,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X16,泄漏清单,群体级分析必须报 n 与 300/80 门槛结论；n<80 仅报计数（spec §3.5）,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,
+X17,泄漏清单,规则直接定义的差异（如 C3 组必有某因子均分≥1）不得当作统计发现（spec §3.6）,—（清单项，待第二批逐条核对）,清单项,-,EXPERIMENT_SPEC_EXP01.md §3+§5；实测依据见本表 M02/M03/T04/T08/T09,

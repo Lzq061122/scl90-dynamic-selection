@@ -1,0 +1,41 @@
+{
+  "note": "Lead 独立敏感性抽检：同一候选池、同一模型口径，仅改变分折方式",
+  "n_train": 10060,
+  "n_clusters": 8969,
+  "C": 1.0,
+  "n_splits": 5,
+  "summary": {
+    "record_kfold_pool": {
+      "n_pairs": 196,
+      "delta_median": 0.06638501116578788,
+      "delta_mean": 0.06655452023176789,
+      "delta_max": 0.10193833807617136,
+      "delta_min": 0.03555447061709116,
+      "share_positive": 1.0
+    },
+    "record_kfold_control": {
+      "n_pairs": 20,
+      "delta_median": 0.04808120927601517,
+      "delta_mean": 0.04898553917303825,
+      "delta_max": 0.09782398361794642,
+      "delta_min": 0.02533551137895884,
+      "share_positive": 1.0
+    },
+    "group_kfold_pool": {
+      "n_pairs": 196,
+      "delta_median": 0.0729082126007104,
+      "delta_mean": 0.0722203254308062,
+      "delta_max": 0.10725189911495558,
+      "delta_min": 0.037973590889127995,
+      "share_positive": 1.0
+    },
+    "group_kfold_control": {
+      "n_pairs": 20,
+      "delta_median": 0.05252528233904957,
+      "delta_mean": 0.053260245324687504,
+      "delta_max": 0.10262598671791334,
+      "delta_min": 0.026369984063550622,
+      "share_positive": 1.0
+    }
+  }
+}

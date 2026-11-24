@@ -1,0 +1,165 @@
+{
+  "j1": "S46",
+  "j1_train_auc": 0.8335104741061591,
+  "kset_size": 19,
+  "k_fixed": "S28",
+  "k_dyn_by_value": {
+    "v0": "S9",
+    "v1": "S28",
+    "v2": "S28",
+    "v3": "S28",
+    "v4": "S55"
+  },
+  "primary_seed": {
+    "seed": 20261021,
+    "j1": "S46",
+    "k_fixed": "S28",
+    "auc_fixed": 0.896619611235631,
+    "auc_dynamic": 0.8948107952236771,
+    "auc_oracle": 0.9015903599718629,
+    "net_gain": -0.0018088160119539287,
+    "gain_lo": -0.010734307480522601,
+    "gain_hi": 0.007792422595637782,
+    "gain_p": 0.758,
+    "oracle_gain": 0.0049707487362318226,
+    "random_mean_gain": -0.010134764657308004,
+    "random_p95_gain": -0.0009829647979936462,
+    "n_random_ge_dynamic": 34,
+    "k_dyn_by_value": "v0->S9;v1->S28;v2->S28;v3->S28;v4->S55",
+    "k_oracle_by_value": "v0->S3;v1->S28;v2->S31;v3->S61;v4->S2",
+    "n_val": 2156,
+    "n_boot": 1000,
+    "switched_values": 2,
+    "best_fixed_choice_auc_val": 0.9006916318229282,
+    "best_fixed_choice_item": "S31"
+  },
+  "net_gain_by_seed": {
+    "20261021": -0.0018088160119539287,
+    "20261022": -0.00423149349656371,
+    "20261023": -0.0011595646608033583,
+    "20261024": -0.003792396855980651
+  },
+  "net_gain_mean": -0.002748067756325412,
+  "net_gain_min": -0.00423149349656371,
+  "net_gain_max": -0.0011595646608033583,
+  "seeds_gain_positive": 0,
+  "seeds_ci_excludes_0": 0,
+  "oracle_gain_mean": 0.0031762415949038725,
+  "random_p95_gain_mean": -0.0056025126813731285,
+  "n_random_ge_dynamic_primary": 34,
+  "value_changer_top10": [
+    {
+      "item_k": "S88",
+      "global_rank": 38.0,
+      "n_cond_top10": 1,
+      "best_sub_rank": 8.0,
+      "promotion": 30.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S18",
+      "global_rank": 28.0,
+      "n_cond_top10": 1,
+      "best_sub_rank": 4.0,
+      "promotion": 24.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S36",
+      "global_rank": 27.0,
+      "n_cond_top10": 3,
+      "best_sub_rank": 4.0,
+      "promotion": 23.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S71",
+      "global_rank": 23.0,
+      "n_cond_top10": 12,
+      "best_sub_rank": 2.0,
+      "promotion": 21.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S68",
+      "global_rank": 29.0,
+      "n_cond_top10": 1,
+      "best_sub_rank": 10.0,
+      "promotion": 19.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S29",
+      "global_rank": 24.0,
+      "n_cond_top10": 2,
+      "best_sub_rank": 7.0,
+      "promotion": 17.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S79",
+      "global_rank": 22.0,
+      "n_cond_top10": 6,
+      "best_sub_rank": 5.0,
+      "promotion": 17.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S32",
+      "global_rank": 26.0,
+      "n_cond_top10": 2,
+      "best_sub_rank": 10.0,
+      "promotion": 16.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S38",
+      "global_rank": 21.0,
+      "n_cond_top10": 8,
+      "best_sub_rank": 5.0,
+      "promotion": 16.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    },
+    {
+      "item_k": "S86",
+      "global_rank": 25.0,
+      "n_cond_top10": 3,
+      "best_sub_rank": 9.0,
+      "promotion": 16.0,
+      "seeds_in_top10": 4,
+      "is_value_changer": 1
+    }
+  ],
+  "n_value_changers": 10,
+  "env": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "main_seed": 20261021,
+    "bootstrap_seed": 20261124,
+    "folds": 5,
+    "lr_C": 1.0,
+    "min_subgroup_n": 200,
+    "boot_pair": 500,
+    "boot_headline": 1000,
+    "perm_synergy": 500
+  }
+}

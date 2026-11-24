@@ -1,0 +1,44 @@
+{
+  "report": {
+    "n": 14371,
+    "n_items": 90,
+    "sha256_ok": true,
+    "item_range": [
+      0,
+      4
+    ],
+    "group_counts": {
+      "G0": 8069,
+      "G1": 0,
+      "G2": 84,
+      "G3": 2839,
+      "G4": 0,
+      "G5": 409,
+      "G6": 471,
+      "G7": 2499
+    },
+    "split_counts": {
+      "train": 10060,
+      "val": 2156,
+      "test": 2155
+    },
+    "positive_rate": 0.4385220235195881,
+    "group_positive_consistent": true,
+    "margins_finite_positive": true,
+    "seed": 20261021,
+    "font": "Microsoft YaHei"
+  },
+  "checks": {
+    "n == 14371": true,
+    "90 items": true,
+    "sha256 与冻结记录一致": true,
+    "取值域 0..4": true,
+    "分组计数合计 == n": true,
+    "G1/G4 观测为 0（经验稀有，非规则禁止）": true,
+    "group>0 <=> R0 阳性": true,
+    "划分计数合计 == n": true,
+    "阳性样本满足条件的裕度有限": true,
+    "C3 => 至少一个因子均分 >= 1": true,
+    "C1 => 总分 >= 70": true
+  }
+}

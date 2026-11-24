@@ -1,0 +1,221 @@
+{
+  "rho_resp_max": 0.6414838606277495,
+  "rho_operational_threshold": 0.5773354745649746,
+  "n_pairs_mi_ge_0.15": 82,
+  "n_pairs_literal_rule": 0,
+  "n_pairs_operational_rule": 10,
+  "n_clusters_operational": 5,
+  "n_clusters_mi_only": 5,
+  "n_singletons_mi_only": 0,
+  "panel_full_auc": 0.9428261220994499,
+  "clusters": [
+    {
+      "rule": "operational",
+      "cluster_id": 0,
+      "cluster_size": 4,
+      "members": "S23;S33;S72;S78",
+      "rep_item": "S33",
+      "rep_auc_train": 0.683730463081629,
+      "mean_mi": 0.14709061661089226,
+      "max_mi": 0.1747592447109549,
+      "mean_rho_resp": 0.5684801564510719,
+      "panel_auc_rep_only": 0.9472197099777612,
+      "panel_auc_all_members": 0.9500609492351854,
+      "redundancy_loss": 0.0028412392574241885,
+      "members_rank_train": "57;48;70;54"
+    },
+    {
+      "rule": "operational",
+      "cluster_id": 1,
+      "cluster_size": 4,
+      "members": "S29;S30;S31;S77",
+      "rep_item": "S31",
+      "rep_auc_train": 0.7973391442730231,
+      "mean_mi": 0.1884630974610607,
+      "max_mi": 0.2545699887339613,
+      "mean_rho_resp": 0.5449971502376446,
+      "panel_auc_rep_only": 0.9492216411291556,
+      "panel_auc_all_members": 0.9537384382140782,
+      "redundancy_loss": 0.004516797084922586,
+      "members_rank_train": "24;19;10;32"
+    },
+    {
+      "rule": "operational",
+      "cluster_id": 2,
+      "cluster_size": 3,
+      "members": "S54;S71;S79",
+      "rep_item": "S54",
+      "rep_auc_train": 0.7782758408692235,
+      "mean_mi": 0.20741251560897064,
+      "max_mi": 0.253943011393017,
+      "mean_rho_resp": 0.590950659495786,
+      "panel_auc_rep_only": 0.9468575098632902,
+      "panel_auc_all_members": 0.9471205309355598,
+      "redundancy_loss": 0.00026302107226960914,
+      "members_rank_train": "16;23;22"
+    },
+    {
+      "rule": "operational",
+      "cluster_id": 3,
+      "cluster_size": 2,
+      "members": "S36;S37",
+      "rep_item": "S36",
+      "rep_auc_train": 0.7444870928885682,
+      "mean_mi": 0.2018487670083027,
+      "max_mi": 0.2018487670083027,
+      "mean_rho_resp": 0.6034812549043267,
+      "panel_auc_rep_only": 0.9506914133668882,
+      "panel_auc_all_members": 0.9527038304082069,
+      "redundancy_loss": 0.002012417041318715,
+      "members_rank_train": "27;35"
+    },
+    {
+      "rule": "operational",
+      "cluster_id": 4,
+      "cluster_size": 2,
+      "members": "S63;S67",
+      "rep_item": "S63",
+      "rep_auc_train": 0.6569185266681905,
+      "mean_mi": 0.1544947983846797,
+      "max_mi": 0.1544947983846797,
+      "mean_rho_resp": 0.5795556003166866,
+      "panel_auc_rep_only": 0.9462502020718371,
+      "panel_auc_all_members": 0.9487681263899266,
+      "redundancy_loss": 0.002517924318089504,
+      "members_rank_train": "65;73"
+    },
+    {
+      "rule": "mi_only",
+      "cluster_id": 0,
+      "cluster_size": 35,
+      "members": "S2;S3;S9;S10;S11;S14;S23;S24;S26;S28;S29;S30;S31;S33;S34;S36;S37;S38;S41;S45;S46;S50;S51;S54;S55;S56;S57;S58;S61;S71;S72;S77;S78;S79;S88",
+      "rep_item": "S46",
+      "rep_auc_train": 0.8335104741061591,
+      "mean_mi": 0.10589624331011198,
+      "max_mi": 0.2545699887339613,
+      "mean_rho_resp": 0.41739053784610497,
+      "panel_auc_rep_only": 0.8315791313314022,
+      "panel_auc_all_members": NaN,
+      "redundancy_loss": NaN,
+      "members_rank_train": "14;9;6;13;4;12;57;59;20;3;24;19;10;48;11;27;35;21;7;17;1;15;18;16;2;33;5;69;8;23;70;32;54;22;38"
+    },
+    {
+      "rule": "mi_only",
+      "cluster_id": 1,
+      "cluster_size": 2,
+      "members": "S6;S8",
+      "rep_item": "S8",
+      "rep_auc_train": 0.7279311557585673,
+      "mean_mi": 0.1600414689082203,
+      "max_mi": 0.1600414689082203,
+      "mean_rho_resp": 0.5080861943638235,
+      "panel_auc_rep_only": 0.94733680241525,
+      "panel_auc_all_members": 0.9487550190275211,
+      "redundancy_loss": 0.0014182166122711504,
+      "members_rank_train": "43;31"
+    },
+    {
+      "rule": "mi_only",
+      "cluster_id": 2,
+      "cluster_size": 2,
+      "members": "S44;S66",
+      "rep_item": "S44",
+      "rep_auc_train": 0.683517954349328,
+      "mean_mi": 0.150275767317007,
+      "max_mi": 0.150275767317007,
+      "mean_rho_resp": 0.5150025216531395,
+      "panel_auc_rep_only": 0.9444562410706093,
+      "panel_auc_all_members": 0.9453488524504214,
+      "redundancy_loss": 0.0008926113798121138,
+      "members_rank_train": "49;50"
+    },
+    {
+      "rule": "mi_only",
+      "cluster_id": 3,
+      "cluster_size": 2,
+      "members": "S62;S68",
+      "rep_item": "S68",
+      "rep_auc_train": 0.7323643034127887,
+      "mean_mi": 0.1759109694359208,
+      "max_mi": 0.1759109694359208,
+      "mean_rho_resp": 0.5560562010766824,
+      "panel_auc_rep_only": 0.951677087019779,
+      "panel_auc_all_members": 0.9548534378427029,
+      "redundancy_loss": 0.00317635082292389,
+      "members_rank_train": "30;29"
+    },
+    {
+      "rule": "mi_only",
+      "cluster_id": 4,
+      "cluster_size": 2,
+      "members": "S63;S67",
+      "rep_item": "S63",
+      "rep_auc_train": 0.6569185266681905,
+      "mean_mi": 0.1544947983846797,
+      "max_mi": 0.1544947983846797,
+      "mean_rho_resp": 0.5795556003166866,
+      "panel_auc_rep_only": 0.9462502020718371,
+      "panel_auc_all_members": 0.9487681263899266,
+      "redundancy_loss": 0.002517924318089504,
+      "members_rank_train": "65;73"
+    }
+  ],
+  "rho_max_pair": [
+    "S54",
+    "S79"
+  ],
+  "cases": [
+    {
+      "case_type": "冗余（MI 最高）",
+      "item_j": "S30",
+      "item_k": "S31",
+      "stability": "稳定"
+    },
+    {
+      "case_type": "组合增量最大",
+      "item_j": "S30",
+      "item_k": "S45",
+      "stability": "稳定"
+    },
+    {
+      "case_type": "高 MI 低增量（次可加+低增量）",
+      "item_j": "S29",
+      "item_k": "S30",
+      "stability": "稳定"
+    },
+    {
+      "case_type": "价值一般但改变排序",
+      "item_j": "S11",
+      "item_k": "S88",
+      "stability": "稳定（4/4 种子）"
+    },
+    {
+      "case_type": "序贯不增益（层 3 代表）",
+      "item_j": "S46",
+      "item_k": "S28",
+      "stability": "稳定（4/4 种子为负）"
+    }
+  ],
+  "env": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "main_seed": 20261021,
+    "bootstrap_seed": 20261124,
+    "folds": 5,
+    "lr_C": 1.0,
+    "min_subgroup_n": 200,
+    "boot_pair": 500,
+    "boot_headline": 1000,
+    "perm_synergy": 500
+  }
+}

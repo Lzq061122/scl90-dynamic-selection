@@ -1,0 +1,78 @@
+{
+  "layer1_association": {
+    "n_records": 14371,
+    "mi_global_max": 0.25456998873396136,
+    "mi_global_max_pair": [
+      "S30",
+      "S31"
+    ],
+    "n_pairs_mi_ge_0.15": 82,
+    "group_median_mi": {
+      "G0": 0.003636286672075093,
+      "G3": 0.004695494295935991,
+      "G5": 0.02349232433939615,
+      "G6": 0.01111940752305264,
+      "G7": 0.044162763275621214
+    },
+    "focus_edges_bootstrapped": 130,
+    "n_boot_ci_excludes_0": 633
+  },
+  "layer2_joint_value": {
+    "n_candidate_pairs": 196,
+    "delta_auc_max": 0.09177644082681236,
+    "delta_auc_max_pair": "S30-S45",
+    "delta_auc_median_candidate": 0.06172453567168679,
+    "delta_auc_median_random": 0.04010219373555457,
+    "n_delta_ci_lo_gt0": 196,
+    "n_delta_seeds_all_positive": 196,
+    "synergy_max": -0.04282188673342835,
+    "n_synergy_excess_positive": 0,
+    "n_synergy_perm_p_lt_0.05": 0
+  },
+  "layer3_sequential": {
+    "j1": "S46",
+    "k_fixed": "S28",
+    "net_gain_by_seed": {
+      "20261021": -0.0018088160119539287,
+      "20261022": -0.00423149349656371,
+      "20261023": -0.0011595646608033583,
+      "20261024": -0.003792396855980651
+    },
+    "net_gain_mean": -0.002748067756325412,
+    "seeds_gain_positive": 0,
+    "seeds_ci_excludes_0": 0,
+    "oracle_gain_mean": 0.0031762415949038725,
+    "n_value_changers": 10
+  },
+  "layer4_redundancy": {
+    "rho_resp_max": 0.6414838606277495,
+    "n_pairs_literal_rule": 0,
+    "n_pairs_operational_rule": 10,
+    "n_clusters_operational": 5,
+    "n_clusters_mi_only": 5,
+    "panel_full_auc": 0.9428261220994499
+  },
+  "elapsed_sec": 232.4,
+  "env": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "main_seed": 20261021,
+    "bootstrap_seed": 20261124,
+    "folds": 5,
+    "lr_C": 1.0,
+    "min_subgroup_n": 200,
+    "boot_pair": 500,
+    "boot_headline": 1000,
+    "perm_synergy": 500
+  }
+}

@@ -1,0 +1,87 @@
+group,tier,dimension,comparison,metric,value,n_group_train,note
+G2,探索,seed_train_vs_full_sample,seed20261021,top10_overlap,7.0,54.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G2,探索,seed_train_vs_full_sample,seed20261022,top10_overlap,8.0,65.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G2,探索,seed_train_vs_full_sample,seed20261023,top10_overlap,8.0,60.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G2,探索,seed_train_vs_full_sample,seed20261024,top10_overlap,9.0,54.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G2,探索,seed_pairwise,20261021_vs_20261022,top10_overlap,8.0,58.0,jaccard=0.667
+G2,探索,seed_pairwise,20261021_vs_20261023,top10_overlap,6.0,58.0,jaccard=0.429
+G2,探索,seed_pairwise,20261021_vs_20261024,top10_overlap,8.0,58.0,jaccard=0.667
+G2,探索,seed_pairwise,20261022_vs_20261023,top10_overlap,8.0,58.0,jaccard=0.667
+G2,探索,seed_pairwise,20261022_vs_20261024,top10_overlap,8.0,58.0,jaccard=0.667
+G2,探索,seed_pairwise,20261023_vs_20261024,top10_overlap,7.0,58.0,jaccard=0.538
+G2,探索,seed_pairwise,mean_of_6_pairs,top10_overlap,7.5,58.0,min=6 max=8
+G2,探索,bootstrap_rank,1000_reps,mean_top10_replicate_rate,0.6982,58.25,点估计 top-10 每个题在 bootstrap 中进入 top-10 的平均比例（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G2,探索,bootstrap_rank,1000_reps,min_top10_replicate_rate,0.387,58.25,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G2,探索,bootstrap_rank,1000_reps,n_items_top10_rate_ge_0.5,9.0,58.25,bootstrap 复现率 ≥ 50% 的题目数（全 90 题中）（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G2,探索,bootstrap_rank,1000_reps,median_spearman_replicate_vs_point,0.925126558834424,58.25,每轮 bootstrap 排序与点估计排序的 Spearman 中位数（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G2,探索,bootstrap_rank,1000_reps,p05_spearman_replicate_vs_point,0.8855406017203767,58.25,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G3,推断,seed_train_vs_full_sample,seed20261021,top10_overlap,9.0,1975.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G3,推断,seed_train_vs_full_sample,seed20261022,top10_overlap,10.0,2013.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G3,推断,seed_train_vs_full_sample,seed20261023,top10_overlap,9.0,2003.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G3,推断,seed_train_vs_full_sample,seed20261024,top10_overlap,10.0,1965.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G3,推断,seed_pairwise,20261021_vs_20261022,top10_overlap,9.0,1989.0,jaccard=0.818
+G3,推断,seed_pairwise,20261021_vs_20261023,top10_overlap,9.0,1989.0,jaccard=0.818
+G3,推断,seed_pairwise,20261021_vs_20261024,top10_overlap,9.0,1989.0,jaccard=0.818
+G3,推断,seed_pairwise,20261022_vs_20261023,top10_overlap,9.0,1989.0,jaccard=0.818
+G3,推断,seed_pairwise,20261022_vs_20261024,top10_overlap,10.0,1989.0,jaccard=1.000
+G3,推断,seed_pairwise,20261023_vs_20261024,top10_overlap,9.0,1989.0,jaccard=0.818
+G3,推断,seed_pairwise,mean_of_6_pairs,top10_overlap,9.166666666666666,1989.0,min=9 max=10
+G3,推断,bootstrap_rank,1000_reps,mean_top10_replicate_rate,0.9389,1989.0,点估计 top-10 每个题在 bootstrap 中进入 top-10 的平均比例（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G3,推断,bootstrap_rank,1000_reps,min_top10_replicate_rate,0.417,1989.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G3,推断,bootstrap_rank,1000_reps,n_items_top10_rate_ge_0.5,9.0,1989.0,bootstrap 复现率 ≥ 50% 的题目数（全 90 题中）（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G3,推断,bootstrap_rank,1000_reps,median_spearman_replicate_vs_point,0.9962793760546569,1989.0,每轮 bootstrap 排序与点估计排序的 Spearman 中位数（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G3,推断,bootstrap_rank,1000_reps,p05_spearman_replicate_vs_point,0.9940725192410585,1989.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G5,推断,seed_train_vs_full_sample,seed20261021,top10_overlap,10.0,290.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G5,推断,seed_train_vs_full_sample,seed20261022,top10_overlap,9.0,283.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G5,推断,seed_train_vs_full_sample,seed20261023,top10_overlap,10.0,290.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G5,推断,seed_train_vs_full_sample,seed20261024,top10_overlap,9.0,293.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G5,推断,seed_pairwise,20261021_vs_20261022,top10_overlap,9.0,289.0,jaccard=0.818
+G5,推断,seed_pairwise,20261021_vs_20261023,top10_overlap,10.0,289.0,jaccard=1.000
+G5,推断,seed_pairwise,20261021_vs_20261024,top10_overlap,9.0,289.0,jaccard=0.818
+G5,推断,seed_pairwise,20261022_vs_20261023,top10_overlap,9.0,289.0,jaccard=0.818
+G5,推断,seed_pairwise,20261022_vs_20261024,top10_overlap,9.0,289.0,jaccard=0.818
+G5,推断,seed_pairwise,20261023_vs_20261024,top10_overlap,9.0,289.0,jaccard=0.818
+G5,推断,seed_pairwise,mean_of_6_pairs,top10_overlap,9.166666666666666,289.0,min=9 max=10
+G5,推断,bootstrap_rank,1000_reps,mean_top10_replicate_rate,0.8663000000000001,289.0,点估计 top-10 每个题在 bootstrap 中进入 top-10 的平均比例（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G5,推断,bootstrap_rank,1000_reps,min_top10_replicate_rate,0.596,289.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G5,推断,bootstrap_rank,1000_reps,n_items_top10_rate_ge_0.5,10.0,289.0,bootstrap 复现率 ≥ 50% 的题目数（全 90 题中）（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G5,推断,bootstrap_rank,1000_reps,median_spearman_replicate_vs_point,0.9878915092398237,289.0,每轮 bootstrap 排序与点估计排序的 Spearman 中位数（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G5,推断,bootstrap_rank,1000_reps,p05_spearman_replicate_vs_point,0.9827279087953243,289.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G6,推断,seed_train_vs_full_sample,seed20261021,top10_overlap,8.0,321.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G6,推断,seed_train_vs_full_sample,seed20261022,top10_overlap,10.0,323.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G6,推断,seed_train_vs_full_sample,seed20261023,top10_overlap,9.0,312.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G6,推断,seed_train_vs_full_sample,seed20261024,top10_overlap,9.0,335.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G6,推断,seed_pairwise,20261021_vs_20261022,top10_overlap,8.0,322.0,jaccard=0.667
+G6,推断,seed_pairwise,20261021_vs_20261023,top10_overlap,8.0,322.0,jaccard=0.667
+G6,推断,seed_pairwise,20261021_vs_20261024,top10_overlap,9.0,322.0,jaccard=0.818
+G6,推断,seed_pairwise,20261022_vs_20261023,top10_overlap,9.0,322.0,jaccard=0.818
+G6,推断,seed_pairwise,20261022_vs_20261024,top10_overlap,9.0,322.0,jaccard=0.818
+G6,推断,seed_pairwise,20261023_vs_20261024,top10_overlap,9.0,322.0,jaccard=0.818
+G6,推断,seed_pairwise,mean_of_6_pairs,top10_overlap,8.666666666666666,322.0,min=8 max=9
+G6,推断,bootstrap_rank,1000_reps,mean_top10_replicate_rate,0.8535999999999999,322.75,点估计 top-10 每个题在 bootstrap 中进入 top-10 的平均比例（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G6,推断,bootstrap_rank,1000_reps,min_top10_replicate_rate,0.394,322.75,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G6,推断,bootstrap_rank,1000_reps,n_items_top10_rate_ge_0.5,8.0,322.75,bootstrap 复现率 ≥ 50% 的题目数（全 90 题中）（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G6,推断,bootstrap_rank,1000_reps,median_spearman_replicate_vs_point,0.9838498580071613,322.75,每轮 bootstrap 排序与点估计排序的 Spearman 中位数（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G6,推断,bootstrap_rank,1000_reps,p05_spearman_replicate_vs_point,0.9748421615837344,322.75,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G7,推断,seed_train_vs_full_sample,seed20261021,top10_overlap,10.0,1772.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G7,推断,seed_train_vs_full_sample,seed20261022,top10_overlap,10.0,1728.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G7,推断,seed_train_vs_full_sample,seed20261023,top10_overlap,9.0,1747.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G7,推断,seed_train_vs_full_sample,seed20261024,top10_overlap,10.0,1765.0,各划分种子只用 train 重算排序，与全样本点估计排序比对
+G7,推断,seed_pairwise,20261021_vs_20261022,top10_overlap,10.0,1753.0,jaccard=1.000
+G7,推断,seed_pairwise,20261021_vs_20261023,top10_overlap,9.0,1753.0,jaccard=0.818
+G7,推断,seed_pairwise,20261021_vs_20261024,top10_overlap,10.0,1753.0,jaccard=1.000
+G7,推断,seed_pairwise,20261022_vs_20261023,top10_overlap,9.0,1753.0,jaccard=0.818
+G7,推断,seed_pairwise,20261022_vs_20261024,top10_overlap,10.0,1753.0,jaccard=1.000
+G7,推断,seed_pairwise,20261023_vs_20261024,top10_overlap,9.0,1753.0,jaccard=0.818
+G7,推断,seed_pairwise,mean_of_6_pairs,top10_overlap,9.5,1753.0,min=9 max=10
+G7,推断,bootstrap_rank,1000_reps,mean_top10_replicate_rate,0.9103,1753.0,点估计 top-10 每个题在 bootstrap 中进入 top-10 的平均比例（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G7,推断,bootstrap_rank,1000_reps,min_top10_replicate_rate,0.673,1753.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G7,推断,bootstrap_rank,1000_reps,n_items_top10_rate_ge_0.5,10.0,1753.0,bootstrap 复现率 ≥ 50% 的题目数（全 90 题中）（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G7,推断,bootstrap_rank,1000_reps,median_spearman_replicate_vs_point,0.9964933942462031,1753.0,每轮 bootstrap 排序与点估计排序的 Spearman 中位数（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G7,推断,bootstrap_rank,1000_reps,p05_spearman_replicate_vs_point,0.9933637897682842,1753.0,（n_group_train 列为该群体 4 种子 train 样本量的均值）
+G2,探索,tie_handling,top10,tie_from_stable_argsort,0.0,58.25,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=9.981e-04，boundary_tie=False，边界同值题数=1，可选组成数=1
+G3,推断,tie_handling,top10,tie_from_stable_argsort,0.0,1989.0,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=1.690e-03，boundary_tie=False，边界同值题数=1，可选组成数=1
+G5,推断,tie_handling,top10,tie_from_stable_argsort,0.0,289.0,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=3.135e-03，boundary_tie=False，边界同值题数=1，可选组成数=1
+G6,推断,tie_handling,top10,tie_from_stable_argsort,0.0,322.75,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=1.698e-03，boundary_tie=False，边界同值题数=1，可选组成数=1
+G7,推断,tie_handling,top10,tie_from_stable_argsort,0.0,1753.0,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=1.928e-03，boundary_tie=False，边界同值题数=1，可选组成数=1
+GLOBAL,全样本,tie_handling,top10,tie_from_stable_argsort,0.0,14371.0,tie-break=分数完全相等(<1e-12)时按题号升序(S1→S90)；top-10 内并列组=无；边界(第10/11名) gap=4.244e-03，boundary_tie=False，边界同值题数=1，可选组成数=1

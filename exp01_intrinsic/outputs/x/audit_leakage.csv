@@ -1,0 +1,13 @@
+check_id,group,expectation,measured,verdict,severity,evidence,note
+K1,ALL,任何脚本都不得把 test 用于拟合/选阈值,源码中出现 test 的行 26 处，其中与 split/拟合/预测相关 5 处；逐行核对 6 处：a:361/1063（计数与作图）、e:132/133/567/691/704（断言/日志/元数据）→ 均为「不使用」侧,可采信,info,scripts/*.py 全文扫描,A:361; E:132; E:133; E:567; E:691
+K2,B,形状模型的标准化必须在交叉拟合的训练折内完成，且折按 pattern_hash 分组,crossfit_shape_score 用 P[tr].mean/std（折内）+ group_folds(clusters)（按簇分折）→ 成立,可采信,info,scripts/b_profiles.py:221-238,
+K2b,B,其余 z-score/分位数统计是否用于全样本描述（非调参）,b_group_summary/b_item_profile 等为全样本描述统计（含 test），SUMMARY §5.6 已声明；未用于选模型,可采信,info,"scripts/b_profiles.py:391-402,554-605; outputs/b/SUMMARY.md §5.6",
+K3,D,L2 ΔAUC 必须在 train 上拟合、val 上评估,"crossfit_val(Xtr, ytr, Xva, cols, seed) 唯一入口；val 只前向预测 → 成立",可采信,info,scripts/d_l2_synergy.py:150-157; d_common.py:160-170,
+K3b,D,train 内 5 折交叉拟合是否按 pattern_hash 分组,d_common.crossfit_val / cv_auc_train 用 sklearn StratifiedKFold(shuffle=True)，**折内不按 pattern_hash 分组**：train 内 726 条全零重复答卷可同时落入拟合折与预测折,需修正,minor,"scripts/d_common.py:165,177",影响仅限 train 内 CV 量（伙伴扫描 1780 对、固定题序选择），对 val 上报的 AUC 无污染（val 与 train 无共享模式）。建议改 GroupKFold(pattern_hash)。
+K4,ALL,所有 CI 都按 pattern_hash 聚类重抽样,A:有聚类 bootstrap; B:有聚类 bootstrap; C:有聚类 bootstrap; D:有聚类 bootstrap; E:有聚类 bootstrap,可采信,info,scripts/*.py 源码 + 各组 SUMMARY 声明,
+K5,E,e_leakage_checks.json 的 15 项自检必须「有可能失败」,no_total_or_label_in_features 是**真空检验**：它把 y/total 打乱后赋给丢弃变量 `_`，随后仍对**未改动的 Z** 重算特征，故 f_before == f_after 恒成立,需修正,major,"scripts/e_probe.py:666-671; outputs/e/SUMMARY.md:7,100",结论（特征只由 Z 派生）在代码层面仍成立（onehot_features 签名只收 Z），但该条不能作为证据；「15/15 全通过」应改述为 14 项有效 + 1 项结构性质。修法：删除该条或改成对特征函数签名的静态断言 + 只在 Z 上做不变量检验。
+K6,E,风险层规则基线只能用 train 标签估计（val 标签只能进「上界」）,decile_rule_top1 用 P̂_train(g|Dk)；decile_only_optimum_val 显式标注为 val 事后最优上界，且 SUMMARY §3 明确区分「增量vs规则」与「增量vs最优」,可采信,info,scripts/e_probe.py（层规则构造）+ outputs/e/SUMMARY.md §3,
+K7,E,未答=NaN 与已答 0 分必须严格可区分,one-hot 编码 NaN→列0、分数 v→列 v+1（0 分→列1），列集不重叠；build_state 断言 未答位置 NaN / 已答位置等于原值 / 未答数=90−K,可采信,info,src/exp01_probe.py:49-123; e_leakage_checks.json 前 4 项,
+K8,C,逐题 FDR 的 p 值应来自考虑聚类的检验,q 值由记录级 Mann–Whitney p 计算，未按 pattern_hash 聚类 → 偏乐观；SUMMARY §2/§7.4 已两次声明，主证据用聚类 bootstrap CI,可采信,minor,"outputs/c/SUMMARY.md:71,119",同组内 90 题检验，重复模式会使 p 偏小；因为 90/90 全部 q<0.05，该乐观性不改变「有信号」的方向，但不得引用 q 的具体数值做强度解释。
+K9,A,全样本描述性统计可含 test，但不得用于选方法,A 全部为分组描述与规则算术（无模型、无阈值选择），且 SUMMARY §10.4 声明 test 只由 Lead 一次性确认,可采信,info,outputs/a/SUMMARY.md:125,
+K10,ALL,不得把 total/pst/group/y 当作特征预测自身,"B 的 shape 特征为 x/total（x 的纯函数，非外部信息）；E 的 one-hot 只由 (题号,分数,掩码) 生成；D/C 无特征概念（描述统计）；未发现以 total/pst 直接作特征预测 group 的实现",可采信,info,b_profiles.py:221-238; exp01_probe.py:111-123,

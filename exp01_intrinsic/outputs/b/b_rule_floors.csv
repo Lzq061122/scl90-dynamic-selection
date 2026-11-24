@@ -1,0 +1,7 @@
+group,n,rule_c1,rule_c2,rule_c3,implied_min_total,implied_max_total,implied_min_pst,implied_max_pst,implied_min_nonzero_rate,implied_min_total_if_pst_floor,obs_total_min,obs_total_max,obs_pst_min,obs_pst_max,obs_nonzero_rate_min,obs_nonzero_rate_mean,share_at_c3_floor,rule_satisfied_share
+G0,8069,False,False,False,0,69,0,43,0.0,0,0,58,0,43,0.0,0.13576100576968095,,1.0
+G2,84,False,True,False,0,69,44,90,0.4888888888888889,44,44,68,44,68,0.4888888888888889,0.5582010582010581,,1.0
+G3,2839,False,False,True,0,69,0,43,0.0,0,11,69,5,43,0.05555555555555555,0.3186294078509648,1.0,1.0
+G5,409,True,False,True,70,360,0,43,0.0,0,70,135,19,43,0.2111111111111111,0.4224938875305624,1.0,1.0
+G6,471,False,True,True,0,69,44,90,0.4888888888888889,44,46,69,44,67,0.4888888888888889,0.548478414720453,1.0,1.0
+G7,2499,True,True,True,70,360,44,90,0.4888888888888889,44,70,360,44,90,0.4888888888888889,0.7112578364679205,1.0,1.0

@@ -1,0 +1,44 @@
+{
+  "experiment": "EXP-01B",
+  "generated_at": "2026-11-24 15:17:34",
+  "python": "3.14.7",
+  "numpy": "2.5.2",
+  "pandas": "3.0.6",
+  "scipy": "1.18.1",
+  "sklearn": "1.9.1",
+  "matplotlib": "3.11.2",
+  "primary_seed": 20261021,
+  "seeds": [
+    20261021,
+    20261022,
+    20261023,
+    20261024
+  ],
+  "n_boot": {
+    "ordinal": 1000,
+    "strat": 400,
+    "cont": 300,
+    "agg": 400
+  },
+  "bootstrap_seed": 20261124,
+  "strat": {
+    "total_width": 10,
+    "pst_width": 5,
+    "min_n_per_side": 10
+  },
+  "shape_model": {
+    "C": 1.0,
+    "folds": 5,
+    "features": "x/total, z-score"
+  },
+  "group_counts": {
+    "G0": 8069,
+    "G2": 84,
+    "G3": 2839,
+    "G5": 409,
+    "G6": 471,
+    "G7": 2499
+  },
+  "delta_check_max_abs_diff": 0.0,
+  "runtime_sec": 81.1
+}

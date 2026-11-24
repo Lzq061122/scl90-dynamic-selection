@@ -1,0 +1,104 @@
+{
+  "script": "scripts/c_item_value.py",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.2",
+  "pandas": "3.0.6",
+  "scipy": "1.18.1",
+  "data_rows": 14371,
+  "n_clusters": 13280,
+  "group_counts": {
+    "G0": 8069,
+    "G1": 0,
+    "G2": 84,
+    "G3": 2839,
+    "G4": 0,
+    "G5": 409,
+    "G6": 471,
+    "G7": 2499
+  },
+  "split_seed": 20261021,
+  "seeds": [
+    20261021,
+    20261022,
+    20261023,
+    20261024
+  ],
+  "bootstrap_reps": 1000,
+  "bootstrap_seed": 20261124,
+  "bootstrap_validation": {
+    "checked_item": 46,
+    "n_boot_checked": 200,
+    "max_abs_diff_vs_replay": 2.9776156984517854e-08,
+    "auc_vs_stats_auc_score_max_abs_diff": 0.0,
+    "note": "同一 RNG 序列下两次实现逐位一致；auc_from_flat 与 stats.auc_score 并列处理一致。"
+  },
+  "rules": {
+    "specialist_stable_boot_rate": 0.5,
+    "specialist_stable_seed_count": 3,
+    "coverage_adequate": 0.5,
+    "diverge_spearman": 0.95,
+    "diverge_jaccard": 0.5,
+    "stable_top10_overlap": 8,
+    "stable_boot_mean_rate": 0.6,
+    "global_bottom_quantile": 0.5,
+    "sensitivity_global_rank_cut": 30
+  },
+  "mi_vs_auc": {
+    "spearman": 0.8393217269621762,
+    "kendall": 0.6449438202247192,
+    "top10_overlap": 6,
+    "top10_jaccard": 0.42857142857142855
+  },
+  "mi_vs_max_group_auc": {
+    "spearman": 0.9529159978598181,
+    "kendall": 0.8157303370786517,
+    "top10_overlap": 9,
+    "top10_jaccard": 0.8181818181818182
+  },
+  "coverage_at_k": {
+    "10": {
+      "G2": 0.3,
+      "G3": 0.8,
+      "G5": 0.9,
+      "G6": 0.7,
+      "G7": 0.6
+    },
+    "20": {
+      "G2": 0.6,
+      "G3": 1.0,
+      "G5": 1.0,
+      "G6": 1.0,
+      "G7": 0.9
+    },
+    "30": {
+      "G2": 0.8,
+      "G3": 1.0,
+      "G5": 1.0,
+      "G6": 1.0,
+      "G7": 1.0
+    }
+  },
+  "verdicts": {
+    "q1_specialist": "证据不足",
+    "q2_coverage": "支持",
+    "q3_divergence": "支持",
+    "q4_stability": "支持"
+  },
+  "n_specialist_rows": 1,
+  "n_specialist_stable_inference": 0,
+  "n_specialist_sensitivity_rows": 1,
+  "global_top10_items": [
+    46,
+    55,
+    28,
+    57,
+    41,
+    11,
+    9,
+    31,
+    61,
+    3
+  ],
+  "note_runtime": "运行耗时只打印到 stdout、不写进本文件，以保证同参数重跑时本文件逐位一致。"
+}

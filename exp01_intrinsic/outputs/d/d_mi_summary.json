@@ -1,0 +1,474 @@
+{
+  "n_records": 14371,
+  "n_pairs": 4005,
+  "pattern_clusters": 13280,
+  "mi_global_max": 0.25456998873396136,
+  "mi_global_max_pair": [
+    "S30",
+    "S31"
+  ],
+  "mi_global_median": 0.057139845715647224,
+  "mi_global_p95": 0.12330300128115451,
+  "n_pairs_mi_ge_0.15": 82,
+  "n_pairs_mi_ge_0.30": 0,
+  "group_n": {
+    "G0": 8069,
+    "G3": 2839,
+    "G5": 409,
+    "G6": 471,
+    "G7": 2499
+  },
+  "group_median_mi": {
+    "G0": 0.003636286672075093,
+    "G3": 0.004695494295935991,
+    "G5": 0.02349232433939615,
+    "G6": 0.01111940752305264,
+    "G7": 0.044162763275621214
+  },
+  "group_max_mi": {
+    "G0": 0.07889208530607095,
+    "G3": 0.11881363950385551,
+    "G5": 0.17691436392168655,
+    "G6": 0.09292931604858526,
+    "G7": 0.26409864529018673
+  },
+  "focus_edges_bootstrapped": 130,
+  "boot_reps": 500,
+  "n_boot_ci_excludes_0": 633,
+  "n_boot_q_below_0.05": 632,
+  "top_edge_table": [
+    {
+      "item_j_id": "S30",
+      "item_k_id": "S31",
+      "factor_j": "depression",
+      "factor_k": "depression",
+      "mi_global": 0.25456998873396136
+    },
+    {
+      "item_j_id": "S54",
+      "item_k_id": "S79",
+      "factor_j": "depression",
+      "factor_k": "depression",
+      "mi_global": 0.25394301139301706
+    },
+    {
+      "item_j_id": "S29",
+      "item_k_id": "S30",
+      "factor_j": "depression",
+      "factor_k": "depression",
+      "mi_global": 0.23727849630797848
+    },
+    {
+      "item_j_id": "S29",
+      "item_k_id": "S77",
+      "factor_j": "depression",
+      "factor_k": "Psychotic",
+      "mi_global": 0.21220985493326236
+    },
+    {
+      "item_j_id": "S28",
+      "item_k_id": "S31",
+      "factor_j": "obsessive",
+      "factor_k": "depression",
+      "mi_global": 0.21150315154892146
+    },
+    {
+      "item_j_id": "S28",
+      "item_k_id": "S41",
+      "factor_j": "obsessive",
+      "factor_k": "relationship",
+      "mi_global": 0.20757116508178505
+    },
+    {
+      "item_j_id": "S41",
+      "item_k_id": "S79",
+      "factor_j": "relationship",
+      "factor_k": "depression",
+      "mi_global": 0.2071832132483551
+    },
+    {
+      "item_j_id": "S36",
+      "item_k_id": "S37",
+      "factor_j": "relationship",
+      "factor_k": "relationship",
+      "mi_global": 0.20184876700830273
+    },
+    {
+      "item_j_id": "S57",
+      "item_k_id": "S61",
+      "factor_j": "anxiety",
+      "factor_k": "relationship",
+      "mi_global": 0.2010921396689887
+    },
+    {
+      "item_j_id": "S28",
+      "item_k_id": "S71",
+      "factor_j": "obsessive",
+      "factor_k": "depression",
+      "mi_global": 0.19895273347641962
+    },
+    {
+      "item_j_id": "S26",
+      "item_k_id": "S31",
+      "factor_j": "depression",
+      "factor_k": "depression",
+      "mi_global": 0.19752505639715764
+    },
+    {
+      "item_j_id": "S41",
+      "item_k_id": "S54",
+      "factor_j": "relationship",
+      "factor_k": "depression",
+      "mi_global": 0.19582339730979934
+    },
+    {
+      "item_j_id": "S2",
+      "item_k_id": "S3",
+      "factor_j": "anxiety",
+      "factor_k": "obsessive",
+      "mi_global": 0.19347878572950256
+    },
+    {
+      "item_j_id": "S50",
+      "item_k_id": "S57",
+      "factor_j": "Terrorism",
+      "factor_k": "anxiety",
+      "mi_global": 0.1931777762793678
+    },
+    {
+      "item_j_id": "S2",
+      "item_k_id": "S31",
+      "factor_j": "anxiety",
+      "factor_k": "depression",
+      "mi_global": 0.18976537204753902
+    }
+  ],
+  "per_group_top_diff_booted": [
+    {
+      "group": "G0",
+      "item_j": "S30",
+      "item_k": "S31",
+      "mi_global": 0.25456998873396136,
+      "mi_group": 0.036509928397050126,
+      "diff": -0.21806006033691122,
+      "diff_lo": -0.23016347242358703,
+      "diff_hi": -0.20624648918915417,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G0",
+      "item_j": "S54",
+      "item_k": "S79",
+      "mi_global": 0.25394301139301706,
+      "mi_group": 0.0475870839238995,
+      "diff": -0.20635592746911757,
+      "diff_lo": -0.21952063032289054,
+      "diff_hi": -0.19393754670514934,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_global_mi"
+    },
+    {
+      "group": "G6",
+      "item_j": "S30",
+      "item_k": "S31",
+      "mi_global": 0.25456998873396136,
+      "mi_group": 0.07054684642457308,
+      "diff": -0.18402314230938827,
+      "diff_lo": -0.2131829832842847,
+      "diff_hi": -0.13682846507699584,
+      "q_bh": 0.0020758483033932133,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G3",
+      "item_j": "S30",
+      "item_k": "S31",
+      "mi_global": 0.25456998873396136,
+      "mi_group": 0.07193267493493676,
+      "diff": -0.1826373137990246,
+      "diff_lo": -0.19605317472499964,
+      "diff_hi": -0.16575109000521718,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G6",
+      "item_j": "S31",
+      "item_k": "S57",
+      "mi_global": 0.18820757133842358,
+      "mi_group": 0.006887304003807948,
+      "diff": -0.18132026733461565,
+      "diff_lo": -0.19052297083799893,
+      "diff_hi": -0.1483585146756282,
+      "q_bh": 0.0020758483033932133,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G6+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G6",
+      "item_j": "S26",
+      "item_k": "S31",
+      "mi_global": 0.19752505639715764,
+      "mi_group": 0.016246816092329263,
+      "diff": -0.1812782403048284,
+      "diff_lo": -0.1940799430480961,
+      "diff_hi": -0.1513508525105332,
+      "q_bh": 0.0020758483033932133,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G0",
+      "item_j": "S36",
+      "item_k": "S37",
+      "mi_global": 0.20184876700830273,
+      "mi_group": 0.026479893263754363,
+      "diff": -0.17536887374454838,
+      "diff_lo": -0.18669380828947746,
+      "diff_hi": -0.1645509649508768,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_global_mi"
+    },
+    {
+      "group": "G3",
+      "item_j": "S28",
+      "item_k": "S31",
+      "mi_global": 0.21150315154892146,
+      "mi_group": 0.03726233455158589,
+      "diff": -0.17424081699733557,
+      "diff_lo": -0.18913592862256234,
+      "diff_hi": -0.15540060270655215,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G0",
+      "item_j": "S29",
+      "item_k": "S30",
+      "mi_global": 0.23727849630797848,
+      "mi_group": 0.06322475903412401,
+      "diff": -0.17405373727385448,
+      "diff_lo": -0.18647788623711328,
+      "diff_hi": -0.1612979360153204,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G6",
+      "item_j": "S29",
+      "item_k": "S30",
+      "mi_global": 0.23727849630797848,
+      "mi_group": 0.063790169930351,
+      "diff": -0.17348832637762748,
+      "diff_lo": -0.19937541194591002,
+      "diff_hi": -0.1278452960822835,
+      "q_bh": 0.0020758483033932133,
+      "selection": "top_abs_diff_G0+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G6",
+      "item_j": "S29",
+      "item_k": "S77",
+      "mi_global": 0.21220985493326236,
+      "mi_group": 0.039379821295264836,
+      "diff": -0.17283003363799754,
+      "diff_lo": -0.1935527161310474,
+      "diff_hi": -0.12841689347585744,
+      "q_bh": 0.0020758483033932133,
+      "selection": "top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G0",
+      "item_j": "S28",
+      "item_k": "S71",
+      "mi_global": 0.19895273347641962,
+      "mi_group": 0.026235136256265185,
+      "diff": -0.17271759722015442,
+      "diff_lo": -0.18249434439866954,
+      "diff_hi": -0.16200700716118793,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G3",
+      "item_j": "S26",
+      "item_k": "S31",
+      "mi_global": 0.19752505639715764,
+      "mi_group": 0.03317464307079259,
+      "diff": -0.16435041332636505,
+      "diff_lo": -0.17630787688891636,
+      "diff_hi": -0.1496228323915412,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G0+top_abs_diff_G3+top_abs_diff_G6+top_global_mi"
+    },
+    {
+      "group": "G3",
+      "item_j": "S31",
+      "item_k": "S57",
+      "mi_global": 0.18820757133842358,
+      "mi_group": 0.02524545267976282,
+      "diff": -0.16296211865866075,
+      "diff_lo": -0.17760447625455497,
+      "diff_hi": -0.14502179425482312,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G6+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G5",
+      "item_j": "S55",
+      "item_k": "S57",
+      "mi_global": 0.18551985617111771,
+      "mi_group": 0.02368971791410429,
+      "diff": -0.16183013825701342,
+      "diff_lo": -0.17330121843876717,
+      "diff_hi": -0.1096995816888129,
+      "q_bh": 0.0025948103792415166,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G3",
+      "item_j": "S55",
+      "item_k": "S57",
+      "mi_global": 0.18551985617111771,
+      "mi_group": 0.026490435916796458,
+      "diff": -0.15902942025432126,
+      "diff_lo": -0.17935151340869834,
+      "diff_hi": -0.13708921676414182,
+      "q_bh": 0.001996007984031936,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G5",
+      "item_j": "S28",
+      "item_k": "S41",
+      "mi_global": 0.20757116508178505,
+      "mi_group": 0.05060616585748913,
+      "diff": -0.1569649992242959,
+      "diff_lo": -0.17375627763051502,
+      "diff_hi": -0.09070069909975968,
+      "q_bh": 0.0025948103792415166,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G6+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G5",
+      "item_j": "S57",
+      "item_k": "S61",
+      "mi_global": 0.2010921396689887,
+      "mi_group": 0.04526464403599176,
+      "diff": -0.15582749563299694,
+      "diff_lo": -0.17331450886186464,
+      "diff_hi": -0.09611749134291438,
+      "q_bh": 0.0025948103792415166,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G5",
+      "item_j": "S31",
+      "item_k": "S57",
+      "mi_global": 0.18820757133842358,
+      "mi_group": 0.03680959476525125,
+      "diff": -0.15139797657317233,
+      "diff_lo": -0.16259127813205757,
+      "diff_hi": -0.0967024049861012,
+      "q_bh": 0.0025948103792415166,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G6+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G5",
+      "item_j": "S31",
+      "item_k": "S41",
+      "mi_global": 0.18340375888615823,
+      "mi_group": 0.03514003851373713,
+      "diff": -0.1482637203724211,
+      "diff_lo": -0.15757646879789025,
+      "diff_hi": -0.08966770675793229,
+      "q_bh": 0.0025948103792415166,
+      "selection": "top_abs_diff_G5+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G7",
+      "item_j": "S50",
+      "item_k": "S57",
+      "mi_global": 0.1931777762793678,
+      "mi_group": 0.10956664935457952,
+      "diff": -0.08361112692478828,
+      "diff_lo": -0.10176277412992188,
+      "diff_hi": -0.058617480052818936,
+      "q_bh": 0.0023376670083256907,
+      "selection": "top_abs_diff_G6+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G7",
+      "item_j": "S31",
+      "item_k": "S57",
+      "mi_global": 0.18820757133842358,
+      "mi_group": 0.10835610117508665,
+      "diff": -0.07985147016333694,
+      "diff_lo": -0.0976685540816162,
+      "diff_hi": -0.05300416340921355,
+      "q_bh": 0.0023376670083256907,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G6+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G7",
+      "item_j": "S46",
+      "item_k": "S61",
+      "mi_global": 0.1553647812447462,
+      "mi_group": 0.0768287912493225,
+      "diff": -0.0785359899954237,
+      "diff_lo": -0.10412643012424215,
+      "diff_hi": -0.04755754426307133,
+      "q_bh": 0.0023376670083256907,
+      "selection": "top_abs_diff_G7+top_auc_pool"
+    },
+    {
+      "group": "G7",
+      "item_j": "S57",
+      "item_k": "S61",
+      "mi_global": 0.2010921396689887,
+      "mi_group": 0.12491131582218992,
+      "diff": -0.07618082384679878,
+      "diff_lo": -0.09902853342417815,
+      "diff_hi": -0.04690118135585109,
+      "q_bh": 0.0023376670083256907,
+      "selection": "top_abs_diff_G3+top_abs_diff_G5+top_abs_diff_G7+top_auc_pool+top_global_mi"
+    },
+    {
+      "group": "G7",
+      "item_j": "S63",
+      "item_k": "S67",
+      "mi_global": 0.1544947983846797,
+      "mi_group": 0.2301555599110482,
+      "diff": 0.0756607615263685,
+      "diff_lo": 0.05883171934520122,
+      "diff_hi": 0.10076844622591513,
+      "q_bh": 0.0023376670083256907,
+      "selection": "top_abs_diff_G7"
+    }
+  ],
+  "env": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "main_seed": 20261021,
+    "bootstrap_seed": 20261124,
+    "folds": 5,
+    "fold_modes": {
+      "group": "StratifiedGroupKFold(pattern_hash)",
+      "record": "StratifiedKFold(record)"
+    },
+    "lr_C": 1.0,
+    "min_subgroup_n": 200,
+    "boot_pair": 500,
+    "boot_headline": 1000,
+    "perm_synergy": 500
+  }
+}

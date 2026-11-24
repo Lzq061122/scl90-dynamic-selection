@@ -1,0 +1,40 @@
+check_id,group,quantity,claimed,recomputed,diff,abs_diff,tolerance,verdict,within_tolerance,claimed_from,method,note
+A-G3,A,G3 n 与 share_of_all,"(2839, 0.197551)","(2839, 0.197551)",,,1e-06,可采信,True,a_group_distribution.csv,由 S1..S90 重算 C1/C2/C3 → 位映射 → 计数,
+A-G2,A,G2 n 与 share_of_all,"(84, 0.005845)","(84, 0.005845)",,,1e-06,可采信,True,a_group_distribution.csv,由 S1..S90 重算 C1/C2/C3 → 位映射 → 计数,
+A-G7,A,G7 n 与 share_of_all,"(2499, 0.173892)","(2499, 0.173892)",,,1e-06,可采信,True,a_group_distribution.csv,由 S1..S90 重算 C1/C2/C3 → 位映射 → 计数,
+A-G0,A,G0 n 与 share_of_all,"(8069, 0.561478)","(8069, 0.561478)",,,1e-06,可采信,True,a_group_distribution.csv,由 S1..S90 重算 C1/C2/C3 → 位映射 → 计数,
+A-phi,A,"φ(C1,C3) 与边际上界 φ_max（SUMMARY 0.577 / 0.5767）",0.577,0.5767,-0.00029999999999996696,0.00029999999999996696,0.0005,可采信,True,outputs/a/SUMMARY.md §3,"重算 φ=0.576742；φ_max=0.576742（上界公式 (min(p1,p3)-p1p3)/√…）",φ_max 重算 0.5767；φ_max 相对 SUMMARY 0.5767 差 0.00004
+A-imp,A,P(C3|C1) 与反例数（SUMMARY 1.0000 / 0 反例）,"(1.0, 0)","(1.0, 0)",,,0.0,可采信,True,outputs/a/SUMMARY.md §3,"C1=2908, C1∧C3=2908",C1 完全蕴含于 C3 的复算
+A-bnd1,A,边界带符号：阳性 >0 / =0，阴性 =0（SUMMARY 5413 / 889 / 8）,"(5413, 889, 8)","(5413, 889, 8)",,,0.0,可采信,True,outputs/a/SUMMARY.md §6,重算带符号 dist_to_boundary,阴性 =0 者应全部为 pst==43
+A-bnd2,A,阳性中 total<70 占比（SUMMARY 53.86%）,0.5386,0.5386,0.0,0.0,0.0005,可采信,True,outputs/a/SUMMARY.md §6,3394/6302,
+A-bnd3,A,总分裕度与 dist_to_boundary 的秩相关（SUMMARY 0.517）,0.517,0.517,0.0,0.0,0.002,可采信,True,outputs/a/SUMMARY.md §6,"Spearman(total-70, dist) on positives",
+A-argmax,A,obsessive 占 argmax 比例（全体 C3 58.6% / G3 内 71.5%）,"(0.586, 0.715)","(0.586, 0.715)",,,0.001,可采信,True,outputs/a/SUMMARY.md §5,argmax(max 因子均分) 按 C3 群体/G3 统计,重算精确值 = 0.5857 / 0.7154
+A-trig,A,G3「仅 1 个因子≥1」=67.5%、G7「≥3 个」=96.0%（SUMMARY §5 表）,"(0.675, 0.96)","(0.675, 0.96)",,,0.001,可采信,True,outputs/a/SUMMARY.md §5 与 a_c3_factor_trigger.csv,读 n_factors_ge1_collapsed 行（1 个 / ≥3 个）,
+B-1,B,G3 vs G0 的逐题 median|Cliff's delta|（SUMMARY 0.168）,0.168,0.168,0.0,0.0,0.002,可采信,True,outputs/b/SUMMARY.md §1,90 题逐题 AUC(G3 vs G0) → delta=2AUC-1 → 取 |delta| 中位数,
+B-2,B,G0 实测 total 最大值（SUMMARY「最大仅 58」）,58,58,0.0,0.0,0.0,可采信,True,outputs/b/SUMMARY.md §3,直接重算；同时核 CSV total_max 列,CSV total_max=58
+B-3G5,B,G5 实测 total 最小值（SUMMARY「恰为 70」）,70,70,0.0,0.0,0.0,可采信,True,outputs/b/SUMMARY.md §3,C1 下限的结构性后果,
+B-3G7,B,G7 实测 total 最小值（SUMMARY「恰为 70」）,70,70,0.0,0.0,0.0,可采信,True,outputs/b/SUMMARY.md §3,C1 下限的结构性后果,
+B-4,B,G2/G6/G7 最小非零率（SUMMARY「恰为 0.4889」= 44/90）,0.4889,0.4889,0.0,0.0,0.0001,可采信,True,outputs/b/SUMMARY.md §3,C2 ⇒ pst>43 ⇒ 非零率 ≥44/90 的结构性下限,
+B-5,B,G0 total 均值（SUMMARY 15.4）,15.4,15.4,0.0,0.0,0.05,可采信,True,outputs/b/SUMMARY.md §2,b_group_summary.csv total_mean 对照,
+B-6,B,5 个阳性群体 ×90 题中「q<0.05 且 CI 不含 0」的格数（SUMMARY 450/450）,"(450, 450)","(450, 450)",,,0.0,可采信,True,outputs/b/SUMMARY.md §2 与 b_item_profile.csv,读表统计，不重新拟合,
+B-7,B,「与 G0 的严重度控制不可识别」是否为结构性必然（SUMMARY §1 表 0% 支撑）,"(43, 44, 58, 70)","(43, 44, 58, 70)",,,0.0,可采信,True,outputs/b/SUMMARY.md §1/§5.3 与 b_joint_support.csv,G0 pst≤43（C2 要求>43）⇒ G2 的 pst 匹配必然 0 支撑；G0 total≤58（C1 要求≥70）⇒ G5/G7 的 total 匹配必然 0 支撑,这三点是规则算术，不依赖抽样；B 组把它们表述为『不可识别』而非『差异消失』是正确的
+C-1,C,S46 全局 AUC（SUMMARY 0.831）,0.831,0.831,0.0,0.0,0.001,可采信,True,outputs/c/SUMMARY.md §2,"记录级 AUC(item score, R0 阳性)",CSV c_item_auc_global=0.830668；重算=0.830668
+C-2,C,全局 AUC top-10 题目集合（CSV vs 重算）,"[3, 9, 11, 28, 31, 41, 46, 55, 57, 61]","[np.int64(3), np.int64(9), np.int64(11), np.int64(28), np.int64(31), np.int64(41), np.int64(46), np.int64(55), np.int64(57), np.int64(61)]",,,0.0,可采信,True,c_item_auc_global.rank_auc,逐题 AUC 独立重算后取 top-10,
+C-3,C,S33 在 G2 内的 AUC（SUMMARY 0.824）,0.824,0.824,0.0,0.0,0.001,可采信,True,outputs/c/SUMMARY.md §1,"AUC(S33, G2 vs G0) 重算",CSV=0.824440；ΔAUC 列=+0.1424
+C-4,C,G3 内 top-10 题目集合重合数（CSV vs 重算）,10,10,0.0,0.0,0.0,可采信,True,"c_rank_by_group (G3, rank<=10)","AUC(item, G3 vs G0) 重算后取 top-10","重算 top10=[np.int64(3), np.int64(9), np.int64(10), np.int64(11), np.int64(28), np.int64(41), np.int64(45), np.int64(46), np.int64(55), np.int64(57)]；CSV top10=[3, 9, 10, 11, 28, 41, 45, 46, 55, 57]"
+C-5,C,K=10 时推断级群体的覆盖区间（SUMMARY 0.6–0.9）,"(0.6, 0.9)","(0.6, 0.9)",,,1e-09,可采信,True,outputs/c/SUMMARY.md §1(Q2) 与 c_coverage.csv,coverage=组内 top-10 落入全局 top-K 的比例,"逐群体：{'G3': 0.8, 'G5': 0.9, 'G6': 0.7, 'G7': 0.6}"
+D-1,D,全局 MI 最大（SUMMARY 0.2546，S30–S31）,0.2546,0.2546,0.0,0.0,0.0001,可采信,True,outputs/d/SUMMARY.md §2,独立重算 90×90 MI；最大边 S30–S31,最大边重算 = S30–S31
+D-2,D,全局 MI 中位数（SUMMARY 0.0571）,0.0571,0.0571,0.0,0.0,0.0001,可采信,True,outputs/d/SUMMARY.md §2,上三角 4005 条边独立重算,
+D-3,D,MI ≥ 0.15 的题目对数（SUMMARY 82）,82,82,0.0,0.0,0.0,可采信,True,outputs/d/SUMMARY.md §2,同一 MI 矩阵计数,
+D-4,D,群体内 MI 中位数 G0/G3/G5/G6/G7（SUMMARY 0.0036/0.0047/0.0235/0.0111/0.0442）,"[0.0036, 0.0047, 0.0235, 0.0111, 0.0442]","[0.0036, 0.0047, 0.0235, 0.0111, 0.0442]",,,0.001,可采信,True,outputs/d/SUMMARY.md §2,各群体内 4005 对 MI 的中位数独立重算,
+D-5,D,候选池 ΔAUC 最大（SUMMARY +0.0918，S30–S45）,0.0918,0.0918,0.0,0.0,0.0001,可采信,True,outputs/d/SUMMARY.md §3,"delta_auc 应等于 auc_joint − max(auc_j,auc_k)",top 行 = S30–S45；|delta−(joint−max_single)| 最大 9.71e-17；候选池 n=196、控制组 n=20
+D-5b,D,随机对照组的 ΔAUC 最大值应高于候选池最大值（SUMMARY +0.1055 > +0.0918）,0.1055,0.1055,0.0,0.0,0.0001,可采信,True,outputs/d/SUMMARY.md §3（「随机对照 20 对同样全正」）,对照组 delta_auc 最大值,候选池中位 0.0617 vs 对照中位 0.0401
+D-5c,D,d_pair_synergy 的 delta_auc 恒等式残差,0.0,9.71445146547012e-17,9.71445146547012e-17,9.71445146547012e-17,1e-09,可采信,True,d_pair_synergy.csv,对所有 216 行核 delta_auc = auc_joint − auc_max_single,
+D-6,D,L3 净增益 4 个种子（SUMMARY −0.0018/−0.0042/−0.0012/−0.0038）,"[-0.0018, -0.0042, -0.0012, -0.0038]","[-0.0018, -0.0042, -0.0012, -0.0038]",,,0.0001,可采信,True,outputs/d/SUMMARY.md §4,d_sequential_gain.net_gain 逐行读取,4/4 为负
+E-1,E,logit/random AUC K=5（SUMMARY 0.853）,0.853,0.853,0.0,0.0,0.001,可采信,True,outputs/e/SUMMARY.md §1,e_overall_performance.csv 单元格,
+E-2,E,logit/random AUC K=40（SUMMARY 0.970）,0.97,0.97,0.0,0.0,0.001,可采信,True,outputs/e/SUMMARY.md §1,e_overall_performance.csv 单元格,
+E-3,E,logit 全 90 题 AUC（SUMMARY 0.985）,0.985,0.985,0.0,0.0,0.001,可采信,True,outputs/e/SUMMARY.md §1,order=='full' 行,
+E-4,E,G3 one-vs-rest AUC K=5（SUMMARY 0.819）,0.819,0.819,0.0,0.0,0.001,可采信,True,outputs/e/SUMMARY.md §2,e_group_performance.csv（metric=ovr_auc）单元格,
+E-7,E,多分类 top-1 准确率（SUMMARY K=5 0.335 / K=90 0.401）,"(0.335, 0.401)","(0.335, 0.401)",,,0.001,可采信,True,outputs/e/SUMMARY.md §2,"e_group_performance.csv（metric=top1_all, group=__overall__；K=90 取 order=full 行）",
+E-5,E,独立复现：固定高价值序 K=5 AUC（SUMMARY 0.940）,0.94,0.94,0.0,0.0,0.01,可采信,True,outputs/e/SUMMARY.md §1,自实现 541 维 one-hot + 掩码训练块(draws=5) + logit(C=0.5)，train 拟合/val 评估,容差 ±0.01：自实现 RNG 流与 E 不同，不追求逐位一致
+E-6,E,独立复现：固定高价值序 K=20 AUC（SUMMARY 0.978）,0.978,0.978,0.0,0.0,0.01,可采信,True,outputs/e/SUMMARY.md §1,同上；K=20,

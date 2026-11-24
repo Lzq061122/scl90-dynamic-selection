@@ -1,0 +1,85 @@
+{
+  "n": 14371,
+  "source_state": "backup(提交态)",
+  "A": {
+    "counts": {
+      "G0": 8069,
+      "G1": 0,
+      "G2": 84,
+      "G3": 2839,
+      "G4": 0,
+      "G5": 409,
+      "G6": 471,
+      "G7": 2499
+    },
+    "phi": 0.5767417849581495,
+    "phi_max": 0.5767417849581495,
+    "boundary": [
+      5413,
+      889,
+      8
+    ],
+    "trig_rows": 141
+  },
+  "B": {
+    "median_delta_g3": 0.1675648578911083
+  },
+  "C": {
+    "s46": 0.8306681101302598,
+    "g3_top10_inter": 10,
+    "a_s33_g2": 0.8244398019463083
+  },
+  "D": {
+    "mi_max": 0.25456998873396136,
+    "mi_med": 0.057139845715647224,
+    "mi_ge015": 82,
+    "group_mi": {
+      "G0": 0.003636286672075093,
+      "G3": 0.004695494295935991,
+      "G5": 0.02349232433939615,
+      "G6": 0.01111940752305264,
+      "G7": 0.044162763275621214
+    },
+    "syn_identity_resid": 9.71445146547012e-17
+  },
+  "E": {
+    "repl": {
+      "5": 0.9404353391966934,
+      "20": 0.9779962338178688
+    }
+  },
+  "hash_compare_summary": {
+    "n_files_before": 85,
+    "n_files_after": 85,
+    "n_identical": 83
+  },
+  "differing": [
+    {
+      "file": "outputs/b/run_meta.json",
+      "before": "f267e3528dd0a54a1a59a97c28432f2a1fb50c1b859d7fbd2b2f08f6e957cfa0",
+      "after": "cdef0811db99b5156d44788731ef2f46ec626a3fcba35896af50d0733d2a90eb",
+      "before_bytes": 815,
+      "after_bytes": 815,
+      "identical": false,
+      "status": "differs"
+    },
+    {
+      "file": "outputs/d/d_run_summary.json",
+      "before": "cb018b97d03279ee393080f381c41a49cb78f8f620ac1ea1c889d42b1b9984de",
+      "after": "506998cc40d654daadf814b46128c8d06f8f2272517e479d9ba1a4423a291dab",
+      "before_bytes": 2106,
+      "after_bytes": 2106,
+      "identical": false,
+      "status": "differs"
+    }
+  ],
+  "recon_tally": {
+    "可采信": 39
+  },
+  "leak_tally": {
+    "可采信/info": 9,
+    "需修正/minor": 1,
+    "需修正/major": 1,
+    "可采信/minor": 1
+  }
+}

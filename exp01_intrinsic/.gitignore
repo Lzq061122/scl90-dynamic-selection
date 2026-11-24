@@ -1,0 +1,6 @@
+# EXP-01 本地产物：可重建的大件与逐次运行的备份不入库
+outputs/x/_repro/backup/
+outputs/x/_repro/log_*.txt
+outputs/cache/
+__pycache__/
+*.py[cod]
