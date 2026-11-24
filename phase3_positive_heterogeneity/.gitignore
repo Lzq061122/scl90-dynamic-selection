@@ -1,0 +1,14 @@
+# 轨迹与题序缓存（可由 run_c0/run_c1 重新生成）
+outputs/cache/
+
+# 逐样本派生指标（含个人层面得分，不提交）
+outputs/sample_margins.csv
+
+# 开发期一次性探针的输出（保留在本地用于审计，不入库）
+outputs/_c0_console.log
+outputs/_c1_console.log
+
+# Python 缓存
+__pycache__/
+*.pyc
+.pytest_cache/

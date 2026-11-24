@@ -1,0 +1,219 @@
+{
+  "spec": "RESEARCH_SPEC_ROUND2.md 2.9",
+  "generated_at": "2026-11-24T19:27:19",
+  "stop_rule": {
+    "tau": 0.5,
+    "kmin": 5,
+    "kmax": 40,
+    "description": "k>=kmin 且 p<tau 首次触发 → 准备判阴；上限 kmax"
+  },
+  "review_budgets": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "cost_weights": {
+    "C_FN": 1.0,
+    "C_FP": 0.2
+  },
+  "candidate_pool": 20,
+  "probe": {
+    "base": {
+      "n_train": 10060,
+      "n_features": 540,
+      "model": "logit"
+    },
+    "hard": {
+      "n_train": 10060,
+      "n_features": 540,
+      "model": "logit_weighted",
+      "n_draws": 2,
+      "C_reg": 0.5,
+      "weight_rule": "1 + 3.0*hard_positive + 4.0*hard_near_boundary"
+    },
+    "same_features": true,
+    "same_C_reg": 0.5,
+    "same_draws": 2,
+    "note": "两探针共用特征空间/正则/掩码方案/训练行，仅 sample_weight 不同（关键对照 #4）"
+  },
+  "fixed_review_order": {
+    "order_name": "fixed_review",
+    "built_from": "train",
+    "n_train": 10060,
+    "n_stratum": 6062,
+    "total_quantile": 0.6,
+    "total_threshold": 38.0,
+    "stratum_positive_rate": 0.10854503464203233,
+    "first10": [
+      46,
+      45,
+      9,
+      55,
+      10,
+      38,
+      28,
+      3,
+      86,
+      11
+    ],
+    "no_val_test_used": true
+  },
+  "fixed_review_overlap_top10_with_fixed_high_value": 6,
+  "fixed_high_value_first10": [
+    46,
+    55,
+    28,
+    11,
+    57,
+    9,
+    41,
+    61,
+    3,
+    31
+  ],
+  "selective_gate": {
+    "fraction_target": 0.5,
+    "gate_q": 0.5123015642166138,
+    "calibrated_on": "calib",
+    "calib_pool_n": 1904,
+    "uses_outcomes": false,
+    "rule": "在 calib 复核池上取困难加权探针概率 q 的（1-fraction）分位数作门槛，不看召回"
+  },
+  "practical_threshold": {
+    "recovered_per_1000_min": 10.0,
+    "new_fp_per_1000_max": 5.0,
+    "denominator": "进入复核池者（每 1000 名复核池成员）",
+    "declared_before_results": true
+  },
+  "pools": {
+    "fixed_high_value": {
+      "pool_n": 1416,
+      "pool_pos": 232,
+      "pool_neg": 1184,
+      "pool_share_of_universe": 0.6567717996289425,
+      "stop_step_median": 5.0,
+      "stop_step_p90": 6.0,
+      "stop_step_dist": {
+        "5": 1199,
+        "6": 96,
+        "7": 22,
+        "8": 11,
+        "9": 8,
+        "10": 7,
+        "11": 6,
+        "12": 4,
+        "13": 16,
+        "14": 2,
+        "16": 3,
+        "17": 6,
+        "18": 3,
+        "20": 4,
+        "21": 8,
+        "22": 1,
+        "23": 1,
+        "24": 1,
+        "25": 3,
+        "26": 1,
+        "27": 1,
+        "31": 1,
+        "32": 2,
+        "34": 1,
+        "35": 2,
+        "36": 6,
+        "39": 1
+      },
+      "hard_positive_in_pool": 219,
+      "hard_near_boundary_in_pool": 142,
+      "group_counts": {
+        "G0": 1184,
+        "G2": 13,
+        "G3": 162,
+        "G5": 7,
+        "G6": 24,
+        "G7": 26
+      },
+      "universe_n": 2156,
+      "p_stop_vs_tau": {
+        "min": 0.024856621399521828,
+        "max": 0.4997119903564453
+      }
+    },
+    "dynamic_greedy": {
+      "pool_n": 1323,
+      "pool_pos": 187,
+      "pool_neg": 1136,
+      "pool_share_of_universe": 0.6136363636363636,
+      "stop_step_median": 5.0,
+      "stop_step_p90": 5.0,
+      "stop_step_dist": {
+        "5": 1224,
+        "6": 14,
+        "7": 20,
+        "8": 9,
+        "9": 9,
+        "10": 3,
+        "11": 2,
+        "12": 1,
+        "13": 5,
+        "16": 2,
+        "19": 1,
+        "20": 1,
+        "21": 2,
+        "22": 1,
+        "24": 2,
+        "26": 2,
+        "27": 3,
+        "28": 1,
+        "29": 2,
+        "30": 3,
+        "31": 1,
+        "32": 2,
+        "33": 3,
+        "34": 3,
+        "35": 2,
+        "36": 2,
+        "37": 2,
+        "38": 1
+      },
+      "hard_positive_in_pool": 175,
+      "hard_near_boundary_in_pool": 100,
+      "group_counts": {
+        "G0": 1136,
+        "G2": 12,
+        "G3": 115,
+        "G5": 7,
+        "G6": 21,
+        "G7": 32
+      },
+      "universe_n": 2156,
+      "p_stop_vs_tau": {
+        "min": 0.022659508511424065,
+        "max": 0.49999427795410156
+      }
+    }
+  },
+  "baseline_diagnostics": {
+    "fixed_high_value": {
+      "pool_n": 1416,
+      "start_positive_pred": 0,
+      "start_tp": 0,
+      "start_fn": 232,
+      "start_fp": 0,
+      "note": "复核池全部是起点判阴者，故 start_positive_pred 应恒为 0",
+      "ece_start": 0.017353582995717477,
+      "brier_start": 0.11296175817728397
+    },
+    "dynamic_greedy": {
+      "pool_n": 1323,
+      "start_positive_pred": 0,
+      "start_tp": 0,
+      "start_fn": 187,
+      "start_fp": 0,
+      "note": "复核池全部是起点判阴者，故 start_positive_pred 应恒为 0",
+      "ece_start": 0.03962846227181696,
+      "brier_start": 0.11137632782492303
+    }
+  },
+  "privacy": "逐人快照只写 outputs/_traces/c_pool/（.gitignore 已排除）；本目录 CSV 全为聚合表"
+}

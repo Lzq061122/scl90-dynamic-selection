@@ -1,0 +1,21 @@
+{
+  "tau_plan": 0.33605570893996056,
+  "calib_n": 3018,
+  "val_n": 2156,
+  "n_clusters_val": 2156,
+  "arms": [
+    "fixed_high_value",
+    "static_greedy",
+    "original_order",
+    "random",
+    "one_step_gain",
+    "one_step_cost",
+    "one_step_hardrisk",
+    "plan2",
+    "plan3",
+    "plan2_hardrisk"
+  ],
+  "historical_rl": "not_comparable",
+  "evaluate_py_sha256": "12ac43cdc509c6a68ff484a8e635d9da8d543b5c1ed09a10ff7d90f81d3f7da6",
+  "generated_at": "2026-11-24T19:29:59"
+}

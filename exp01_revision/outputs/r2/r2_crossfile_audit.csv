@@ -1,0 +1,14 @@
+check_id,file,issue,expected,measured,verdict,evidence
+A1,e_group_performance.csv,top1_all 的类别空间 = 5 个阳性类，分母 = 全部 val（含 G0）,该指标上限必等于阳性率,观测最大值 0.4012（<0.5 的结构性原因在此）,问题,n_val=2156，阳性 43.83%；指标 = 正确阳性数/全部行
+A2,e_group_performance.csv,把 top1_all 除以阳性率即可还原成【融合口径】的阳性内部准确率,还原值应与融合口径 acc_within_positive 一致,最大差 1.110e-16,通过,两套数字来自同一模型同一批预测，差异纯粹来自分母
+A3,e_group_performance.csv / e_group_vs_positive.csv,`top1_all`（含 G0 分母）与 `model_top1`（阳性分母）在报告中被并列引用,同一指标应统一分母或显式换算,model_top1 0.381~1.000 vs top1_all 0.275~0.401,问题,读者会以为同一模型有两个互相矛盾的准确率（0.34 vs 0.69）
+A4,e_group_vs_positive.csv,pooled_all 分层的 model_top1 与融合口径的主指标同源（阳性分母、5 类空间）,两者应一致（都在融合概率上算）,见 r2_pooling_contrast.csv 的 fused 列,通过,该文件内部口径自洽；问题在跨文件引用与融合越界
+A5,e_group_vs_positive.csv,样本量门槛：n<80 只报计数、80-300 只做探索；文件无 adequacy 列且对小层直接给 CI,n<80 的层不应给可推断性 CI，或必须显式标注,n_pos<80 的行 44；80<=n_pos<300 的行 120；总 212 行,问题,例如 D2 层 n_pos=15 仍报 inc_vs_rule 的 95%CI
+A6,e_group_vs_positive.csv,macro_recall 的类别集合在 bootstrap 内随重抽样变化（gp=[x for x in grp_present if (yl==x).any()]），且 groups_present 已按 n>=5 预筛,macro 指标应在固定类别集合上定义,n_groups_present 最小值 1,问题,macro 在 1~5 个类之间浮动，跨层/跨 K 不可直接比较
+A7,e_group_vs_positive.csv,层规则基线与模型的类别空间（5 阳性类）、分母（阳性）一致,一致,一致,通过,该文件内部口径自洽
+A8,e_group_pair_within_decile.csv,两两 AUC 的类别空间是 2 类（只在 g_a ∪ g_b 内），与 ovr_auc 的 5 类空间不同,必须标注为条件 AUC，不得与 ovr_auc 并列比较,n_a 最小 5，n_b 最小 5,问题,条件化到 2 类排除其它阳性类，AUC 被抬高且不可比
+A9,e_group_pair_within_decile.csv,"无 adequacy 列；min(n_a,n_b) 可低至 5；仅在两者都 >=25 时才给 CI",n<80 只报计数,"min(n_a,n_b)<80 的行 413/429",问题,同一文件里带 CI 与不带 CI 的行混排
+A10,e_group_pair_within_decile.csv,同一 budget 内所有题对共用 bootstrap 种子 SEED+53*k,不同题对的 CI 应尽量独立（或做多重比较校正）,seed 与 pair 无关（已核对代码 L443）,轻微问题,不引入偏差，但无法基于这些 CI 做多重比较校正
+A11,e_group_performance.csv,ovr_recall 的 argmax 限定 5 个阳性类（条件召回）；标准 6 类召回把 pred=G0 记为漏报,两个量都要报,本脚本重算：|recall_5cls - recall_6cls| 最大 0.684,问题,只报条件召回会高估各模式的实际识别率
+A13,e_group_performance.csv / e_group_vs_positive.csv,随机题序的 5 次重复用不同掩码，算法把 5 个概率**融合**后再取 argmax，等于用了远超 K 题的信息（同 EXP-01 R7 high 级问题）,K 题表现应按「逐次算指标再平均」评价,K=5 时 recall_5cls_G7：融合 0.9525 vs 逐次 0.8006（虚高 +0.1520）,问题,见 r2_pooling_contrast.csv / r2_pooling_coverage.csv；K=5 并集平均覆盖 22.4 题 = 4.5xK
+A12,全部,完整答卷的规则模式由 R0 直接确定（准确率 100%），模型指标只是能力参照,不得把模型准确率当模式识别的理论上限,—,需在文档中显式声明,见 SUMMARY §2 与 spec §0.5

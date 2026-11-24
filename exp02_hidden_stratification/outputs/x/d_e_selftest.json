@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "fails": [],
+  "checks": [
+    {
+      "check": "S1 解析 logit == predict_obs",
+      "passed": true,
+      "detail": "max|Δp|=2.06e-06",
+      "max_abs_diff": 2.0638923819982224e-06
+    },
+    {
+      "check": "S2 解析后缀概率 == predict_after",
+      "passed": true,
+      "detail": "max|Δp|=2.67e-06",
+      "max_abs_diff": 2.6707908093448474e-06
+    },
+    {
+      "check": "S3 批量条件分布 == answer_weights（无分支）",
+      "passed": true,
+      "detail": "max|Δw|=0.00e+00",
+      "max_abs_diff": 0.0
+    },
+    {
+      "check": "S4 分支条件分布 == 手工并入后重算",
+      "passed": true,
+      "detail": "j1=30，max|Δw|=0.00e+00",
+      "max_abs_diff": 0.0
+    },
+    {
+      "check": "S5 解析贪心 == probe.greedy_choice",
+      "passed": true,
+      "detail": "一致率 99.931%（1439/1440）",
+      "agreement": 0.9993055555555556
+    },
+    {
+      "check": "S6 run_trace == env.run_batch（题号/作答/概率）",
+      "passed": true,
+      "detail": "items=True answers=True max|Δp|=2.22e-06"
+    },
+    {
+      "check": "S7a h=1 池内 == 暴力枚举最优题",
+      "passed": true,
+      "detail": "一致率 99.167%",
+      "agreement": 0.9916666666666667
+    },
+    {
+      "check": "S7b h=2 == 独立两层枚举（官方接口）",
+      "passed": true,
+      "detail": "一致率 100.000%（[57, 57, 57, 34, 57, 34] vs [57, 57, 57, 34, 57, 34]）",
+      "agreement": 1.0
+    },
+    {
+      "check": "S8 h=1 全程回放：不重复、不越界",
+      "passed": true,
+      "detail": "45 步/200 行 0.4s（8 ms/步）",
+      "seconds": 0.37
+    },
+    {
+      "check": "S8 h=2 全程回放：不重复、不越界",
+      "passed": true,
+      "detail": "45 步/200 行 1.1s（25 ms/步）",
+      "seconds": 1.14
+    },
+    {
+      "check": "S8 h=3 全程回放：不重复、不越界",
+      "passed": true,
+      "detail": "45 步/200 行 5.8s（128 ms/步）",
+      "seconds": 5.78
+    },
+    {
+      "check": "S9 隐私闸拒绝把逐人文件写进 outputs/d",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "timings": {
+    "h1_45steps_200rows_s": 0.37,
+    "h2_45steps_200rows_s": 1.14,
+    "h3_45steps_200rows_s": 5.78
+  }
+}

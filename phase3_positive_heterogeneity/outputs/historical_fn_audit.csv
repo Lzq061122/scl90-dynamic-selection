@@ -1,0 +1,16 @@
+﻿check,value,expected,status,evidence
+历史产物存在,True,True,PASS,errors_phase2.csv
+测试集记录与历史逐条一致,2155,2155,PASS,复现划分种子 20261021，record_id 交集 2155
+历史行数,2155,2155,PASS,errors_phase2.csv
+FN 数,82,82,PASS,由归档 record_id 重新对齐后重算
+FP 数,220,220,PASS,error_summary.json fp=220
+测试集召回,0.913228,0.913228,PASS,945 例阳性
+FN 平均题量,10.0122,10.0122,PASS,errors_phase2.csv cost
+FN 中“仅满足一项条件”,72,72,PASS,C1/C2/C3 由原始 90 题重算
+FN 平均总分,46.329,46.3,PASS,报告 §8.2
+FN 平均最大因子均分,1.2176,1.2176,PASS,报告 §8.2 记为 1.218
+归档概率与轨迹自洽（最大绝对差）,1.1102230246251565e-16,0.0,PASS,probabilities 可由 traj_cache 精确重建
+停止规则可完全恢复成本,True,True,PASS,"恢复参数 {'mode': 'S3', 'max_items': 20, 'hi': 0.6, 'lo': 0.05, 'thr': 0.35, 'min_items': 0}"
+停止规则可完全恢复预测,True,True,PASS,"恢复参数 {'mode': 'S3', 'max_items': 20, 'hi': 0.6, 'lo': 0.05, 'thr': 0.35, 'min_items': 0}"
+FN 中提前判阴占比,0.7805,0.7805,PASS,报告 §8.2 记 78.0%
+冻结模型重放：FN,82,82,PASS,冻结 joblib 模型 + 本轮引擎（EIG 与 p2 实现逐位一致）

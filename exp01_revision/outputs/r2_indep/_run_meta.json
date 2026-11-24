@@ -1,0 +1,55 @@
+{
+  "task": "EXP-01-R2 逐次口径第三条独立复算（r-seq）",
+  "generated_by": "exp01_revision/scripts/r2_indep_multiclass.py",
+  "data": {
+    "seed": 20261021,
+    "train": 10060,
+    "val": 2156,
+    "n_pos_val": 945,
+    "sha256_ok": true
+  },
+  "features": "90 题 × 6 状态 one-hot（未答=0 列、0..4 分=1..5 列）+ 已答比例 = 541 列",
+  "probe": {
+    "model": "multinomial LogisticRegression",
+    "C": 0.5,
+    "solver": "lbfgs",
+    "max_iter": 2000,
+    "mask_levels": [
+      2,
+      3,
+      5,
+      8,
+      10,
+      15,
+      20,
+      25,
+      30,
+      40,
+      60,
+      90
+    ],
+    "mask_draws": 5,
+    "mask_seed": 20261141,
+    "rows_fit": 50300
+  },
+  "repeats": {
+    "n": 5,
+    "val_mask_seed_rule": "MAIN_SEED + 1000*r + K",
+    "metric": "逐次算 acc_within_positive，再对 5 次取均值"
+  },
+  "baseline": {
+    "name": "severity_totalK_bins",
+    "info_scope": "answered_k",
+    "stat": "已答 K 题总分",
+    "n_bins": 10,
+    "min_bin_n": 20,
+    "fallback": "G3"
+  },
+  "bootstrap": {
+    "cluster": "pattern_hash",
+    "reps": 1000,
+    "seed": 20261124,
+    "procedure": "逐记录先对 5 次重复取均值，再按 cluster 重抽样"
+  },
+  "elapsed_s": 15.5
+}

@@ -1,0 +1,27 @@
+==============================================================================
+EXP-01-R2 阳性模式识别准确率口径修正（含随机题序融合越界修正）
+==============================================================================
+python      : 3.14.7 (Windows-11-10.0.26300-SP0)
+numpy/pandas: 2.5.2 / 3.0.6
+sklearn/scipy/matplotlib: 1.9.1 / 1.18.1 / 3.11.2
+font        : Microsoft YaHei
+data        : E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\phase1_audit\outputs\analysis_ready.csv
+sha256(期望): 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c
+seed        : 20261124  alpha=0.05  boot(main/aux)=1000/500
+orders      : ('random', 'fixed_high_value', 'static_greedy')
+budgets     : (5, 10, 15, 20, 30, 40)+90
+repeats     : random x5
+primary pooling: per_repeat_mean（逐次算指标再平均）
+contrast pooling: fused_prob_mean（= EXP-01 原口径，仅复现对照）
+bootstrap   : cluster by pattern_hash, n_boot=1000
+------------------------------------------------------------------------------
+train=10060  val=2156  test=2155（本轮不使用）
+val 群体：G0=1211, G2=15, G3=439, G5=58, G6=75, G7=358
+val 阳性率 = 945/2156 = 0.4383  <- 原版 top1_all 的数学上限
+val 唯一 pattern_hash = 2156
+[   22.6s] 题序完成（22.4s）：fixed_high_value 前5题 = S46, S55, S28, S11, S57；static_greedy（原版 e_probe 中名为 greedy）= S55, S28, S10, S46, S38 ...
+[   34.6s] 多分类 logit 拟合完成（12.0s，类别 ['G0', 'G2', 'G3', 'G5', 'G6', 'G7']）
+阳性类 = ('G2', 'G3', 'G5', 'G6', 'G7')；n_val>=300 的推断级类别 = ('G3', 'G7')
+[   35.2s] val 概率完成（0.6s，19 个单元）
+复现核对：原版 top1_all 与融合口径最大差 5.551e-17
+[   35.5s] r2_pooling_contrast.csv / r2_pooling_coverage.csv 写出（0.3s）

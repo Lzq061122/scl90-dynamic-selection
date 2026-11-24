@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-11-24T19:34:29",
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40
+  ],
+  "specs": [
+    0.9,
+    0.95
+  ],
+  "primary": {
+    "policy": "static_greedy",
+    "K": 20,
+    "spec": 0.9
+  },
+  "bootstrap": {
+    "reps": 1000,
+    "seed": 20261124,
+    "n_clusters": 2156
+  },
+  "figures": [
+    "a_fig1_recall_by_budget.png",
+    "a_fig2_miss_composition.png",
+    "a_fig3_flip_distance_missed.png"
+  ],
+  "rows": {
+    "overall": 96,
+    "group": 768,
+    "miss": 3168,
+    "g3_substrata": 672,
+    "pairs": 168,
+    "models": 96
+  },
+  "seconds": 231.1
+}

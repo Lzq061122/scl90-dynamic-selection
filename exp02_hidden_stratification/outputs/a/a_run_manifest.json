@@ -1,0 +1,310 @@
+{
+  "generated_at": "2026-11-24T19:16:08",
+  "spec": "RESEARCH_SPEC_ROUND2 §2.7（关闭早停，K=5/10/15/20/30/40）",
+  "k_max": 40,
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40
+  ],
+  "code": {
+    "env": "exp02.env.SequentialEnv + run_batch（stop_fn=None）",
+    "probe": "exp02.probe.MaskedProbe（fit 分区训练；calib 只用于校准/阈值）",
+    "policies": "exp02.policies（fixed_high_value / static_greedy 仅当训练集）"
+  },
+  "prefix_check": {
+    "passed": true,
+    "n": 200,
+    "k_small": 8,
+    "rows": [
+      {
+        "policy": "original_order",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 0.02
+      },
+      {
+        "policy": "random",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 0.02
+      },
+      {
+        "policy": "fixed_high_value",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 0.07
+      },
+      {
+        "policy": "static_greedy",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 0.02
+      },
+      {
+        "policy": "dynamic_greedy",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 2.78
+      },
+      {
+        "policy": "rule_aware_ref",
+        "seed": 20261021,
+        "items_equal": true,
+        "answers_equal": true,
+        "p_equal": true,
+        "ok": true,
+        "seconds": 0.02
+      }
+    ],
+    "note": "动态选题只依赖过去，k_max=40 的前 K 步与 k_max=K 的运行逐位相同，因此各 K 的指标可以安全地从同一条 40 步轨迹上按前缀读取。"
+  },
+  "data": {
+    "split_seed": 20261021,
+    "views": {
+      "fit": 7042,
+      "calib": 3018,
+      "val": 2156,
+      "test": 2155,
+      "train": 10060
+    },
+    "flip_distance_status": "ok",
+    "flip_distance_coverage": 1.0,
+    "hard_positive_n_all": 6218,
+    "hard_fd_threshold": 4.0
+  },
+  "runs": [
+    {
+      "policy": "original_order",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.41,
+      "cache": "original_order__calib__s20261021__k40.npz",
+      "cache_sha256": "cd101be0df14ec9a",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.45,
+      "cache": "random__calib__s20261021__k40.npz",
+      "cache_sha256": "de0526595a022cd1",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "calib",
+      "seed": 20261022,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.43,
+      "cache": "random__calib__s20261022__k40.npz",
+      "cache_sha256": "aae3b9316c707f22",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "calib",
+      "seed": 20261023,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.43,
+      "cache": "random__calib__s20261023__k40.npz",
+      "cache_sha256": "866dc60b306a451c",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "fixed_high_value",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.46,
+      "cache": "fixed_high_value__calib__s20261021__k40.npz",
+      "cache_sha256": "7520e3da9cd3528d",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "static_greedy",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.4,
+      "cache": "static_greedy__calib__s20261021__k40.npz",
+      "cache_sha256": "da946a092fa2f293",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "dynamic_greedy",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 47.94,
+      "cache": "dynamic_greedy__calib__s20261021__k40.npz",
+      "cache_sha256": "ab5597847c140612",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "rule_aware_ref",
+      "split": "calib",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 3018,
+      "positives": 1465,
+      "seconds": 0.37,
+      "cache": "rule_aware_ref__calib__s20261021__k40.npz",
+      "cache_sha256": "888684ca07e0d65d",
+      "route": "rule_informed",
+      "stop_fn": null
+    },
+    {
+      "policy": "original_order",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.27,
+      "cache": "original_order__val__s20261021__k40.npz",
+      "cache_sha256": "3d852f43baec4ead",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.31,
+      "cache": "random__val__s20261021__k40.npz",
+      "cache_sha256": "eccf26c8c70f426b",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "val",
+      "seed": 20261022,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.31,
+      "cache": "random__val__s20261022__k40.npz",
+      "cache_sha256": "efa1dbdad53f8bf8",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "random",
+      "split": "val",
+      "seed": 20261023,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.3,
+      "cache": "random__val__s20261023__k40.npz",
+      "cache_sha256": "5ed5086f5c2aac4a",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "fixed_high_value",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.29,
+      "cache": "fixed_high_value__val__s20261021__k40.npz",
+      "cache_sha256": "4e4173a82a60e62f",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "static_greedy",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.27,
+      "cache": "static_greedy__val__s20261021__k40.npz",
+      "cache_sha256": "6ecce601b4f25ae0",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "dynamic_greedy",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 31.55,
+      "cache": "dynamic_greedy__val__s20261021__k40.npz",
+      "cache_sha256": "7989378ad2e425e7",
+      "route": "pure_data",
+      "stop_fn": null
+    },
+    {
+      "policy": "rule_aware_ref",
+      "split": "val",
+      "seed": 20261021,
+      "k_max": 40,
+      "n": 2156,
+      "positives": 945,
+      "seconds": 0.28,
+      "cache": "rule_aware_ref__val__s20261021__k40.npz",
+      "cache_sha256": "df4fda036016c91b",
+      "route": "rule_informed",
+      "stop_fn": null
+    }
+  ],
+  "notes": [
+    "cache 目录不入库（.gitignore 的 outputs/cache/），因为含逐人概率轨迹。",
+    "random 用三个固定种子；报告主行用种子 20261021，其余作敏感度。",
+    "historical_rl 未列入：状态 not_comparable（见 outputs/x/historical_rl_status.json）。",
+    "rule_aware_ref 属规则知情路线，单独报告，不并入纯数据驱动结论。"
+  ]
+}

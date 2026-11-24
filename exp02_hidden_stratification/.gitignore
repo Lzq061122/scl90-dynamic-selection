@@ -1,0 +1,10 @@
+# 逐人轨迹与逐人明细：不入库（规范 0.2 硬约束）
+outputs/_traces/
+outputs/**/_traces/
+private/
+outputs/cache/
+
+# 缓存与临时
+__pycache__/
+*.py[cod]
+*.log

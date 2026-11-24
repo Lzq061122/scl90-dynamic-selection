@@ -1,0 +1,2 @@
+﻿n_positive,n_S1,n_S2S3,median_margin_S1,median_margin_S2S3,share_S1_margin_below_0.25,share_S2S3_margin_below_0.25,spearman_margin_vs_fn,overlap_region_note
+945,440,505,0.2835542608701769,0.3651305580357262,0.4318181818181818,0.38415841584158417,-0.14835056678078812,S1 与 S2/S3 的 min_satisfied_margin 分布大量重叠；亚组身份由三条阈值决定，控制裕度后仍保留的差异才可解释为“非阈值距离”

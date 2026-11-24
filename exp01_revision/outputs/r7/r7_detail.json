@@ -1,0 +1,1078 @@
+{
+  "env": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "split_seed": 20261021,
+    "seeds": [
+      20261021,
+      20261022,
+      20261023,
+      20261024
+    ],
+    "bootstrap_seed_r5": 20261124,
+    "bootstrap_seed_r5_match": 20261211,
+    "ext_control_n": 480,
+    "ext_control_seed": 20261207,
+    "n_boot_main": 1000,
+    "fold_mode_primary": "group:StratifiedGroupKFold(pattern_hash)",
+    "model": "one-hot(5)/item + L2 LogisticRegression C=1.0, train-inner 5-fold crossfit, val = mean of 5 fold probabilities"
+  },
+  "mask_union": [
+    {
+      "budget": 5,
+      "n_repeats": 5,
+      "union_mean": 22.3613172541744,
+      "union_median": 22.0,
+      "union_min": 17,
+      "union_max": 25,
+      "ratio_vs_k": 4.4722634508348795,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    },
+    {
+      "budget": 10,
+      "n_repeats": 5,
+      "union_mean": 40.06354359925788,
+      "union_median": 40.0,
+      "union_min": 32,
+      "union_max": 48,
+      "ratio_vs_k": 4.006354359925789,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    },
+    {
+      "budget": 15,
+      "n_repeats": 5,
+      "union_mean": 53.83673469387755,
+      "union_median": 54.0,
+      "union_min": 44,
+      "union_max": 63,
+      "ratio_vs_k": 3.5891156462585037,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    },
+    {
+      "budget": 20,
+      "n_repeats": 5,
+      "union_mean": 64.34740259740259,
+      "union_median": 64.0,
+      "union_min": 54,
+      "union_max": 73,
+      "ratio_vs_k": 3.2173701298701296,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    },
+    {
+      "budget": 30,
+      "n_repeats": 5,
+      "union_mean": 78.15769944341373,
+      "union_median": 78.0,
+      "union_min": 70,
+      "union_max": 86,
+      "ratio_vs_k": 2.6052566481137913,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    },
+    {
+      "budget": 40,
+      "n_repeats": 5,
+      "union_mean": 85.2082560296846,
+      "union_median": 85.0,
+      "union_min": 78,
+      "union_max": 90,
+      "ratio_vs_k": 2.1302064007421153,
+      "frac_rows_union_gt_k": 1.0,
+      "n_rows_union_equals_K": 0,
+      "n_rows": 2156
+    }
+  ],
+  "aggregation": [
+    {
+      "budget": 5,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.3025974025974026,
+      "top1_pos_fused": 0.33534322820037105,
+      "top1_pos_single_mask_rep0": 0.30658627087198514,
+      "top1_pos_fixed_high_value_single": 0.2824675324675325,
+      "delta_fused_minus_per_repeat": 0.03274582560296846,
+      "macro_recall_per_repeat_mean": 0.3291573684785609,
+      "macro_recall_fused": 0.36453468395668165,
+      "auc_binary_per_repeat_mean": 0.853313584907309,
+      "auc_binary_fused": 0.9467980898203855,
+      "delta_auc_fused_minus_per_repeat": 0.09348450491307647,
+      "brier_per_repeat_mean": 0.15597499261266096,
+      "brier_fused": 0.13603553882480957,
+      "sweep_top1": "1:0.3066;2:0.3145;3:0.3256;4:0.3298;5:0.3353"
+    },
+    {
+      "budget": 10,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.3270871985157699,
+      "top1_pos_fused": 0.3525046382189239,
+      "top1_pos_single_mask_rep0": 0.32189239332096475,
+      "top1_pos_fixed_high_value_single": 0.30194805194805197,
+      "delta_fused_minus_per_repeat": 0.02541743970315402,
+      "macro_recall_per_repeat_mean": 0.3713006696509217,
+      "macro_recall_fused": 0.38789195773831436,
+      "auc_binary_per_repeat_mean": 0.9056196505577183,
+      "auc_binary_fused": 0.9645550705831466,
+      "delta_auc_fused_minus_per_repeat": 0.05893542002542829,
+      "brier_per_repeat_mean": 0.12111171299023393,
+      "brier_fused": 0.09823965001070477,
+      "sweep_top1": "1:0.3219;2:0.3377;3:0.3451;4:0.3497;5:0.3525"
+    },
+    {
+      "budget": 15,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.3377551020408163,
+      "top1_pos_fused": 0.36038961038961037,
+      "top1_pos_single_mask_rep0": 0.3362708719851577,
+      "top1_pos_fixed_high_value_single": 0.31539888682745826,
+      "delta_fused_minus_per_repeat": 0.022634508348794047,
+      "macro_recall_per_repeat_mean": 0.4099592950651842,
+      "macro_recall_fused": 0.4129868865086424,
+      "auc_binary_per_repeat_mean": 0.9327333656648273,
+      "auc_binary_fused": 0.972293657347332,
+      "delta_auc_fused_minus_per_repeat": 0.039560291682504634,
+      "brier_per_repeat_mean": 0.10075950256518969,
+      "brier_fused": 0.07869259562656093,
+      "sweep_top1": "1:0.3363;2:0.3493;3:0.3558;4:0.3548;5:0.3604"
+    },
+    {
+      "budget": 20,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.34879406307977734,
+      "top1_pos_fused": 0.37291280148423006,
+      "top1_pos_single_mask_rep0": 0.3474025974025974,
+      "top1_pos_fixed_high_value_single": 0.32560296846011133,
+      "delta_fused_minus_per_repeat": 0.024118738404452722,
+      "macro_recall_per_repeat_mean": 0.4571139157823387,
+      "macro_recall_fused": 0.4787241910280146,
+      "auc_binary_per_repeat_mean": 0.9450327902516177,
+      "auc_binary_fused": 0.9739556709003447,
+      "delta_auc_fused_minus_per_repeat": 0.028922880648727056,
+      "brier_per_repeat_mean": 0.0916054605492207,
+      "brier_fused": 0.07010778037943477,
+      "sweep_top1": "1:0.3474;2:0.3576;3:0.3646;4:0.3669;5:0.3729"
+    },
+    {
+      "budget": 30,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.3609461966604824,
+      "top1_pos_fused": 0.3807977736549165,
+      "top1_pos_single_mask_rep0": 0.3687384044526902,
+      "top1_pos_fixed_high_value_single": 0.34786641929499074,
+      "delta_fused_minus_per_repeat": 0.019851576994434128,
+      "macro_recall_per_repeat_mean": 0.54222006074119,
+      "macro_recall_fused": 0.555786065099823,
+      "auc_binary_per_repeat_mean": 0.9612214314113572,
+      "auc_binary_fused": 0.978291586384072,
+      "delta_auc_fused_minus_per_repeat": 0.0170701549727148,
+      "brier_per_repeat_mean": 0.07818473932502293,
+      "brier_fused": 0.05978516214960682,
+      "sweep_top1": "1:0.3687;2:0.3724;3:0.3776;4:0.3794;5:0.3808"
+    },
+    {
+      "budget": 40,
+      "n_repeats": 5,
+      "top1_pos_per_repeat_mean": 0.3711502782931354,
+      "top1_pos_fused": 0.39007421150278293,
+      "top1_pos_single_mask_rep0": 0.37337662337662336,
+      "top1_pos_fixed_high_value_single": 0.3580705009276438,
+      "delta_fused_minus_per_repeat": 0.018923933209647525,
+      "macro_recall_per_repeat_mean": 0.5969854609936859,
+      "macro_recall_fused": 0.6169590414576247,
+      "auc_binary_per_repeat_mean": 0.9704907833396685,
+      "auc_binary_fused": 0.9821023335474203,
+      "delta_auc_fused_minus_per_repeat": 0.01161155020775173,
+      "brier_per_repeat_mean": 0.06887319442196907,
+      "brier_fused": 0.05317011975219093,
+      "sweep_top1": "1:0.3734;2:0.3817;3:0.3864;4:0.3905;5:0.3901"
+    }
+  ],
+  "r2_pooling_cross_check": {
+    "n_cells": 6,
+    "max_abs_diff_fused": 0.0,
+    "max_abs_diff_per_repeat": 0.0,
+    "max_abs_diff_delta": 0.0,
+    "note": "两条独立实现的逐格对照；差异应为 0（同种子同口径）"
+  },
+  "reconcile_with_artifacts": [
+    {
+      "budget": 5,
+      "e_overall_auc_reported": 0.853313584907309,
+      "my_per_repeat_mean_auc": 0.853313584907309,
+      "abs_diff_vs_per_repeat": 0.0,
+      "e_group_top1_reported": 0.335343228200371,
+      "my_fused_top1": 0.33534322820037105,
+      "abs_diff_vs_fused": 5.551115123125783e-17,
+      "my_per_repeat_top1": 0.3025974025974026
+    },
+    {
+      "budget": 10,
+      "e_overall_auc_reported": 0.9056196505577184,
+      "my_per_repeat_mean_auc": 0.9056196505577183,
+      "abs_diff_vs_per_repeat": 1.1102230246251565e-16,
+      "e_group_top1_reported": 0.3525046382189239,
+      "my_fused_top1": 0.3525046382189239,
+      "abs_diff_vs_fused": 0.0,
+      "my_per_repeat_top1": 0.3270871985157699
+    },
+    {
+      "budget": 15,
+      "e_overall_auc_reported": 0.9327333656648272,
+      "my_per_repeat_mean_auc": 0.9327333656648273,
+      "abs_diff_vs_per_repeat": 1.1102230246251565e-16,
+      "e_group_top1_reported": 0.3603896103896103,
+      "my_fused_top1": 0.36038961038961037,
+      "abs_diff_vs_fused": 5.551115123125783e-17,
+      "my_per_repeat_top1": 0.3377551020408163
+    },
+    {
+      "budget": 20,
+      "e_overall_auc_reported": 0.9450327902516176,
+      "my_per_repeat_mean_auc": 0.9450327902516177,
+      "abs_diff_vs_per_repeat": 1.1102230246251565e-16,
+      "e_group_top1_reported": 0.37291280148423,
+      "my_fused_top1": 0.37291280148423006,
+      "abs_diff_vs_fused": 5.551115123125783e-17,
+      "my_per_repeat_top1": 0.34879406307977734
+    },
+    {
+      "budget": 30,
+      "e_overall_auc_reported": 0.9612214314113572,
+      "my_per_repeat_mean_auc": 0.9612214314113572,
+      "abs_diff_vs_per_repeat": 0.0,
+      "e_group_top1_reported": 0.3807977736549165,
+      "my_fused_top1": 0.3807977736549165,
+      "abs_diff_vs_fused": 0.0,
+      "my_per_repeat_top1": 0.3609461966604824
+    },
+    {
+      "budget": 40,
+      "e_overall_auc_reported": 0.9704907833396684,
+      "my_per_repeat_mean_auc": 0.9704907833396685,
+      "abs_diff_vs_per_repeat": 1.1102230246251565e-16,
+      "e_group_top1_reported": 0.3900742115027829,
+      "my_fused_top1": 0.39007421150278293,
+      "abs_diff_vs_fused": 5.551115123125783e-17,
+      "my_per_repeat_top1": 0.3711502782931354
+    }
+  ],
+  "r2_impact": {
+    "reconcile": {
+      "checked": 25,
+      "max_abs_diff": 0.07470899470899472,
+      "detail": [],
+      "metric": "acc_within_positive（融合口径）",
+      "passed": false
+    },
+    "acc_within_positive": {
+      "fused": {
+        "5": 0.765079365079365,
+        "10": 0.8042328042328042,
+        "15": 0.8222222222222222,
+        "20": 0.8507936507936508,
+        "30": 0.8687830687830688,
+        "40": 0.8899470899470899
+      },
+      "per_repeat_mean": {
+        "5": 0.6903703703703703,
+        "10": 0.7462433862433862,
+        "15": 0.7705820105820107,
+        "20": 0.7957671957671958,
+        "30": 0.8234920634920636,
+        "40": 0.8467724867724868
+      },
+      "delta": {
+        "5": 0.0747089947089947,
+        "10": 0.057989417989418,
+        "15": 0.0516402116402114,
+        "20": 0.0550264550264549,
+        "30": 0.0452910052910051,
+        "40": 0.043174603174603
+      }
+    },
+    "fusion_pattern_sites": [
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py",
+        "line": 254,
+        "code": "P = np.mean([p[idx] for p in plist], axis=0)",
+        "affects": "e_group_performance.csv（ovr AUC / top1_all / recall / macro_recall）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py",
+        "line": 332,
+        "code": "P = np.mean(probs[(order, k)], axis=0)",
+        "affects": "e_group_vs_positive.csv（模型 top-1 / 宏观召回 / 增量）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py",
+        "line": 339,
+        "code": "s_va = np.mean(preds[(order, k, 'logit')], axis=0)",
+        "affects": "e_group_vs_positive.csv 的 p_pos 控制分数（分层与基线同受影响）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py",
+        "line": 424,
+        "code": "P = np.mean(probs[(order, k)], axis=0)",
+        "affects": "e_group_pair_within_decile.csv（层内两两可分性 AUC）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py",
+        "line": 428,
+        "code": "s_va = np.mean(preds[(order, k, 'logit')], axis=0)",
+        "affects": "同上（分层分数）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_revision/scripts/r2_multiclass.py",
+        "line": 226,
+        "code": "Pbar[(order, k)] = np.mean(plist, axis=0)",
+        "affects": "r2_multiclass_metrics / r2_confusion / r2_per_class / r2_baselines（model_multiclass）/ r2_calibration（in-val 诊断）",
+        "kind": "缺陷（掩码融合）"
+      },
+      {
+        "file": "exp01_revision/scripts/r2_multiclass.py",
+        "line": 467,
+        "code": "raw_va = np.mean([t_[0] for t_ in triples], axis=0)",
+        "affects": "r2_calibration.csv 的 nested_raw / nested_platt",
+        "kind": "非缺陷（同一掩码、不同 train 子集的重拟合集成；不引入超过 K 题的信息），但报告中应标注为「2 次嵌套重拟合的集成」"
+      }
+    ],
+    "unaffected": [
+      {
+        "file": "exp01_intrinsic/scripts/e_probe.py:215-218",
+        "why": "e_overall_performance：逐次算指标再平均（已用 1e-16 复现）"
+      },
+      {
+        "file": "exp01_intrinsic/scripts/d_l2_synergy.py / d_l3 / d_l4",
+        "why": "只有交叉拟合的折间平均（同一批掩码），无跨掩码融合"
+      },
+      {
+        "file": "exp01_revision/scripts/r3_calibration.py:321",
+        "why": "np.mean 遍历候选题的 log 似然，不涉及掩码"
+      }
+    ],
+    "vs_baseline": [
+      {
+        "budget": 5,
+        "baseline_acc_single_mask": 0.653121693121693,
+        "diff_fused": 0.11195767195767203,
+        "diff_per_repeat": 0.03724867724867731
+      },
+      {
+        "budget": 10,
+        "baseline_acc_single_mask": 0.706878306878307,
+        "diff_fused": 0.0973544973544972,
+        "diff_per_repeat": 0.03936507936507916
+      },
+      {
+        "budget": 15,
+        "baseline_acc_single_mask": 0.7087830687830688,
+        "diff_fused": 0.11343915343915334,
+        "diff_per_repeat": 0.06179894179894185
+      },
+      {
+        "budget": 20,
+        "baseline_acc_single_mask": 0.7293121693121695,
+        "diff_fused": 0.1214814814814813,
+        "diff_per_repeat": 0.06645502645502632
+      },
+      {
+        "budget": 30,
+        "baseline_acc_single_mask": 0.7202116402116404,
+        "diff_fused": 0.14857142857142835,
+        "diff_per_repeat": 0.1032804232804232
+      },
+      {
+        "budget": 40,
+        "baseline_acc_single_mask": 0.7320634920634921,
+        "diff_fused": 0.15788359788359785,
+        "diff_per_repeat": 0.11470899470899476
+      }
+    ]
+  },
+  "r2_baselines_mask_mismatch": {
+    "note": "模型臂（5 次融合）与基线臂（rep0 单次掩码）的掩码次数不一致",
+    "rows": [
+      {
+        "budget": 5,
+        "baseline_acc_single_mask": 0.653121693121693,
+        "diff_fused": 0.11195767195767203,
+        "diff_per_repeat": 0.03724867724867731
+      },
+      {
+        "budget": 10,
+        "baseline_acc_single_mask": 0.706878306878307,
+        "diff_fused": 0.0973544973544972,
+        "diff_per_repeat": 0.03936507936507916
+      },
+      {
+        "budget": 15,
+        "baseline_acc_single_mask": 0.7087830687830688,
+        "diff_fused": 0.11343915343915334,
+        "diff_per_repeat": 0.06179894179894185
+      },
+      {
+        "budget": 20,
+        "baseline_acc_single_mask": 0.7293121693121695,
+        "diff_fused": 0.1214814814814813,
+        "diff_per_repeat": 0.06645502645502632
+      },
+      {
+        "budget": 30,
+        "baseline_acc_single_mask": 0.7202116402116404,
+        "diff_fused": 0.14857142857142835,
+        "diff_per_repeat": 0.1032804232804232
+      },
+      {
+        "budget": 40,
+        "baseline_acc_single_mask": 0.7320634920634921,
+        "diff_fused": 0.15788359788359785,
+        "diff_per_repeat": 0.11470899470899476
+      }
+    ]
+  },
+  "impact_table": [
+    {
+      "artifact": "exp01_intrinsic/outputs/e/e_group_performance.csv",
+      "stage": "原产物",
+      "fields": "top1_all / ovr_auc / recall_* / macro_recall",
+      "status": "仍虚高（未修正）",
+      "inflation": "top1_all K=5 +0.0747、K=40 +0.0432（与 r2 的 acc_within_positive 同源融合逻辑）"
+    },
+    {
+      "artifact": "exp01_intrinsic/outputs/e/e_group_vs_positive.csv",
+      "stage": "原产物",
+      "fields": "model_top1 / macro_increment / increment_vs_rule",
+      "status": "仍虚高（未修正）",
+      "inflation": "模型臂用 5 掩码融合，层规则基线用单次风险分数 → 增量偏大"
+    },
+    {
+      "artifact": "exp01_intrinsic/outputs/e/e_group_pair_within_decile.csv",
+      "stage": "原产物",
+      "fields": "层内两两可分性 AUC",
+      "status": "仍虚高（未修正）",
+      "inflation": "同上（`e_probe.py:424/428`）"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_multiclass_metrics.csv",
+      "stage": "修正产物",
+      "fields": "acc_within_positive / acc_6class_all / macro_recall",
+      "status": "我检查时（19:18 版本）仍为融合口径；r-metrics 自 19:29 起改为 `pooling` 双口径（主=per_repeat_mean）",
+      "inflation": "acc_within_positive 虚高 K=5 +0.0747、K=10 +0.0580、K=20 +0.0550、K=40 +0.0432；K=90 为 0（单掩码）"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_confusion.csv",
+      "stage": "修正产物",
+      "fields": "5×5 / 6×6 计数",
+      "status": "同上（新版已按 pooling 分两套）",
+      "inflation": "混淆矩阵由融合 argmax 生成 → 计数与 recall 同幅度偏乐观"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_per_class.csv",
+      "stage": "修正产物",
+      "fields": "recall / precision / F1（5 类与 6 类）",
+      "status": "同上",
+      "inflation": "每类 recall 的虚高与 acc_within_positive 同量级"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_baselines.csv",
+      "stage": "修正产物",
+      "fields": "diff_model_minus_baseline",
+      "status": "**另有一处口径错配**：模型臂 5 次融合、基线臂只用 rep0 单次掩码",
+      "inflation": "对「模型 − 严重度基线」的差值同样虚高：K=5 差 +0.1120 → 诚实值 +0.0372"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_calibration.csv",
+      "stage": "修正产物",
+      "fields": "in-val 诊断块（alpha/beta/ECE/Brier）",
+      "status": "融合口径会让概率更平滑 → 校准指标偏乐观；`nested_raw/nested_platt` 属重拟合集成（非缺陷）",
+      "inflation": "量级小于准确率类指标，但仍需按 pooling 分开报"
+    },
+    {
+      "artifact": "exp01_revision/outputs/r2/r2_pooling_contrast.csv / r2_pooling_coverage.csv",
+      "stage": "修正产物",
+      "fields": "逐次 vs 融合的完整对照、掩码并集覆盖",
+      "status": "**新增且正确**（r-metrics 独立实现）",
+      "inflation": "与我的复算逐位一致：fused 0.00e+00、per_repeat 0.00e+00、delta 0.00e+00"
+    }
+  ],
+  "pattern_split": [
+    {
+      "seed": 20261021,
+      "n_records": 14371,
+      "n_patterns": 13280,
+      "max_splits_per_pattern": 1,
+      "n_patterns_in_multiple_splits": 0
+    },
+    {
+      "seed": 20261022,
+      "n_records": 14371,
+      "n_patterns": 13280,
+      "max_splits_per_pattern": 1,
+      "n_patterns_in_multiple_splits": 0
+    },
+    {
+      "seed": 20261023,
+      "n_records": 14371,
+      "n_patterns": 13280,
+      "max_splits_per_pattern": 1,
+      "n_patterns_in_multiple_splits": 0
+    },
+    {
+      "seed": 20261024,
+      "n_records": 14371,
+      "n_patterns": 13280,
+      "max_splits_per_pattern": 1,
+      "n_patterns_in_multiple_splits": 0
+    }
+  ],
+  "val_duplication": {
+    "n_val": 2156,
+    "n_unique_patterns_val": 2156,
+    "max_pattern_size_val": 1
+  },
+  "train_duplication": {
+    "n_train": 10060,
+    "n_unique_patterns_train": 8969,
+    "max_pattern_size_train": 726
+  },
+  "cross_seed_overlap": [
+    {
+      "seed_eval": 20261021,
+      "seed_train_or_eval": 20261022,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1438,
+      "frac_valA_in_trainB": 0.6669758812615956,
+      "n_valA_in_testB": 362,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261021,
+      "seed_train_or_eval": 20261023,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1474,
+      "frac_valA_in_trainB": 0.6836734693877551,
+      "n_valA_in_testB": 342,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261021,
+      "seed_train_or_eval": 20261024,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1435,
+      "frac_valA_in_trainB": 0.6655844155844156,
+      "n_valA_in_testB": 355,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261022,
+      "seed_train_or_eval": 20261021,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1420,
+      "frac_valA_in_trainB": 0.6586270871985158,
+      "n_valA_in_testB": 380,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261022,
+      "seed_train_or_eval": 20261023,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1440,
+      "frac_valA_in_trainB": 0.6679035250463822,
+      "n_valA_in_testB": 365,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261022,
+      "seed_train_or_eval": 20261024,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1478,
+      "frac_valA_in_trainB": 0.6855287569573284,
+      "n_valA_in_testB": 346,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261023,
+      "seed_train_or_eval": 20261021,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1487,
+      "frac_valA_in_trainB": 0.6897031539888683,
+      "n_valA_in_testB": 329,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261023,
+      "seed_train_or_eval": 20261022,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1480,
+      "frac_valA_in_trainB": 0.686456400742115,
+      "n_valA_in_testB": 325,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261023,
+      "seed_train_or_eval": 20261024,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1481,
+      "frac_valA_in_trainB": 0.6869202226345084,
+      "n_valA_in_testB": 335,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261024,
+      "seed_train_or_eval": 20261021,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1415,
+      "frac_valA_in_trainB": 0.6563079777365491,
+      "n_valA_in_testB": 375,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261024,
+      "seed_train_or_eval": 20261022,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1478,
+      "frac_valA_in_trainB": 0.6855287569573284,
+      "n_valA_in_testB": 346,
+      "n_trainB": 10060
+    },
+    {
+      "seed_eval": 20261024,
+      "seed_train_or_eval": 20261023,
+      "n_val_of_A": 2156,
+      "n_valA_in_trainB": 1486,
+      "frac_valA_in_trainB": 0.6892393320964749,
+      "n_valA_in_testB": 330,
+      "n_trainB": 10060
+    }
+  ],
+  "stratum_top1": [
+    {
+      "budget": 5,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 4,
+      "group_top1_items": "G0->S45|G2->S9|G3->S45|G5->S9|G6->S10|G7->S3",
+      "decile_top1_items": "D0->S56|D1->S56|D2->S56|D3->S56|D4->S45|D5->S45|D6->S45|D7->S3|D8->S41|D9->S41",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    },
+    {
+      "budget": 10,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 5,
+      "group_top1_items": "G0->S56|G2->S10|G3->S38|G5->S26|G6->S10|G7->S10",
+      "decile_top1_items": "D0->S56|D1->S56|D2->S56|D3->S56|D4->S45|D5->S45|D6->S10|D7->S74|D8->S26|D9->S26",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    },
+    {
+      "budget": 15,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 5,
+      "group_top1_items": "G0->S56|G2->S38|G3->S38|G5->S30|G6->S43|G7->S43",
+      "decile_top1_items": "D0->S56|D1->S56|D2->S56|D3->S56|D4->S45|D5->S45|D6->S77|D7->S74|D8->S26|D9->S26",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    },
+    {
+      "budget": 20,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 5,
+      "group_top1_items": "G0->S56|G2->S38|G3->S38|G5->S77|G6->S43|G7->S77",
+      "decile_top1_items": "D0->S56|D1->S56|D2->S56|D3->S56|D4->S56|D5->S38|D6->S77|D7->S74|D8->S77|D9->S71",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    },
+    {
+      "budget": 30,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 4,
+      "group_top1_items": "G0->S56|G2->S37|G3->S43|G5->S43|G6->S72|G7->S37",
+      "decile_top1_items": "D0->S56|D1->S56|D2->S56|D3->S56|D4->S56|D5->S65|D6->S74|D7->S74|D8->S77|D9->S77",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    },
+    {
+      "budget": 40,
+      "n_group_strata": 6,
+      "n_decile_strata": 10,
+      "distinct_top1_group": 4,
+      "distinct_top1_decile": 4,
+      "group_top1_items": "G0->S90|G2->S72|G3->S43|G5->S67|G6->S43|G7->S43",
+      "decile_top1_items": "D0->S90|D1->S90|D2->S90|D3->S90|D4->S90|D5->S65|D6->S74|D7->S74|D8->S74|D9->S82",
+      "n_rows_group_strata": 2156,
+      "n_rows_decile_strata": 2156
+    }
+  ],
+  "top1_switch_artifact": [
+    {
+      "budget": 5,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 0.8,
+      "ref_stratum": "G0",
+      "ref_top1_item": 45,
+      "top1_by_stratum": "G0->S45；G2->S9；G3->S45；G5->S9；G6->S10；G7->S3"
+    },
+    {
+      "budget": 5,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 0.7777777777777778,
+      "ref_stratum": "D5",
+      "ref_top1_item": 45,
+      "top1_by_stratum": "D0->S56；D1->S56；D2->S56；D3->S56；D4->S45；D5->S45；D6->S45；D7->S3；D8->S41；D9->S41"
+    },
+    {
+      "budget": 10,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "G0",
+      "ref_top1_item": 56,
+      "top1_by_stratum": "G0->S56；G2->S10；G3->S38；G5->S26；G6->S10；G7->S10"
+    },
+    {
+      "budget": 10,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 5,
+      "switch_rate_vs_ref": 0.8888888888888888,
+      "ref_stratum": "D5",
+      "ref_top1_item": 45,
+      "top1_by_stratum": "D0->S56；D1->S56；D2->S56；D3->S56；D4->S45；D5->S45；D6->S10；D7->S74；D8->S26；D9->S26"
+    },
+    {
+      "budget": 15,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "G0",
+      "ref_top1_item": 56,
+      "top1_by_stratum": "G0->S56；G2->S38；G3->S38；G5->S30；G6->S43；G7->S43"
+    },
+    {
+      "budget": 15,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 5,
+      "switch_rate_vs_ref": 0.8888888888888888,
+      "ref_stratum": "D5",
+      "ref_top1_item": 45,
+      "top1_by_stratum": "D0->S56；D1->S56；D2->S56；D3->S56；D4->S45；D5->S45；D6->S77；D7->S74；D8->S26；D9->S26"
+    },
+    {
+      "budget": 20,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "G0",
+      "ref_top1_item": 56,
+      "top1_by_stratum": "G0->S56；G2->S38；G3->S38；G5->S77；G6->S43；G7->S77"
+    },
+    {
+      "budget": 20,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 5,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "D5",
+      "ref_top1_item": 38,
+      "top1_by_stratum": "D0->S56；D1->S56；D2->S56；D3->S56；D4->S56；D5->S38；D6->S77；D7->S74；D8->S77；D9->S71"
+    },
+    {
+      "budget": 30,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "G0",
+      "ref_top1_item": 56,
+      "top1_by_stratum": "G0->S56；G2->S37；G3->S43；G5->S43；G6->S72；G7->S37"
+    },
+    {
+      "budget": 30,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "D5",
+      "ref_top1_item": 65,
+      "top1_by_stratum": "D0->S56；D1->S56；D2->S56；D3->S56；D4->S56；D5->S65；D6->S74；D7->S74；D8->S77；D9->S77"
+    },
+    {
+      "budget": 40,
+      "stratum_type": "group",
+      "n_strata": 6,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "G0",
+      "ref_top1_item": 90,
+      "top1_by_stratum": "G0->S90；G2->S72；G3->S43；G5->S67；G6->S43；G7->S43"
+    },
+    {
+      "budget": 40,
+      "stratum_type": "risk_decile",
+      "n_strata": 10,
+      "n_distinct_top1": 4,
+      "switch_rate_vs_ref": 1.0,
+      "ref_stratum": "D5",
+      "ref_top1_item": 65,
+      "top1_by_stratum": "D0->S90；D1->S90；D2->S90；D3->S90；D4->S90；D5->S65；D6->S74；D7->S74；D8->S74；D9->S82"
+    }
+  ],
+  "test_access_points": {
+    "e_probe.py": [
+      "132: assert not np.isin(va, test).any()",
+      "722-725: test_idx 仅取索引与计数，用于自检"
+    ],
+    "d_l1_association.py": [
+      "34-41: X = ds.X（全样本 14,371，含 test）→ 全局 90×90 MI"
+    ],
+    "d_l4_redundancy.py": [
+      "74, 31: X = ds.X（全样本）→ 两两秩相关上限 ρ_resp"
+    ],
+    "exp01/data.py": [
+      "90-127: compute_margins 用全样本 sd 标准化 m1/m2/m3"
+    ],
+    "c_item_value.py": [
+      "221-237: fam['GLOBAL'] 用全样本（已在文档声明为描述统计）",
+      "1061,1084-1086: SUMMARY 明确写'用全样本 n=14371 条计算'"
+    ],
+    "a_group_structure.py": [
+      "141: X = ds.X（全样本描述统计）"
+    ],
+    "lead_test_confirm.py": [
+      "一次性 test 评估（规范允许，Lead 汇总阶段读一次）"
+    ]
+  },
+  "test_guard_experiment": {
+    "n_test": 2155,
+    "sd_total_full": 42.10263141902253,
+    "sd_total_trainval_only": 42.26450443924016,
+    "sd_rel_change_trainval_only": 0.0038447245400556446,
+    "mi_median_full": 0.05082794543957684,
+    "mi_median_trainval_only": 0.05223834077949671,
+    "mi_median_test_only": 0.04540757856774176,
+    "mi_max_abs_change_full_vs_trainval": 0.004055126730090897,
+    "mi_max_abs_change_after_test_rowperm": 0.038086470068488754,
+    "sd_rel_change_after_test_rowperm": 0.07176262728732878,
+    "probe_val_pred_max_abs_change": 0.0,
+    "probe_coef_max_abs_change": 0.0,
+    "n_pairs_probed": 40
+  },
+  "audit_table": [
+    {
+      "check_id": "R7-1a",
+      "category": "随机题序重复 / 聚合",
+      "expectation": "N_REPEATS 次随机题序应各自独立完成一次 K 题测评，先算每次的指标再平均",
+      "measured": "状态与预测确实逐次重建（`e_probe.py:193-208`，`val_state` 每 rep 单独建掩码）；但多分类指标先用 `np.mean(probs[(order,k)], axis=0)` 把 5 个不同掩码的概率**融合**再算 top-1/AUC（`e_probe.py:246,249-260,327,418-419,439-441`）；5 个随机掩码的并集在 K=5 时平均覆盖 22.4 题（4.5×K）",
+      "verdict": "FAIL",
+      "severity": "high",
+      "evidence": "scripts/e_probe.py:180-208（val_state/probs），246，249-260（np.mean(...)），327，418-419，439-441",
+      "note": "复现：我的融合值与原产物 e_group_performance 的 top1_all 最大差 5.55e-17；我的逐次均值与 e_overall_performance 的 AUC 最大差 1.11e-16（说明 e_overall 未受影响）。探针按 e_probe 同种子（SEED=20261124）拟合"
+    },
+    {
+      "check_id": "R7-1b",
+      "category": "随机题序重复 / 聚合幅度",
+      "expectation": "若聚合越界，融合值应高于任一单次测评",
+      "measured": "融合 vs 逐次均值：K=5 时 top-1 高 +0.0327（0.3026 → 0.3353）；全部预算：K=5 +0.0327，K=10 +0.0254，K=15 +0.0226，K=20 +0.0241，K=30 +0.0199，K=40 +0.0189",
+      "verdict": "FAIL",
+      "severity": "high",
+      "evidence": "outputs/r7/r7_repeat_fusion_metrics.csv",
+      "note": "融合次数扫描（sweep_top1 列）显示指标随融合次数 R 单调上升 → 融合确实在吃额外的题，不能读作 'K 题' 的表现"
+    },
+    {
+      "check_id": "R7-1c",
+      "category": "随机题序重复 / 跨题序可比性",
+      "expectation": "同一 K 下 random 与 fixed_high_value 的题序比较应对称（重复次数相同或都取单次）",
+      "measured": "random 用 5 次融合、fixed_high_value/greedy 只有 1 次（`reps = range(N_REPEATS) if order == 'random' else range(1)`，`e_probe.py:199`）→ 同一 K 下两组信息量不等",
+      "verdict": "FAIL",
+      "severity": "medium",
+      "evidence": "scripts/e_probe.py:199",
+      "note": "影响 e_group_vs_positive.csv（含 random 与 fixed_high_value 两臂）的跨题序结论；由于两臂的分类器与层规则同源，组内对比仍同向，但绝对值不可跨题序比较"
+    },
+    {
+      "check_id": "R7-1d",
+      "category": "随机题序重复 / 二分类主表",
+      "expectation": "e_overall_performance.csv 的指标应为逐次测评后再平均",
+      "measured": "`e_probe.py:215-218` 对每个 rep 的预测单独算指标（`fns` 列表）再由 `pr.multi_boot` 对指标取均值；我的重算与产物 AUC 最大差 1.11e-16",
+      "verdict": "PASS",
+      "severity": "none",
+      "evidence": "scripts/e_probe.py:213-230；src/exp01_probe.py:363-397（multi_boot 对 fns 逐次算再平均）",
+      "note": "同一份脚本里两种聚合并存：二分类正确、多分类融合 —— 说明是局部写法错误而非整体口径错误"
+    },
+    {
+      "check_id": "R7-1e",
+      "category": "融合缺陷 / 影响面（EXP-01-R2）",
+      "expectation": "EXP-01-R2 的修正结果应建立在「K 题信息」之上，不能跨掩码融合",
+      "measured": "`exp01_revision/scripts/r2_multiclass.py:226` 是同一行逻辑（`Pbar[(order,k)] = np.mean(plist, axis=0)`），并被 r2 的**全部**主要产物沿用；用同种子重算并与 `r2_multiclass_metrics.csv` 对账，`acc_within_positive` 最大差 7.47e-02（同源确认）。逐次 vs 融合：K=5 0.7651 → 0.6904（虚高 +0.0747）；K=10 +0.0580；K=20 +0.0550；K=40 +0.0432；对「模型 − 严重度基线」的差值同样虚高：K=5 差 +0.1120 → 诚实值 +0.0372",
+      "verdict": "FAIL",
+      "severity": "high",
+      "evidence": "exp01_revision/scripts/r2_multiclass.py:226（传播到 226/236/251/287/377/429）；outputs/r7/r7_fusion_r2_surface.csv；outputs/r7/r7_fusion_r2_surface.json",
+      "note": "K=90 的 0.9153 不受影响（full 只有 1 次掩码）；受影响的是 random 题序的 K=5..40 各格，以及由融合 P 派生的混淆矩阵、per-class 召回、模式概率校准、与严重度基线的差值。r2 的「legacy 复现核对（max_diff<1e-6）」之所以通过，正是因为它复现了融合写法本身，因此该核对**无法**发现这个问题（复现≠口径正确）"
+    },
+    {
+      "check_id": "R7-1f",
+      "category": "融合缺陷 / 影响面清单",
+      "expectation": "逐处列出「跨掩码融合」代码点，并区分真缺陷与合法集成",
+      "measured": "缺陷点 5 处：`e_probe.py:254/332/339/424/428`、`r2_multiclass.py:226`；非缺陷但需标注 1 处：`r2_multiclass.py:467`（同一掩码、不同 train 子集的重拟合集成，不引入超过 K 题的信息）；未受影响：`e_overall_performance`（逐次算指标）、`d_l2/d_l3/d_l4`（只有折间平均）、`r3_calibration.py:321`（遍历候选题的对数似然）",
+      "verdict": "PASS",
+      "severity": "none",
+      "evidence": "outputs/r7/r7_fusion_r2_surface.json 的 fusion_pattern_sites / unaffected",
+      "note": "这是一份**可执行**的清单：每条都含 file:line、受影响的产物字段与判定"
+    },
+    {
+      "check_id": "R7-1g",
+      "category": "融合缺陷 / 两栏影响面（原产物 + 修正产物）",
+      "expectation": "影响面必须覆盖原产物与修正产物，并标明哪些修正后仍虚高",
+      "measured": "原产物 3 个（`e_group_performance` / `e_group_vs_positive` / `e_group_pair_within_decile`）仍虚高、未修；修正产物 `r2_*` 在我检查时的版本仍为融合口径（随后 r-metrics 已加入 `pooling` 双口径），另有 `r2_baselines.csv` 的「模型臂 5 次融合 vs 基线臂 rep0 单次」错配比较；新增的 `r2_pooling_contrast.csv` / `r2_pooling_coverage.csv` 与我的独立复算逐位一致",
+      "verdict": "FAIL",
+      "severity": "high",
+      "evidence": "outputs/r7/r7_detail.json 的 impact_table；r2_pooling_contrast.csv；r2_baselines.csv",
+      "note": "写报告时的正确引用方式：任何「K 题性能」都必须注明 pooling；`fused_prob_mean` 只能作历史对照；基线比较必须与模型臂同掩码次数"
+    },
+    {
+      "check_id": "R7-2a",
+      "category": "分区隔离",
+      "expectation": "同一 pattern_hash 只出现在单一分区（4 个种子分别检查）",
+      "measured": "seed=20261021: 13280 个模式，跨分区模式 0 个；seed=20261022: 13280 个模式，跨分区模式 0 个；seed=20261023: 13280 个模式，跨分区模式 0 个；seed=20261024: 13280 个模式，跨分区模式 0 个",
+      "verdict": "PASS",
+      "severity": "none",
+      "evidence": "phase3_positive_heterogeneity/src/p3c/data.py:175-217（frozen_split 按组分配并逐组校验标签一致）",
+      "note": "分组划分按 pattern_hash 整簇分配，val/test 与 train 无共享模式"
+    },
+    {
+      "check_id": "R7-2b",
+      "category": "分区隔离 / 聚类口径",
+      "expectation": "val 上的聚类 bootstrap 应确实按重复模式聚类",
+      "measured": "val 共 2156 条、唯一模式 2156 个（最大重复 1）→ **val 内无重复模式**，按 pattern_hash 聚类在此等价于记录级 bootstrap；train 侧有重复（唯一模式 8969，最大重复 726），train 内交叉拟合的分组折才有作用",
+      "verdict": "PASS",
+      "severity": "low",
+      "evidence": "exp01.data.get_dataset(seed=20261021).pattern_hash / split",
+      "note": "这是事实性说明：val 的 CI 没有因聚类而变宽；train 内的分组折才是真正防泄漏的一环（d_common.py:169-191）"
+    },
+    {
+      "check_id": "R7-3a",
+      "category": "多种子 / 交叉污染",
+      "expectation": "每一轮的评价数据不应出现在另一轮训练集里（否则不能互称独立验证）",
+      "measured": "4 个种子是同一 14,371 条记录的**独立重划分**：A 的 val 有 65.6%–69.0% 落在 B 的 train 里、最多 17.6% 落在 B 的 test 里（例：20261021 的 val 有 66.7% 在 20261022 的 train 内）",
+      "verdict": "PARTIAL",
+      "severity": "medium",
+      "evidence": "exp01/config.py:90-92（SEEDS）；p3c/data.py:175-217（每种子独立划分）",
+      "note": "单轮内部**没有**泄漏（每轮只用自己的 train 训练、自己的 val 评估）；但 4 轮共用同一批记录、且约 2/3 的评价记录出现在其它轮的训练集里 → '4/4 种子同向' 是**同一批记录的重划分稳定性**，不是 4 次独立外部验证。产物措辞用的是'稳定/复现'，未出现'独立重复验证'字样（见 R7-3b）"
+    },
+    {
+      "check_id": "R7-3b",
+      "category": "多种子 / 措辞",
+      "expectation": "不得把 4 个种子称作「独立重复验证」，也不得把 4 次重划分当成独立证据计入证据条数",
+      "measured": "字面「独立重复验证」命中 0 处（未出现）；但「四条独立证据」命中 2 处：EXP-01_汇报.md:176: 这是本轮最反直觉、也最重要的一组结果。四条独立证据全部指向同一方向：；EXP-01_汇报.md:498: A：因为有随机配对对照。ΔAUC 中位数 0.0617 看起来不错，但随机对照也有 0.0401，而且**对照组最大值 0.1055 高于题目池；「4/4 种子复现」命中 1 处：EXP-01_数据内在规律研究报告.md:355: ΔAUC = **+0.142**，95% CI [+0.092, +0.191]，4/4 种子复现，bootstrap 进入 ",
+      "verdict": "PARTIAL",
+      "severity": "low",
+      "evidence": "grep「独立重复」/「四条独立证据」/「4/4 种子复现」覆盖 d/e SUMMARY、研究报告、汇报",
+      "note": "实质建议：把「4/4 种子」统一改写为「同一批记录的 4 次重划分下同向」，并注明约 2/3 的评价记录出现在其它轮的训练集内（R7-3a）；「四条独立证据同向」应改为「四类分析（关联/增量/协同/序贯）在同一批数据上同向」，因为四者共享同一批记录、且其中序贯一项本身就受 R5 的四层区分约束"
+    },
+    {
+      "check_id": "R7-4a",
+      "category": "下一题收益 / 分层来源",
+      "expectation": "部署时的选题依据只能用已答信息；用完整答卷的真实模式分层只能作事后分析",
+      "measured": "`e_probe.py:473` 的 `strata = [('group', g, g_va == g) ...]` 直接使用 **val 的完整答卷真实群体标签** `g_va`（由 R0 规则在全答卷上算出）作为分层变量；`risk_decile` 分层则用状态内风险分数 `p_now`（只用已答信息，可部署）",
+      "verdict": "PARTIAL",
+      "severity": "medium",
+      "evidence": "scripts/e_probe.py:459-475（strata 定义）；e_next_item_gain.csv 的 stratum_type=group/risk_decile",
+      "note": "两种分层并存且结论分开报告（e/SUMMARY §4 先报风险十分位、再报'按群体'）；按群体一栏的 top-1 更换率不可部署"
+    },
+    {
+      "check_id": "R7-4b",
+      "category": "下一题收益 / 可部署性检验",
+      "expectation": "若'不同群体最有效的题不同'有部署价值，则应能由可部署风险层复现",
+      "measured": "K=10：按真实群体 6 层有 4 个不同 top-1；按风险十分位 10 层有 5 个不同 top-1；群体 top-1=(G0->S56|G2->S10|G3->S38|G5->S26|G6->S10|G7->S10)，十分位 top-1=(D0->S56|D1->S56|D2->S56|D3->S56|D4->S45|D5->S45|D6->S10|D7->S74|D8->S26|D9->S26)",
+      "verdict": "PARTIAL",
+      "severity": "medium",
+      "evidence": "outputs/r7/r7_stratum_top1.csv；outputs/e/e_next_item_top1_switch.csv",
+      "note": "两个体系的 top-1 差异结构不同：可部署版本（风险十分位）本身也显示 top-1 随层变化，因此'按层换题'的需求**不需要**真实标签就能支持；但'按真实群体换题'的具体题号只属事后分析"
+    },
+    {
+      "check_id": "R7-4c",
+      "category": "下一题收益 / 分层核对",
+      "expectation": "stratrum 的 n_rows 应与 val 的真实群体规模一致",
+      "measured": "G0: n_rows=1211 vs val 实际 1211；G2: n_rows=15 vs val 实际 15；G3: n_rows=439 vs val 实际 439；G5: n_rows=58 vs val 实际 58；G6: n_rows=75 vs val 实际 75；G7: n_rows=358 vs val 实际 358",
+      "verdict": "PASS",
+      "severity": "none",
+      "evidence": "outputs/e/e_next_item_gain.csv vs exp01.data val 群体分布",
+      "note": "数值一一对应 → 确认 group stratum 就是完整答卷的真实模式，而非模型预测模式"
+    },
+    {
+      "check_id": "R7-5a",
+      "category": "测试集保护 / 模型与评估路径",
+      "expectation": "test 不应进入任何拟合、选题、阈值或评价路径",
+      "measured": "把 test 区块按列各自打乱（每个题的边际分布不变、只破坏题目间配对）后重新拟合：探针系数最大变化 0.00e+00、val 预测最大变化 0.00e+00（逐位不变）；train-only MI 最大变化 0（只由 train 行决定）",
+      "verdict": "PASS",
+      "severity": "none",
+      "evidence": "动态实验（本脚本 test_guard_experiment）+ scripts/e_probe.py:132,722-725",
+      "note": "e_probe 的拟合/评估路径确实不碰 test；e_leakage_checks.json 的 test_split_untouched 与此一致"
+    },
+    {
+      "check_id": "R7-5b",
+      "category": "测试集保护 / 全样本描述统计",
+      "expectation": "声明「test 未打开」时，不应存在把 test 行算进结果的统计量",
+      "measured": "全样本 vs 仅 train+val：两两 MI 最大变化 0.0041 nats（中位 0.05083 vs 0.05224），total 的 sd 相对变化 0.3845%；再在 test 区块内按列打乱（只破坏配对、不动边际）后 MI 最大变化 0.0381 nats → 这些量确实含 test 行",
+      "verdict": "FAIL",
+      "severity": "medium",
+      "evidence": "scripts/d_l1_association.py:34-41（全局 90×90 MI 用 ds.X 全样本）；scripts/d_l4_redundancy.py:31,74（ρ_resp 上限用全样本）；src/exp01/data.py:90-127（sd 用全样本）",
+      "note": "影响面：L1 关联层与标准化裕度属**描述统计**，不参与拟合与选题（候选池只用 train MI，见 d_l2_synergy.py:39-58），因此不构成方法层泄漏；但 d/SUMMARY §0 写「test 未打开」而 §9 写「MI 用全部 14,371 条」自相矛盾，须改为「test 未进入拟合/评价；描述统计用全样本」"
+    },
+    {
+      "check_id": "R7-5c",
+      "category": "测试集保护 / 历史使用",
+      "expectation": "若 test 已在本轮之前被多次使用，则不得称其为独立测试集",
+      "measured": "规范第 0.1 节已声明 test（2,155 条）在 Phase 1/2/2.1/2.2/3 与 EXP-01 中多次使用；本轮 lead_test_confirm.py 又一次在 test 上评估并写入 outputs/lead/test_confirm.json",
+      "verdict": "PASS",
+      "severity": "low",
+      "evidence": "RESEARCH_SPEC_ROUND2.md §0.1；scripts/lead_test_confirm.py；outputs/lead/test_confirm.json",
+      "note": "声明与实际一致（本轮把它当'另一次内部复现'，不当外部验证）；研究报告 §5 亦写明'不构成独立外部验证'"
+    }
+  ],
+  "verdict_counts": {
+    "PASS": 7,
+    "FAIL": 6,
+    "PARTIAL": 4
+  },
+  "severity_counts": {
+    "medium": 5,
+    "none": 5,
+    "high": 4,
+    "low": 3
+  }
+}

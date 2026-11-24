@@ -1,0 +1,149 @@
+file,line,original_text,replacement_text,category
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,18,1. **八个群体只有六个存在**（G1/G4 观测为 0，且是分布必然而非规则禁止）；阳性的 84.7% 由,,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,27,"4. **""按答案换题""在小预算下没有空间**：2 题预算、4 个划分种子净增益全为负（−0.0012～−0.0042），
+   oracle 上界仅 +0.0032。这为 EXP-02 的历史结论（动态选题未跑赢强化固定短表）提供了机制解释。","4. **""按答案换题""在已检验的窄设定下没有净增益**：2 题预算、固定第一题为 S46、候选池为
+   top-20 AUC ∪ top-10 MI 伙伴、优化目标为总体 AUC 时，4 个划分种子净增益全为负（−0.0012～−0.0042），
+   候选池内事后选择上界仅 +0.0032。**3 题及以上预算、换第一题、更宽候选池本轮均未检验**；
+   故本结论只解释 EXP-02 历史结论中""2 题式短式换题""那一部分，不作更广推广。",seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,101,4. **既有分析工具**：Phase 1–3 已有题目相关性、单题 AUC、信息增益、Greedy 题序、,"4. **既有分析工具**：Phase 1–3 已有题目相关性、单题 AUC、信息增益、固定贪心题序
+   （本轮重命名为 `static_greedy`，旧标签 `greedy`）、",greedy_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,496,"#### 层 3：序贯决策收益——""按答案换题""没有净收益","#### 层 3：序贯决策收益——在 2 题设定下""按答案换题""没有净增益",seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,502,| 种子 | AUC 固定 | AUC 动态 | 净增益 [95% CI] | oracle 上界 | ≥动态的随机换题次数 |,| 种子 | AUC 固定 | AUC 动态 | 净增益 [95% CI] | 候选池内事后选择上界 | ≥动态的随机换题次数 |,oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,509,"**4/4 种子净增益为负，0/4 的 CI 排除 0**；即使允许""用验证集自己挑题""（oracle，纯上界），
+也只 +0.0032；随机换题在平均 2.6% 的抽样里不劣于动态规则。
+2 题预算下固定题序已接近饱和（AUC 0.887–0.897），**条件换题的理论空间 ≤0.5 个 AUC 点**。","**4/4 种子净增益为负，0/4 的 CI 排除 0**；即使允许""用验证集自己挑该选哪题""
+（候选池内事后选择上界，非理论界），也只 +0.0032；随机换题在平均 2.6% 的抽样里不劣于动态规则。
+2 题预算下固定题序已接近饱和（AUC 0.887–0.897），因此**在该候选池内**可改变的空间 ≤0.5 个 AUC 点。
+可见范围严格限定为：**2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC**——
+此时按第一题答案换第二题相对固定第二题无净增益；3 题及以上预算下是否仍有同样的饱和**尚未检验**。",seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,544,"按答案换题无收益（层 3）。解释是：**信息高度冗余，且""第二题""的增量已经被""第一题选得好""吸收**。
+这直接解释了 EXP-02 的历史结论（动态选题没跑赢强化后的固定短表）：不是算法不够聪明，
+而是**2–10 题预算下的信息结构本身不给序贯策略留空间**。","在已检验的 2 题设定下按答案换题无净增益（层 3）。解释是：**信息高度冗余，且""第二题""的增量已经被""第一题选得好""吸收**。
+这只能部分解释 EXP-02 的历史结论（动态选题没跑赢强化后的固定短表）：在**本轮检验过的这个窄设定**
+（2 题预算、第一题固定 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）里，换题没有可利用空间；
+至于 3 题及以上预算、更大候选池下的序贯策略是否同样无空间，**本轮没有检验，不能据此断言**。",seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,558,| Greedy 题序 | **0.944** | 0.968 | 0.977 | 0.984 | 0.987 | 0.988 | 0.985 |,| static_greedy 题序（固定贪心序，旧称 greedy） | **0.944** | 0.968 | 0.977 | 0.984 | 0.987 | 0.988 | 0.985 |,greedy_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,650,这不是数据缺陷，而是**规则与作答分布耦合**的必然结果；任何按 8 类设计的分层实验,,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,651,都会有两个空类，浪费自由度。,,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,676,### 4.4 为什么 2–10 题的序贯换题没有收益,### 4.4 为什么在已检验的 2 题设定下序贯换题没有净增益,seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,678,三层证据合起来给出一个自洽的解释：,三层证据合起来给出一个自洽的解释（适用范围同层 3）：,seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,683,"  而""按答案换题""能改变的只是第二题的选择，其 oracle 上界只有 +0.0032。","  而""按答案换题""能改变的只是第二题的选择，其候选池内事后选择上界只有 +0.0032。",oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,685,"也就是说，**在小预算下，""问哪些题""的重要性远高于""按答案决定下一题""**。
+这与 EXP-02 的历史结论（动态选题没跑赢强化后的固定短表）完全一致，并且给出了机制解释：
+不是搜索不够好，而是**信息结构本身不留空间**。","也就是说，**在 2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC 这个设定下，
+""问哪些题""的重要性高于""按答案决定下一题""**（按第一题答案换第二题相对固定第二题无净增益）。
+这与 EXP-02 的历史结论（动态选题没跑赢强化后的固定短表）**方向一致但不构成说明**：
+它只覆盖该历史结论里最小的预算与最窄的视野，3 题及以上预算下""信息结构是否同样不留空间""仍需单独检验。",seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,728,"1. **""八群体""框架不成立**：G1/G4 观测为 0，且是分布必然而非规则禁止（¬C3 时总分上界 102，",,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,736,"4. **""按答案换题""无净收益**：2 题预算下 4/4 种子净增益为负（−0.0012～−0.0042），
+   oracle 上界仅 +0.0032。**不是""还没调好""，而是上界本身 ≤0.5 个 AUC 点。**","4. **""按答案换题""在已检验的 2 题设定下无净增益**：2 题预算、固定第一题 S46、候选池
+   top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC 时，4/4 种子净增益为负（−0.0012～−0.0042），
+   候选池内事后选择上界仅 +0.0032。**在该候选池内可改变的空间 ≤0.5 个 AUC 点**；
+   3 题及以上预算、换第一题或扩大候选池后的情形本轮未检验，故不能写成""上界本身""或""数学上无空间""。",seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,738,5. **少量题目不足以识别模式**：K=5 时模式 top-1 只有 0.335；即使 90 题也只有 0.401。,,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,744,8. **概率校准很差**：探针的校准斜率 0.04–0.19（严重偏自信）。任何以 ΔH、ΔBrier、,,handed_to_lead
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,798,"7. **接受""小预算序贯无收益""的可能**。若 EXP-03 在 2–10 题预算下仍无法超过固定高价值题序，
+   这本身是一个可发表的结论：**该量表的题目信息结构不支持细粒度序贯决策**，
+   真正有价值的也许是""何时停止""而不是""下一题问什么""。","7. **把""2 题下无净增益""当作待检验的起点，而不是结论**。本轮只在一个窄设定（2 题预算、固定第一题 S46、
+   候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）下观察到按第一题答案换第二题相对固定第二题无净增益；
+   3 题及以上预算、更大的候选池、非总体 AUC 的目标（如子群召回）都**尚未检验**。若 EXP-03 在 3 题以上预算
+   仍无法超过固定高价值题序，才可以把""该量表在此类预算下的信息结构""写成一个更强但仍经验性的结论。
+   真正值得并行推进的是""何时停止""与""下一题问什么""两个问题。",seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,816,- 本轮已证明：2 题预算下条件换题的 oracle 上界仅 +0.0032，无法区分算法优劣；,"- 本轮已检验（仅此设定）：2 题预算、固定第一题为 S46、候选池为 top-20 AUC ∪ top-10 MI 伙伴、
+  目标为总体 AUC 时，按第一题答案换第二题的候选池内事后选择上界仅 +0.0032，无法区分算法优劣；",oracle_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,818,"  才可能观察到""定向选题""相对固定高价值题序的差距。","  才可能观察到""定向选题""相对固定高价值题序的差距（3 题以上预算本轮未检验）。",seq_scope_limit
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,819,- 对照必须包含：① 固定高价值题序（train-only，部署可行版）；② 固定 greedy 题序；,- 对照必须包含：① 固定高价值题序（train-only，部署可行版）；② 固定 `static_greedy` 题序（旧称 greedy）；,greedy_naming
+exp01_intrinsic/EXP-01_数据内在规律研究报告.md,924,"而""按答案换题""在小预算下几乎没有空间（oracle 上界 +0.0032）。","而在**已检验的窄设定**下（2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC），
+按第一题答案换第二题相对固定第二题无净增益（候选池内事后选择上界 +0.0032）；3 题及以上预算未检验。",seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_汇报.md,21,"| **核心判断** | ""识别阳性""很容易（10–20 题饱和）；""识别是哪种阳性""很难（答满 90 题也只有 40%）；""按答案换题""在小预算下没有空间 |","| **核心判断** | ""识别阳性""很容易（10–20 题饱和）；""识别是哪种阳性""很难（答满 90 题也只有 40%）；""按答案换题""在**已检验的 2 题设定**下无净增益（2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC；候选池内事后选择上界 +0.0032，3 题以上预算未检验） |",seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,22,"| **最硬的三个反直觉结论** | ① 三条判定规则实为""1 条逻辑蕴含 + 2 条软约束""；② 题目间的""强关联""大半是标签结构假象；③ 不存在""某类人的专属好题"" |",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,98,**G1 和 G4 在数学上不可能存在**，原因是：,,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,100,"> **C1 ⇒ C3 是严格逻辑蕴含。P(C3|C1) = 1.000（2,908/2,908，零反例），",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,101,"> 且 φ(C1,C3) = 0.5767 恰好等于其边际上界 φ_max = 0.5767。**",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,103,"这不是""数据里恰好如此""，而是""规则定义决定了必然如此""：总分 ≥ 70 意味着 90 题平均 ≥ 0.78，必然存在某个因子均分 ≥ 1。所以 C1 一旦成立，C3 必定成立——G1（仅 C1）和 G4（C1+C2 无 C3）被直接排除。",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,105,**另一条硬事实**：¬C3 时总分最高只有 **68 分**，离阈值 70 只差 **2 分**。,,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,106,这意味着 **70 这个阈值是贴着数据上边界设的，不是自然断点**。,,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,108,"**影响**：三条判定规则实际是""一条逻辑蕴含 + 两条软约束""。任何把 G0–G7 当作 8 类独立标签的做法，在结构上就是错的。",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,135,"**结论**：存在通用""好题""，但**不存在""为某类人定制题库""的空间**。这条路线被证伪，可以省下后续投入。",,reviewed_no_change
+exp01_intrinsic/EXP-01_汇报.md,148,| 2 题序贯净增益（4 种子） | **−0.0012 … −0.0042**，oracle 均值仅 **+0.0032** | 连上帝视角都没有空间 |,| 2 题序贯净增益（4 种子） | **−0.0012 … −0.0042**，候选池内事后选择上界均值仅 **+0.0032** | 在该候选池内没有可改变的空间（上界 ≤0.5 个 AUC 点） |,seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_汇报.md,153,"因此 **""按答案换题""在小预算下理论收益为零**——这不是模型不够好，是数据里没有那个信息。","因此，在**本轮已检验的设定**下（2 题预算、固定第一题为 S46、候选池为 top-20 AUC ∪ top-10 MI 伙伴、
+优化目标为总体 AUC），**按第一题答案换第二题相对固定第二题无净增益**；
+3 题及以上预算、换第一题或更宽的候选池本轮**未检验**，不作推广。",seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,184,| 5 | 2–10 题预算下序贯换题是否有净收益 | ❌ **不支持** | −0.0012…−0.0042，oracle 仅 +0.0032 |,| 5 | **2 题预算**（固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）下序贯换题是否有净增益 | ❌ **不支持**（仅此设定） | −0.0012…−0.0042，候选池内事后选择上界仅 +0.0032；3 题及以上预算未检验 |,seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_汇报.md,263,3. **在 2–10 题预算上做序贯换题** → 数学上无空间（oracle +0.0032）,3. **在 2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC 下做序贯换题** → 无净增益（候选池内事后选择上界 +0.0032）；**3 题及以上预算未检验，不作为被删路线**,seq_scope_limit+oracle_naming
+exp01_intrinsic/EXP-01_汇报.md,270,4. **预算放在 20–40 题区间**：模式信息要到 K≥30 才稳定超出总分基线。小预算段已被证明无空间。,"4. **预算放在 20–40 题区间**：模式信息要到 K≥30 才稳定超出总分基线。2 题设定下已检验出无净增益，但**不能外推为""所有小预算都无空间""**（3 题以上未检验）。",seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,271,"5. **把""何时停止""当作独立问题**：如果序贯换题确实无收益，那真正有价值的是""何时停下来判个大概""，而不是""下一题问什么""。","5. **把""何时停止""当作独立问题**：在已检验的 2 题设定下按答案换题无净增益，因此值得先把""何时停下来判个大概""与""下一题问什么""当成两个独立问题分别验证（3 题以上预算下后者仍未排除）。",seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,448,A：不是。AUC 0.942 @ 5 题、0.977 @ 20 题，识别阳性这件事做得很好。被否掉的是**三件具体的事**：按模式定制题库、用 MI 选题、小预算序贯换题。这三条是数据里没有对应信息，不是模型能力不足。,"A：不是。AUC 0.942 @ 5 题、0.977 @ 20 题，识别阳性这件事做得很好。被否掉的是**三件具体的事**：按模式定制题库、用 MI 选题、**2 题预算下的简单换题**（固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）。前两条是数据里没有对应信息；第三条只在本轮检验过的窄设定内成立，**3 题及以上预算未检验**，不能当成""序贯选题整体无效""。",seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,457,"A：不是。是规则定义决定的：C1⇒C3 严格蕴含（P(C3|C1)=1.000，零反例，φ 达到边际上界）。总分≥70 必然导致某个因子均分≥1。所以""仅 C1""和""C1+C2 无 C3""在数学上不可能存在。",,handed_to_lead
+exp01_intrinsic/EXP-01_汇报.md,487,| 2 题序贯净增益（4 种子） | −0.0018 / −0.0042 / −0.0012 / −0.0038 | `outputs/d/d_sequential_gain.csv` |,| 2 题序贯净增益（4 种子，2 题预算/固定第一题 S46/候选池 top-20 AUC ∪ top-10 MI 伙伴/目标总体 AUC） | −0.0018 / −0.0042 / −0.0012 / −0.0038 | `outputs/d/d_sequential_gain.csv` |,seq_scope_limit
+exp01_intrinsic/EXP-01_汇报.md,488,| 序贯 oracle 增益均值 | +0.0032 | 同上 |,| 序贯「候选池内事后选择上界」均值（非理论界） | +0.0032 | 同上 |,oracle_naming
+exp01_intrinsic/EXPERIMENT_SPEC_EXP01.md,137,,"   > 口径补记（EXP-01-R4，不改变任何预声明门槛）：实际执行时第一题固定为 **S46**、
+   > 第二题候选池为 **top-20 AUC ∪ 第一题的 top-10 MI 伙伴**、目标为**总体阳性 AUC**；
+   > 参照线（用 val 自己挑题）只能读作**候选池内事后选择上界**，不是理论界。
+   > 本层结论只在该设定内成立，不得外推到 3 题及以上预算。",seq_scope_limit
+exp01_intrinsic/EXPERIMENT_SPEC_EXP01.md,150,,"  > 命名（EXP-01-R4）：③ 在产物/报告中记作 **`static_greedy`**（旧标签 `greedy`）。
+  > 它是**训练阶段一次性生成的固定题序**，不是""按每位受测者已答信息实时选下一题""的动态选题；
+  > 两者不得混称。",greedy_naming
+exp01_intrinsic/README.md,16,"而""按答案换题""在小预算下几乎没有空间（2 题 oracle 上界 +0.0032）。","而在**已检验的窄设定**下（2 题预算、固定第一题为 S46、候选池为 top-20 AUC ∪ top-10 MI 伙伴、
+优化目标为总体 AUC），按第一题答案换第二题相对固定第二题**无净增益**
+（候选池内事后选择上界 +0.0032；3 题及以上预算本轮未检验）。",seq_scope_limit+oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,12,| L3 序贯决策收益 | 看到第一题答案后换第二题是否更好 | 2 题 AUC 净增益 | **无净收益**：4/4 种子为负（均值 −0.0027），oracle 上界仅 +0.0032 |,| L3 序贯决策收益 | 看到第一题答案后换第二题是否更好 | 2 题 AUC 净增益 | **无净增益（仅限：2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）**：4/4 种子为负（均值 −0.0027），候选池内事后选择上界仅 +0.0032 |,seq_scope_limit+oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,43,| 种子 | AUC 固定 | AUC 动态 | 净增益 | 95% CI | oracle 上界 | 不劣于动态的随机换题 |,| 种子 | AUC 固定 | AUC 动态 | 净增益 | 95% CI | 候选池内事后选择上界 | 不劣于动态的随机换题 |,oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,50,**结论：不支持“按答案换题”**。4/4 种子净增益为负，0/4 的 CI 排除 0（主种子 p=0.758）；即使用 val 自己挑题（oracle，纯上界）也只 +0.0032 平均，说明该策略的理论空间 ≤0.5 个 AUC 点；随机换题在 2.6%（平均 12.8/500）的抽样里不劣于动态规则。2 题预算下固定题序已接近饱和（0.887–0.897）。,**结论：在 2 题预算、固定第一题为 S46、候选池为 top-20 AUC ∪ top-10 MI 伙伴、优化目标为总体 AUC 的设定下，按第一题答案换第二题相对固定第二题无净增益**。4/4 种子净增益为负，0/4 的 CI 排除 0（主种子 p=0.758）；即使用 val 自己挑题（候选池内事后选择上界，非理论界）也只 +0.0032 平均，说明在该候选池内可改变的空间 ≤0.5 个 AUC 点；随机换题在 2.6%（平均 12.8/500）的抽样里不劣于动态规则。2 题预算下固定题序已接近饱和（0.887–0.897）。**该结论不外推**：3 题及以上预算、换第一题、更宽的候选池、以及子群召回类目标本轮均未检验。,seq_scope_limit+oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,72,3. **“按答案换题”是否有净收益**：**没有**。净增益 −0.0012 ~ −0.0042（4/4 种子为负，CI 均含 0），oracle 上界 +0.0032。上界小到无实践意义；要 2 题就用固定题序（S46+S28）。,3. **“按答案换题”是否有净增益**：**在本层设定的窄范围内没有**（2 题预算、第一题固定 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC）。净增益 −0.0012 ~ −0.0042（4/4 种子为负，CI 均含 0），候选池内事后选择上界 +0.0032；在该候选池内上界小到无实践意义，要 2 题就用固定题序（S46+S28）。3 题及以上预算未检验，不能据此否定更宽视野的序贯策略。,seq_scope_limit+oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,77,- ❌ “按答案换题能提升 2 题 AUC”：4/4 种子为负，oracle 上界 ≤+0.005。,- ❌ “按答案换题能提升 2 题 AUC”：4/4 种子为负，候选池内事后选择上界 ≤+0.005（仅限本层设定，见 §4）。,oracle_naming
+exp01_intrinsic/outputs/d/SUMMARY.md,91,| 序贯无收益 | 第一题选得最好，第二题信息已饱和 | 用 val 自己挑题的 oracle 也只 +0.0032；随机换题 p95 增益均值 −0.0056 |,| 序贯无净增益（仅限本层设定） | 第一题选得最好，第二题信息已饱和 | 用 val 自己挑题的候选池内事后选择上界也只 +0.0032；随机换题 p95 增益均值 −0.0056 |,seq_scope_limit+oracle_naming
+exp01_intrinsic/outputs/d/deviations.md,50,- 参照线：oracle（用 val 自己挑，纯上界）+ 随机换题 500 次；净增益用成对聚类 bootstrap（1000 次）。,- 参照线：候选池内事后选择（用 val 自己挑该选哪题，只能读作**候选池内事后选择上界**，不是理论界）+ 随机换题 500 次；净增益用成对聚类 bootstrap（1000 次）。,oracle_naming
+exp01_intrinsic/outputs/e/SUMMARY.md,5,- 随机题序重复 5 次取均值；固定题序（高价值/greedy）与关联表全部 train-only。,- 随机题序重复 5 次取均值；固定题序（高价值/static_greedy）与关联表全部 train-only。,greedy_naming
+exp01_intrinsic/outputs/e/SUMMARY.md,17,| greedy | logit | 0.944 | 0.968 | 0.977 | 0.984 | 0.987 | 0.988 | 0.985 |,| static_greedy | logit | 0.944 | 0.968 | 0.977 | 0.984 | 0.987 | 0.988 | 0.985 |,greedy_naming
+exp01_intrinsic/outputs/e/SUMMARY.md,18,| greedy | hgb | 0.946 | 0.969 | 0.978 | 0.985 | 0.988 | 0.989 | 0.990 |,| static_greedy | hgb | 0.946 | 0.969 | 0.978 | 0.985 | 0.988 | 0.989 | 0.990 |,greedy_naming
+exp01_intrinsic/outputs/e/SUMMARY.md,24,"**题序说明（重要）**：`fixed_high_value` 前 5 题为 S46, S55, S28, S11, S57（= train 单题 AUC 前 5）。该题序由 **train 全样本单题 AUC 排序**得到，属 oracle 式高价值题序，是**乐观上界而非可部署策略**（真实场景须先花样本估计题目价值，且题目价值随群体漂移，见 EXP-01C）。`greedy` 同为 train-only。","**题序说明（重要）**：`fixed_high_value` 前 5 题为 S46, S55, S28, S11, S57（= train 单题 AUC 前 5）。该题序由 **train 全样本单题 AUC 排序**得到，属事后最优式（用全 train 估计的）高价值题序，是**乐观上界而非可部署策略**（真实场景须先花样本估计题目价值，且题目价值随群体漂移，见 EXP-01C）。`static_greedy`（旧标签 `greedy`）同为 train-only 的**固定**题序——训练阶段一次性生成，**不是** per-subject 动态换题。",greedy_naming+oracle_naming_adjacent
+exp01_intrinsic/outputs/e/SUMMARY.md,101,- **局限**：argmax 限制在阳性模式；阈值固定 0.5；收益是未校准模型内的相对量；固定题序为 oracle 式上界；随机题序仅重复 5 次；test 尚未外部确认。,- **局限**：argmax 限制在阳性模式；阈值固定 0.5；收益是未校准模型内的相对量；固定题序（高价值/static_greedy）为 train-only 事后最优式上界；随机题序仅重复 5 次；test 尚未外部确认。,oracle_naming_adjacent
+exp01_intrinsic/scripts/d_l3_sequential.py,3,"预算固定 2 题，同一验证集，比较三种策略的 AUC：
+- 固定题序：第一题 j1 固定（train 单题 AUC 最高），第二题 k_fixed 也固定","**本层只检验一个很窄的设定**（EXP-01-R4 已逐处限定，任何引用必须带上这些条件）：
+- 预算固定 **2 题**；
+- 第一题固定为 **S46**（主种子 train 单题 AUC 最高）；
+- 第二题只能在**有限候选池**内选：top-20 AUC ∪ 第一题的 top-10 MI 伙伴（Kset）；
+- 优化目标是**总体阳性 AUC**（不是子群召回/模式识别）。
+
+比较三种策略：
+- 固定题序：第一题 j1 固定，第二题 k_fixed 也固定",seq_scope_limit
+exp01_intrinsic/scripts/d_l3_sequential.py,7,- 两条参照线：oracle 换题（用 val 自己挑，纯上界）与随机换题（500 次随机分配）。,"- 两条参照线：**候选池内事后选择**（用 val 自己挑该选哪题，只作**候选池内事后选择上界**，
+  不是通用/理论界）与随机换题（500 次随机分配）。",oracle_naming
+exp01_intrinsic/scripts/d_l3_sequential.py,9,,"结论只能读作：「在 2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC
+的设定下，按第一题答案换第二题相对固定第二题无净增益」；3 题及以上预算、换第一题、更宽候选池
+**本轮均未检验**。",seq_scope_limit
+exp01_intrinsic/scripts/d_l3_sequential.py,98,        # oracle（用 val 自己挑，仅上界）,        # 候选池内事后选择（用 val 自己挑该选哪题；只能读作候选池内事后选择上界）,oracle_naming
+exp01_intrinsic/scripts/d_l3_sequential.py,314,"               label=f""oracle 上界均值 {seq['oracle_gain'].mean():+.4f}"")","               label=f""候选池内事后选择上界均值 {seq['oracle_gain'].mean():+.4f}"")",oracle_naming
+exp01_intrinsic/scripts/d_l3_sequential.py,321,"    ax.set_title(""2 题预算下“按答案换题”的净收益（95% 聚类 bootstrap CI）"")","    ax.set_title(f""2 题预算（第一题固定 S{j1 + 1}）下“按答案换题”的净增益（95% 聚类 bootstrap CI）"")",seq_scope_limit
+exp01_intrinsic/scripts/d_l4_redundancy.py,291,"                 f""（CI [{r['gain_lo']:+.4f}, {r['gain_hi']:+.4f}]）；oracle 上界仅 ""","                 f""（CI [{r['gain_lo']:+.4f}, {r['gain_hi']:+.4f}]）；候选池内事后选择上界仅 """,oracle_naming
+exp01_intrinsic/scripts/e_probe.py,46,"ORDERS = (""random"", ""fixed_high_value"", ""greedy"")","# 题序标签：`static_greedy` = 训练阶段用 `p3c.orders.greedy_order` 一次性生成的**固定**题序，
+# 与""按每个人已答信息实时选下一题""（dynamic_greedy / per-subject 动态选题）**不是**同一件事。
+# EXP-01-R4 重命名：旧标签 `greedy` → 新标签 `static_greedy`（仅改标签，题序内容与数值不变）。
+ORDERS = (""random"", ""fixed_high_value"", ""static_greedy"")",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,151,"    log(f""greedy 固定题序完成（{time.time()-t:.1f}s，k={len(gre_order)}）"")","    log(f""static_greedy 固定题序完成（{time.time()-t:.1f}s，k={len(gre_order)}）"")",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,158,"        ""greedy"": {""order_1based"": [j + 1 for j in gre_order],
+                   ""balance_acc_history"": [round(float(v), 6) for v in gr_hist]},","        ""static_greedy"": {""order_1based"": [j + 1 for j in gre_order],
+                          ""balance_acc_history"": [round(float(v), 6) for v in gr_hist]},
+        ""_rename_map"": {""static_greedy"": ""旧标签 greedy（EXP-01-R4 重命名；题序内容不变，""
+                                        ""为训练阶段一次性生成的固定题序，非 per-subject 动态选题）""},",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,185,"        elif order == ""greedy"":","        elif order == ""static_greedy"":",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,302,"        elif order == ""greedy"":","        elif order == ""static_greedy"":",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,718,"        f""高价值序为 90 题全排列（前 40 题唯一）；greedy 序 {len(gre_order)} 题唯一；""","        f""高价值序为 90 题全排列（前 40 题唯一）；static_greedy 序 {len(gre_order)} 题唯一；""",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,773,"             (""logit"", ""greedy""): (""#d62728"", ""-"", ""logit / greedy 序""),","             (""logit"", ""static_greedy""): (""#d62728"", ""-"", ""logit / static_greedy 序""),",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,776,"             (""hgb"", ""greedy""): (""#d62728"", ""--"", ""hgb / greedy 序"")}","             (""hgb"", ""static_greedy""): (""#d62728"", ""--"", ""hgb / static_greedy 序"")}",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,880,"    A(f""- 随机题序重复 {N_REPEATS} 次取均值；固定题序（高价值/greedy）与关联表全部 train-only。"")","    A(f""- 随机题序重复 {N_REPEATS} 次取均值；固定题序（高价值/static_greedy）与关联表全部 train-only。"")",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,891,"    for order in (""random"", ""fixed_high_value"", ""greedy""):","    for order in (""random"", ""fixed_high_value"", ""static_greedy""):",greedy_naming
+exp01_intrinsic/scripts/e_probe.py,919,"      ""属 oracle 式高价值题序，是**乐观上界而非可部署策略**（真实场景须先花样本估计题目价值，""
+      ""且题目价值随群体漂移，见 EXP-01C）。`greedy` 同为 train-only。"")","      ""属事后最优式（用全 train 估计的）高价值题序，是**乐观上界而非可部署策略**""
+      ""（真实场景须先花样本估计题目价值，且题目价值随群体漂移，见 EXP-01C）。""
+      ""`static_greedy` 同为 train-only 的**固定**题序（训练阶段一次性生成，""
+      ""不是 per-subject 动态换题；旧标签 `greedy`）。"")",greedy_naming+oracle_naming_adjacent
+exp01_intrinsic/scripts/e_probe.py,1103,"      f""固定题序为 oracle 式上界；随机题序仅重复 {N_REPEATS} 次；test 尚未外部确认。"")","      f""固定题序（高价值/static_greedy）为 train-only 事后最优式上界；""
+      f""随机题序仅重复 {N_REPEATS} 次；test 尚未外部确认。"")",oracle_naming_adjacent
+exp01_revision/outputs/r4/renamed_artifacts/_run_log.txt,13,greedy 固定题序完成,static_greedy 固定题序完成,artifact_copy_label
+exp01_revision/outputs/r4/renamed_artifacts/d_representative_cases.csv,6,oracle 上界仅,候选池内事后选择上界仅,artifact_copy_label
+exp01_revision/outputs/r4/renamed_artifacts/e_group_performance.csv,146,"greedy,","static_greedy,",artifact_copy_label
+exp01_revision/outputs/r4/renamed_artifacts/e_leakage_checks.json,69,greedy 序 40 题唯一,static_greedy 序 40 题唯一,artifact_copy_label
+exp01_revision/outputs/r4/renamed_artifacts/e_order_definition.json,190,"""greedy"":","""static_greedy"":",artifact_copy_label
+exp01_revision/outputs/r4/renamed_artifacts/e_overall_performance.csv,16,"greedy,","static_greedy,",artifact_copy_label

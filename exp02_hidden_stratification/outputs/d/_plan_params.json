@@ -1,0 +1,9 @@
+{
+  "tau_plan": 0.33605570893996056,
+  "spec_target": 0.9,
+  "calib_spec_at_tau": 0.9001931745009659,
+  "calib_recall_at_tau": 0.9242320819112628,
+  "reference_arm": "fixed_high_value",
+  "reference_k": 20,
+  "derived_at": "2026-11-24T19:42:51"
+}

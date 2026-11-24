@@ -1,0 +1,100 @@
+{
+  "analysis_ready": "E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\个人研究\\scl90\\phase1_audit\\outputs\\analysis_ready.csv",
+  "analysis_ready_sha256": "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c",
+  "sha_matches_frozen": true,
+  "n_rows": 14371,
+  "n_items": 90,
+  "item_min": 0,
+  "item_max": 4,
+  "n_positive_R0": 6302,
+  "positive_rate": 0.4385220235195881,
+  "n_unique_patterns": 13280,
+  "n_all_zero": 726,
+  "partition": {
+    "n_records": 14371,
+    "sum_group_counts": 14371,
+    "all_assigned": true,
+    "positive_union_matches_y": true,
+    "n_positive_union": 6302,
+    "n_y_positive": 6302,
+    "n_g0": 8069,
+    "n_positive_groups": 6302
+  },
+  "group_counts": {
+    "G0": 8069,
+    "G1": 0,
+    "G2": 84,
+    "G3": 2839,
+    "G4": 0,
+    "G5": 409,
+    "G6": 471,
+    "G7": 2499
+  },
+  "reachability_all_witnesses_verified": true,
+  "split_summary": [
+    {
+      "split": "train",
+      "n_records": 10060,
+      "n_positive": 4412,
+      "positive_rate": 0.4385685884691849,
+      "n_unique_patterns": 8969,
+      "n_all_zero": 726,
+      "n_records_in_dup_groups": 1203
+    },
+    {
+      "split": "val",
+      "n_records": 2156,
+      "n_positive": 945,
+      "positive_rate": 0.4383116883116883,
+      "n_unique_patterns": 2156,
+      "n_all_zero": 0,
+      "n_records_in_dup_groups": 0
+    },
+    {
+      "split": "test",
+      "n_records": 2155,
+      "n_positive": 945,
+      "positive_rate": 0.4385150812064965,
+      "n_unique_patterns": 2155,
+      "n_all_zero": 0,
+      "n_records_in_dup_groups": 0
+    }
+  ],
+  "split_seed": 20261021,
+  "groups_with_shared_pattern_across_splits": 0,
+  "historical_split_reproduction": {
+    "split_summary_match": true,
+    "hist_summary": [
+      {
+        "split": "train",
+        "n_records": 10060,
+        "n_positive": 4412,
+        "positive_rate": 0.4385685884691849,
+        "n_unique_patterns": 8969,
+        "n_all_zero": 726,
+        "n_records_in_dup_groups": 1203
+      },
+      {
+        "split": "val",
+        "n_records": 2156,
+        "n_positive": 945,
+        "positive_rate": 0.4383116883116883,
+        "n_unique_patterns": 2156,
+        "n_all_zero": 0,
+        "n_records_in_dup_groups": 0
+      },
+      {
+        "split": "test",
+        "n_records": 2155,
+        "n_positive": 945,
+        "positive_rate": 0.4385150812064965,
+        "n_unique_patterns": 2155,
+        "n_all_zero": 0,
+        "n_records_in_dup_groups": 0
+      }
+    ],
+    "test_set_exact_match_errors_phase2": true,
+    "n_test_mine": 2155,
+    "n_test_hist": 2155
+  }
+}

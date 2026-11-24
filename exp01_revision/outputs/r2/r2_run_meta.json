@@ -1,0 +1,68 @@
+{
+  "spec": "RESEARCH_SPEC_ROUND2.md §R2",
+  "seed": 20261124,
+  "split_seed": 20261021,
+  "n_train": 10060,
+  "n_val": 2156,
+  "n_test_used": 0,
+  "val_group_counts": {
+    "G0": 1211,
+    "G2": 15,
+    "G3": 439,
+    "G5": 58,
+    "G6": 75,
+    "G7": 358
+  },
+  "val_positive_rate": 0.4383116883116883,
+  "classes": [
+    "G0",
+    "G2",
+    "G3",
+    "G5",
+    "G6",
+    "G7"
+  ],
+  "positive_classes": [
+    "G2",
+    "G3",
+    "G5",
+    "G6",
+    "G7"
+  ],
+  "infer_labels": [
+    "G3",
+    "G7"
+  ],
+  "orders": [
+    "random",
+    "fixed_high_value",
+    "static_greedy"
+  ],
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    90
+  ],
+  "n_repeats_random": 5,
+  "pooling": {
+    "primary": "per_repeat_mean",
+    "contrast": "fused_prob_mean",
+    "why": "随机题序 5 次重复用不同掩码，融合概率的题目并集 4.5xK，等于用了超过 K 题的信息"
+  },
+  "bootstrap": {
+    "cluster": "pattern_hash",
+    "n_boot": 1000,
+    "alpha": 0.05
+  },
+  "nested_calibration": {
+    "n_repeats": 2,
+    "frac_calib": 0.25
+  },
+  "legacy_reproduction_max_abs_diff": 5.551115123125783e-17,
+  "figure_font": "Microsoft YaHei",
+  "hash_ok": true
+}

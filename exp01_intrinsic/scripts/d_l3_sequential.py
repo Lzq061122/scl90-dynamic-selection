@@ -1,12 +1,22 @@
 """EXP-01D 第 3 层：序贯决策收益（知道第一题作答后再选第二题 vs 固定第二题）。
 
-预算固定 2 题，同一验证集，比较三种策略的 AUC：
-- 固定题序：第一题 j1 固定（train 单题 AUC 最高），第二题 k_fixed 也固定
+**本层只检验一个很窄的设定**（EXP-01-R4 已逐处限定，任何引用必须带上这些条件）：
+- 预算固定 **2 题**；
+- 第一题固定为 **S46**（主种子 train 单题 AUC 最高）；
+- 第二题只能在**有限候选池**内选：top-20 AUC ∪ 第一题的 top-10 MI 伙伴（Kset）；
+- 优化目标是**总体阳性 AUC**（不是子群召回/模式识别）。
+
+比较三种策略：
+- 固定题序：第一题 j1 固定，第二题 k_fixed 也固定
   （在 Kset 内按 train 内 5 折 CV AUC 选最优）；
 - 按答案换题：观察到 j1 的具体取值 v 后，用 train 子组判别力挑第二题 k*(v)；
-- 两条参照线：oracle 换题（用 val 自己挑，纯上界）与随机换题（500 次随机分配）。
+- 两条参照线：**候选池内事后选择**（用 val 自己挑该选哪题，只作**候选池内事后选择上界**，
+  不是通用/理论界）与随机换题（500 次随机分配）。
 
 净增益 = AUC(按答案换题) - AUC(固定题序)，成对聚类 bootstrap 95%CI，4 个划分种子各自复现。
+结论只能读作：「在 2 题预算、固定第一题 S46、候选池 top-20 AUC ∪ top-10 MI 伙伴、目标总体 AUC
+的设定下，按第一题答案换第二题相对固定第二题无净增益」；3 题及以上预算、换第一题、更宽候选池
+**本轮均未检验**。
 另出 `d_conditional_rank_shift.csv`：条件在 (j, v) 下 90 题的子组 AUC 与全局排名对比，
 用于回答“哪些单题价值一般却能改变后续题目的价值排序”。
 """
@@ -95,7 +105,7 @@ def main(seed0: int = C.MAIN_SEED) -> dict:
                 continue
             sub_strength[v] = np.array([abs(est.auc_score(Xtr[m, k], ytr[m]) - 0.5)
                                         for k in kset])
-        # oracle（用 val 自己挑，仅上界）
+        # 候选池内事后选择（用 val 自己挑该选哪题；只能读作候选池内事后选择上界）
         val_sub = {}
         for v in range(C.N_VALUES):
             m = Xva[:, j1] == v
@@ -311,14 +321,14 @@ def _plot(shift, seq, picks, auc_tr, j1, prim) -> None:
                 fmt="none", ecolor="#2c3e50", capsize=3)
     ax.axhline(0, color="k", lw=0.8)
     ax.axhline(float(seq["oracle_gain"].mean()), color="#16a085", ls="--", lw=1,
-               label=f"oracle 上界均值 {seq['oracle_gain'].mean():+.4f}")
+               label=f"候选池内事后选择上界均值 {seq['oracle_gain'].mean():+.4f}")
     ax.axhline(float(seq["random_p95_gain"].mean()), color="#e67e22", ls=":", lw=1,
                label=f"随机换题 p95 {seq['random_p95_gain'].mean():+.4f}")
     ax.set_xticks(x)
     ax.set_xticklabels([str(int(s))[-2:] for s in seq["seed"]], fontsize=8)
     ax.set_xlabel("划分种子（后两位）")
     ax.set_ylabel("净增益 ΔAUC = 动态 − 固定")
-    ax.set_title("2 题预算下“按答案换题”的净收益（95% 聚类 bootstrap CI）")
+    ax.set_title(f"2 题预算（第一题固定 S{j1 + 1}）下“按答案换题”的净增益（95% 聚类 bootstrap CI）")
     ax.legend(fontsize=7)
     fig.tight_layout()
     viz.save(fig, "d_conditional_value_shift.png", sub="d")

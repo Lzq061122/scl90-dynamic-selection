@@ -1,0 +1,9 @@
+﻿group,n_records,n_unique_patterns,n_duplicate_groups,n_records_in_dup_groups,max_group_size,n_after_dedup
+G0,8069,7009,109,1169,726,7009
+G1,0,0,0,0,0,0
+G2,84,84,0,0,1,84
+G3,2839,2838,1,2,2,2838
+G4,0,0,0,0,0,0
+G5,409,409,0,0,1,409
+G6,471,471,0,0,1,471
+G7,2499,2469,2,32,23,2469

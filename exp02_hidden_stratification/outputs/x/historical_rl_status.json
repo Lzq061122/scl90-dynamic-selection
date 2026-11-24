@@ -1,0 +1,14 @@
+{
+  "policy": "historical_rl",
+  "status": "not_comparable",
+  "checked_on": "2026-11-24",
+  "checked_tree": "research/round2-exp01r-exp02（工作树）",
+  "evidence": [
+    "本工作树**没有** phase3_policy_learning/ 目录；该目录只存在于分支 dev/phase3-constrained-replay（`git ls-tree -r --name-only dev/phase3-constrained-replay`）。",
+    "该分支 phase3_policy_learning/README.md 首句明写：『不训练 RL/DQN，不做正式多折或大规模搜索』；src/p3/real_protocol.py 的 training_authorized 固定为 false，只做零更新回放。",
+    "唯一真正跑过训练的是 src/p3/toy.py 的表格 Q-learning，且只在 3 题二值合成任务（XOR / 简单控制）上；SYNTHETIC_VALUE_a29c49b.md 写明『不读 analysis_ready.csv』。",
+    "该合成任务的奖励是手设的（每题 −0.01、错判终止 −1），不是 SCL-90 的 λ_FN/λ_FP/c 口径；状态空间 3 题二值、动作 3 ASK+2 STOP，与 90 题 0–4 量表不可映射，无法在本轮预算 K/L 上给出可比数字。",
+    "该分支自留证据 reviews/Q_INDEPENDENCE_f1a462d.json 显示实现的 q 与经验条件分布不符（0.9412 vs 0.8000），连合成结果本身也不构成可靠参照。"
+  ],
+  "consequence": "在任何表格里 historical_rl 只能以 not_comparable 出现，并附本 status；禁止引用历史报告中的任何 RL 数字，禁止用 0 或占位数字参与比较或绘图。"
+}

@@ -43,7 +43,10 @@ N_REPEATS = config.N_PROBE_REPEATS        # 随机题序重复次数
 BUDGETS = tuple(config.DISTRACTOR_POOL)   # (5, 10, 15, 20, 30, 40)
 BUDGET_FULL = 90
 MODELS = ("logit", "hgb")
-ORDERS = ("random", "fixed_high_value", "greedy")
+# 题序标签：`static_greedy` = 训练阶段用 `p3c.orders.greedy_order` 一次性生成的**固定**题序，
+# 与"按每个人已答信息实时选下一题"（dynamic_greedy / per-subject 动态选题）**不是**同一件事。
+# EXP-01-R4 重命名：旧标签 `greedy` → 新标签 `static_greedy`（仅改标签，题序内容与数值不变）。
+ORDERS = ("random", "fixed_high_value", "static_greedy")
 POS_GROUPS = ("G2", "G3", "G5", "G6", "G7")
 THRESH = 0.5                              # 平衡准确率的固定阈值（预声明）
 GAIN_ORDER = "fixed_high_value"
@@ -148,15 +151,17 @@ def main() -> None:
     t = time.time()
     gr_items_1b, gr_hist = greedy_order(X_tr, y_tr, k_max=max(BUDGETS), seed=config.SPLIT_SEED)
     gre_order = [int(i - 1) for i in gr_items_1b]
-    log(f"greedy 固定题序完成（{time.time()-t:.1f}s，k={len(gre_order)}）")
+    log(f"static_greedy 固定题序完成（{time.time()-t:.1f}s，k={len(gre_order)}）")
     assert len(gre_order) >= max(BUDGETS)
     order_def = {
         "seed": config.SPLIT_SEED,
         "source": "train only",
         "fixed_high_value": {"order_1based": [j + 1 for j in hv_order],
                              "item_auc_train": [round(float(a), 6) for a in item_auc]},
-        "greedy": {"order_1based": [j + 1 for j in gre_order],
-                   "balance_acc_history": [round(float(v), 6) for v in gr_hist]},
+        "static_greedy": {"order_1based": [j + 1 for j in gre_order],
+                          "balance_acc_history": [round(float(v), 6) for v in gr_hist]},
+        "_rename_map": {"static_greedy": "旧标签 greedy（EXP-01-R4 重命名；题序内容不变，"
+                                        "为训练阶段一次性生成的固定题序，非 per-subject 动态选题）"},
     }
     (OUT / "e_order_definition.json").write_text(
         json.dumps(order_def, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -182,7 +187,7 @@ def main() -> None:
             keep = np.ones((n_va, pr.N_ITEMS), dtype=bool)
         elif order == "fixed_high_value":
             keep = pr.keep_prefix(hv_order, k, n_va)
-        elif order == "greedy":
+        elif order == "static_greedy":
             keep = pr.keep_prefix(gre_order, k, n_va)
         elif order == "random":
             keep = pr.keep_random(k, n_va, np.random.default_rng(SEED + 1000 * rep + k))
@@ -299,7 +304,7 @@ def main() -> None:
             keep = np.ones((n, pr.N_ITEMS), dtype=bool)
         elif order == "fixed_high_value":
             keep = pr.keep_prefix(hv_order, k, n)
-        elif order == "greedy":
+        elif order == "static_greedy":
             keep = pr.keep_prefix(gre_order, k, n)
         else:
             keep = pr.keep_random(k, n, np.random.default_rng(SEED + 5000 + salt + k))
@@ -715,7 +720,7 @@ def run_leakage_checks(ds, tr, va, logit, hgb, X_va, y_va, states,
     add("fixed_orders_train_only",
         len(set(hv_order)) == pr.N_ITEMS and len(set(gre_order)) == len(gre_order)
         and len(gre_order) >= max(BUDGETS),
-        f"高价值序为 90 题全排列（前 40 题唯一）；greedy 序 {len(gre_order)} 题唯一；"
+        f"高价值序为 90 题全排列（前 40 题唯一）；static_greedy 序 {len(gre_order)} 题唯一；"
         f"两者仅由 train（n={len(tr)}）生成")
 
     # k) test 完全未用
@@ -770,10 +775,10 @@ def make_figures(df_overall, df_group, df_gain, FIG, pos_lab) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.2))
     style = {("logit", "random"): ("#1f77b4", "-", "logit / 随机题序"),
              ("logit", "fixed_high_value"): ("#2ca02c", "-", "logit / 固定高价值序"),
-             ("logit", "greedy"): ("#d62728", "-", "logit / greedy 序"),
+             ("logit", "static_greedy"): ("#d62728", "-", "logit / static_greedy 序"),
              ("hgb", "random"): ("#1f77b4", "--", "hgb / 随机题序"),
              ("hgb", "fixed_high_value"): ("#2ca02c", "--", "hgb / 固定高价值序"),
-             ("hgb", "greedy"): ("#d62728", "--", "hgb / greedy 序")}
+             ("hgb", "static_greedy"): ("#d62728", "--", "hgb / static_greedy 序")}
     for ax, metric, ylab in ((axes[0], "auc", "AUC（总体阳性）"),
                              (axes[1], "brier", "Brier（越低越好）")):
         for key, (col, ls, lab) in style.items():
@@ -877,7 +882,7 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
     A(f"- 口径：冻结 R0（C1∨C2∨C3）；**train={n_tr} 拟合、val={n_va} 评估**。")
     A(f"- **test={n_test} 行本轮 0 次使用**（自检项 `test_split_untouched` 通过）；"
       "按规范由 Lead 在汇总阶段一次性确认（seed=20261021 的 test 复核）。")
-    A(f"- 随机题序重复 {N_REPEATS} 次取均值；固定题序（高价值/greedy）与关联表全部 train-only。")
+    A(f"- 随机题序重复 {N_REPEATS} 次取均值；固定题序（高价值/static_greedy）与关联表全部 train-only。")
     A(f"- 探针：logit（主；540 one-hot + K/90，未答=NaN 单独占一列）、hgb（敏感性）；"
       f"阈值固定 {THRESH}；CI=聚类 bootstrap（pattern_hash，主表 {BOOT_REPS_MAIN} 次）。")
     A(f"- 泄漏自检 {checks['summary']['n_passed']}/{checks['summary']['n_checks']} 通过"
@@ -888,7 +893,7 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
     A("")
     A("| 题序 | 模型 | K=5 | 10 | 15 | 20 | 30 | 40 | 90 |")
     A("|---|---|---|---|---|---|---|---|---|")
-    for order in ("random", "fixed_high_value", "greedy"):
+    for order in ("random", "fixed_high_value", "static_greedy"):
         for mdl in MODELS:
             cells = []
             for k in list(BUDGETS):
@@ -916,8 +921,10 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
     A("**题序说明（重要）**：`fixed_high_value` 前 5 题为 " +
       ", ".join("S%d" % (j + 1) for j in hv_top5) +
       "（= train 单题 AUC 前 5）。该题序由 **train 全样本单题 AUC 排序**得到，"
-      "属 oracle 式高价值题序，是**乐观上界而非可部署策略**（真实场景须先花样本估计题目价值，"
-      "且题目价值随群体漂移，见 EXP-01C）。`greedy` 同为 train-only。")
+      "属事后最优式（用全 train 估计的）高价值题序，是**乐观上界而非可部署策略**"
+      "（真实场景须先花样本估计题目价值，且题目价值随群体漂移，见 EXP-01C）。"
+      "`static_greedy` 同为 train-only 的**固定**题序（训练阶段一次性生成，"
+      "不是 per-subject 动态换题；旧标签 `greedy`）。")
     A("")
     A("## 2. 能否预测具体阳性模式（随机题序，多分类 logit，one-vs-rest AUC）")
     A("")
@@ -1100,7 +1107,8 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
       "能由规则结构解释的是 top-1 增量在 total 分层下变小（层内众数已达 83%）；"
       "③小样本——G2/G5/G6 的 val 为 15/58/75，只作探索；④多重比较——层内比较不作显著性宣称。")
     A("- **局限**：argmax 限制在阳性模式；阈值固定 0.5；收益是未校准模型内的相对量；"
-      f"固定题序为 oracle 式上界；随机题序仅重复 {N_REPEATS} 次；test 尚未外部确认。")
+      f"固定题序（高价值/static_greedy）为 train-only 事后最优式上界；"
+      f"随机题序仅重复 {N_REPEATS} 次；test 尚未外部确认。")
     A("")
     A("## 6. 文件")
     A("")

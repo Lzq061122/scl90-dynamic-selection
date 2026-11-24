@@ -1,0 +1,7 @@
+# 逐人明细与缓存不入库（含 record_id / pattern_hash / 90 题原始作答）
+outputs/**/_detail/
+outputs/**/_traces/
+outputs/cache/
+private/
+__pycache__/
+*.pyc

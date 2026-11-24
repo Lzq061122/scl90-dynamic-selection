@@ -135,6 +135,10 @@ exp01_intrinsic/
 3. **序贯决策收益**：`d_sequential_gain.csv`：在给定第一题 j 的作答后，
    动态选择第二题 vs 固定最优第二题，比较 2 题预算下的 AUC；
    报告"按答案换题"相对"固定题序"的净增益（同预算、同验证集）。
+   > 口径补记（EXP-01-R4，不改变任何预声明门槛）：实际执行时第一题固定为 **S46**、
+   > 第二题候选池为 **top-20 AUC ∪ 第一题的 top-10 MI 伙伴**、目标为**总体阳性 AUC**；
+   > 参照线（用 val 自己挑题）只能读作**候选池内事后选择上界**，不是理论界。
+   > 本层结论只在该设定内成立，不得外推到 3 题及以上预算。
 - `d_redundancy.csv`：高 MI 且价值排序高度一致的题目簇（阈值预先声明：
   MI ≥ 0.15 且 Spearman ≥ 0.9），给每簇代表题与冗余损失。
 - `d_representative_cases.csv`：3–5 个代表案例（题号、MI、条件 AUC 变化、
@@ -148,6 +152,9 @@ exp01_intrinsic/
   （`probe.build_state` 断言：未答位置为 NaN，已答 0 分为 0.0）。
 - 题量：5/10/15/20/30/40（+90 作参照）；题序：①每记录随机子集（多次重复）
   ②固定高价值序（train-only 单题 AUC 排序）③`p3c.orders.greedy_order`（train-only）。
+  > 命名（EXP-01-R4）：③ 在产物/报告中记作 **`static_greedy`**（旧标签 `greedy`）。
+  > 它是**训练阶段一次性生成的固定题序**，不是"按每位受测者已答信息实时选下一题"的动态选题；
+  > 两者不得混称。
 - 标签：train 上拟合，val 上评估；test 只在 Lead 汇总时一次性确认。
 - `e_overall_performance.csv`：题量 × 题序 × 模型 → AUC、平衡准确率、Brier、
   logloss、校准斜率；附聚类 bootstrap CI。

@@ -1,0 +1,618 @@
+{
+  "generated_at": "2026-11-24T19:33:24",
+  "checks_total": 80,
+  "checks_failed": 0,
+  "negative_controls": {
+    "full_total": {
+      "raised": true,
+      "message": "特征泄漏：[{'type': 'aggregate_from_full_answers', 'aggregate': 'total', 'column': 540}, {'type': 'aggregate_from_full_answers', 'aggregate': 'pst', 'column': 541}, "
+    },
+    "oracle_label": {
+      "raised": true,
+      "message": "特征泄漏：[{'type': 'column_equals_label', 'column': 540}, {'type': 'perfect_separation', 'column': 540}]"
+    }
+  },
+  "checks": [
+    {
+      "name": "数据行数 == 14371",
+      "ok": true,
+      "detail": "14371"
+    },
+    {
+      "name": "90 题",
+      "ok": true,
+      "detail": "(14371, 90)"
+    },
+    {
+      "name": "SHA256 与冻结记录一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "取值域 0..4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "group>0 ⇔ R0 阳性",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "划分计数合计 == n",
+      "ok": true,
+      "detail": "{'train': 10060, 'val': 2156, 'test': 2155}"
+    },
+    {
+      "name": "fit/calib/val/test 均非空",
+      "ok": true,
+      "detail": "{'fit': 7042, 'calib': 3018, 'val': 2156, 'test': 2155, 'train': 10060}"
+    },
+    {
+      "name": "G1/G4 观测为 0（经验稀有，非规则禁止）",
+      "ok": true,
+      "detail": "{'G0': 8069, 'G1': 0, 'G2': 84, 'G3': 2839, 'G4': 0, 'G5': 409, 'G6': 471, 'G7': 2499}"
+    },
+    {
+      "name": "fit 与 calib 的 pattern_hash 无交集",
+      "ok": true,
+      "detail": "fit=5951 calib=3018 overlap=0"
+    },
+    {
+      "name": "flip_distance 覆盖完整且非负",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "分层表行数与数据一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hard_positive ⊆ {G3,G5,G6,G7} 阳性",
+      "ok": true,
+      "detail": "n=6218"
+    },
+    {
+      "name": "hard_near_boundary ⊆ hard_positive",
+      "ok": true,
+      "detail": "n=1839"
+    },
+    {
+      "name": "severity_quintile ∈ 1..5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "observe 只暴露 4 类字段（无真值/无标签）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "初始状态全部未答（scores 全 NaN）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "初始状态无已答标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "step 返回真实作答（逐行不同题号）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "state 累积题号顺序",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "n_asked 正确累加",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "已答位置写回分数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "每行已答 2 题",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未答位置仍为 NaN（计数一致）",
+      "ok": true,
+      "detail": "nan=528"
+    },
+    {
+      "name": "已答 0 分 != 未答 NaN",
+      "ok": true,
+      "detail": "row=0 item=1"
+    },
+    {
+      "name": "重复提问必须报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题号越界必须报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "题号 0 必须报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空批次必须报错",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "post_hoc 与数据一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "编码维度 90×6",
+      "ok": true,
+      "detail": "(400, 540)"
+    },
+    {
+      "name": "干净特征不触发泄漏报警（反恒真）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "干净编码通过掩码一致性审计",
+      "ok": true,
+      "detail": "max|Δ|=0"
+    },
+    {
+      "name": "负控：把未答当 0 的编码器必须被抓",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "负控：注入完整总分（total/pst/max_factor_mean）必须报错",
+      "ok": true,
+      "detail": "特征泄漏：[{'type': 'aggregate_from_full_answers', 'aggregate': 'total', 'column': 540}, {'type': 'aggregate_from_full_answers', 'aggregate': 'pst', 'column': 541}, "
+    },
+    {
+      "name": "负控：注入真实标签必须报错",
+      "ok": true,
+      "detail": "特征泄漏：[{'type': 'column_equals_label', 'column': 540}, {'type': 'perfect_separation', 'column': 540}]"
+    },
+    {
+      "name": "探针可预测且概率合法",
+      "ok": true,
+      "detail": "p=[0.447, 0.114, 0.085, 0.162, 0.399, 0.495]"
+    },
+    {
+      "name": "Platt 校准可拟合且输出合法",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "概率指标可计算（Brier/LogLoss/ECE 均有限）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "original_order 是 1..90 排列",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fixed_high_value 是排列且只用 train 生成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fixed_high_value 的 provenance 记录了 train 行数",
+      "ok": true,
+      "detail": "10060"
+    },
+    {
+      "name": "fixed_high_value 拒绝用 val 生成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rule_aware_ref 是排列且标为 rule_informed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "random 同 seed 可复现",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "historical_rl 标为 not_comparable 且写了原因",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "historical_rl 不可构造（不得用未验证数字填表）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "run_batch 记录了 3 步题号/答案",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "run_batch 的答案与真实答卷一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "run_batch 概率轨迹形状正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "早停生效（stop_step==2）",
+      "ok": true,
+      "detail": "[2, 2, 2, 2, 2, 2]"
+    },
+    {
+      "name": "早停后记录按 stop_step 切",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "早停原因被记录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "轨迹落盘可回读（6 条）",
+      "ok": true,
+      "detail": "E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp02_hidden_stratification\\outputs\\_traces\\sanity\\original_order.jsonl"
+    },
+    {
+      "name": "轨迹只出现在 _traces 下",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "轨迹不含 record_id、不含 90 题全量作答",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "隐私闸拒绝写进会提交的路径",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "git 已忽略 _traces（gitignore 生效）",
+      "ok": true,
+      "detail": "ignored: E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp02_hidden_stratification\\outputs\\_traces\\sanity\\original_order.jsonl"
+    },
+    {
+      "name": "混淆矩阵计数正确",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "name": "recall/specificity 正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "固定特异度阈值可达标",
+      "ok": true,
+      "detail": "spec=0.905"
+    },
+    {
+      "name": "同特异度对照表可生成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "聚类 bootstrap CI 可用（按 pattern_hash 重抽样）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "配对 bootstrap 给出 CI + McNemar p（不再有 p_two_sided）",
+      "ok": true,
+      "detail": "p_mcnemar=2.545e-05 p_boot=0"
+    },
+    {
+      "name": "聚类 bootstrap 长度不一致必须报错（C10b）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "配对 bootstrap 长度不一致必须报错（C10b）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "McNemar 长度不一致必须报错（C10b）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "worst_group_recall 缺 positives 列必须报错（C3c）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "worst_group_recall 显式 min_n=None 才允许跳过门槛（C3c）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "threshold_for_specificity 不可达时标 degenerate 且 feasible 与真实特异度一致（C4d）",
+      "ok": true,
+      "detail": "thr=0.99 spec=1.000"
+    },
+    {
+      "name": "metrics_at_specificity 自选阈值时必须告警并登记（C4f）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "binary_metrics 带 info_scope 且缺省为 answered_k（C10a）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full90 标记为不可部署并带告警文案（C10a）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "group_metrics 同样携带 info_scope（C10a）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "混 scope 的汇总表必须报错 / 可拆分（C10a）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "门槛口径分列：gate_recall 按阳性数、gate_records 按记录数（C9d）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "裸 gate 字段已移除（误用即 KeyError，见 D12）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cluster_bootstrap_* 结果带 info_scope（C10a）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "McNemar 精确检验计数正确",
+      "ok": true,
+      "detail": "{'b': 2, 'c': 0, 'n_discordant': 2, 'p_value': 0.5, 'test': 'mcnemar_exact'}"
+    },
+    {
+      "name": "BH-FDR 单调不减",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "δ 等效性三态可判定",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "notes": {
+    "availability": {
+      "n": 14371,
+      "n_items": 90,
+      "sha256_ok": true,
+      "item_range": [
+        0,
+        4
+      ],
+      "group_counts": {
+        "G0": 8069,
+        "G1": 0,
+        "G2": 84,
+        "G3": 2839,
+        "G4": 0,
+        "G5": 409,
+        "G6": 471,
+        "G7": 2499
+      },
+      "split_counts": {
+        "train": 10060,
+        "val": 2156,
+        "test": 2155
+      },
+      "positive_rate": 0.4385220235195881,
+      "group_positive_consistent": true,
+      "margins_finite_positive": true,
+      "seed": 20261021,
+      "views": {
+        "fit": 7042,
+        "calib": 3018,
+        "val": 2156,
+        "test": 2155,
+        "train": 10060
+      },
+      "flip_distance": {
+        "status": "ok",
+        "source": "r6:E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp01_revision\\outputs\\r6\\_detail\\flip_distance.csv",
+        "coverage": 1.0,
+        "reason": "",
+        "tried": [
+          "r6:E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp01_revision\\outputs\\r6\\_detail\\flip_distance.csv"
+        ],
+        "positive_median": 11.0,
+        "sd": 23.35650973314157
+      },
+      "flip_distance_std": {
+        "status": "ok",
+        "train_mean": 12.859741550695825,
+        "train_sd": 23.198403620564108,
+        "n_train": 10060,
+        "source": "E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp01_revision\\outputs\\r6\\r6_standardization.json"
+      },
+      "strata": {
+        "flip_bins": [
+          "<=1",
+          "2-5",
+          "6-10",
+          "11-20",
+          "21-40",
+          ">40",
+          "NA"
+        ],
+        "hard_positive_groups": [
+          "G3",
+          "G5",
+          "G6",
+          "G7"
+        ],
+        "hard_boundary_quantile": 0.25,
+        "note": "分档用 flip_distance（R6 精确 MILP），不用 dist_to_boundary"
+      }
+    },
+    "flip_distance": {
+      "status": "ok",
+      "source": "r6:E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp01_revision\\outputs\\r6\\_detail\\flip_distance.csv",
+      "coverage": 1.0,
+      "reason": "",
+      "tried": [
+        "r6:E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp01_revision\\outputs\\r6\\_detail\\flip_distance.csv"
+      ],
+      "positive_median": 11.0,
+      "sd": 23.35650973314157
+    },
+    "strata_preview": [
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "2-5",
+        "severity_quintile": 2,
+        "N": 2386,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "6-10",
+        "severity_quintile": 1,
+        "N": 2200,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "2-5",
+        "severity_quintile": 3,
+        "N": 1609,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "2-5",
+        "severity_quintile": 1,
+        "N": 546,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "<=1",
+        "severity_quintile": 3,
+        "N": 455,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "6-10",
+        "severity_quintile": 2,
+        "N": 366,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "infer"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "<=1",
+        "severity_quintile": 4,
+        "N": 242,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "explore"
+      },
+      {
+        "group": "G0",
+        "n_conditions": 0,
+        "flip_bin": "2-5",
+        "severity_quintile": 4,
+        "N": 179,
+        "positives": 0,
+        "hard_positive": 0,
+        "positive_rate": 0.0,
+        "gate": "explore"
+      }
+    ],
+    "calibration": {
+      "cal_brier": 0.148736,
+      "cal_log_loss": 0.461476,
+      "cal_ece": 0.058761,
+      "cal_p_mean": 0.476224,
+      "cal_obs_rate": 0.47625
+    },
+    "historical_rl": {
+      "policy": "historical_rl",
+      "status": "not_comparable",
+      "checked_on": "2026-11-24",
+      "checked_tree": "research/round2-exp01r-exp02（工作树）",
+      "evidence": [
+        "本工作树**没有** phase3_policy_learning/ 目录；该目录只存在于分支 dev/phase3-constrained-replay（`git ls-tree -r --name-only dev/phase3-constrained-replay`）。",
+        "该分支 phase3_policy_learning/README.md 首句明写：『不训练 RL/DQN，不做正式多折或大规模搜索』；src/p3/real_protocol.py 的 training_authorized 固定为 false，只做零更新回放。",
+        "唯一真正跑过训练的是 src/p3/toy.py 的表格 Q-learning，且只在 3 题二值合成任务（XOR / 简单控制）上；SYNTHETIC_VALUE_a29c49b.md 写明『不读 analysis_ready.csv』。",
+        "该合成任务的奖励是手设的（每题 −0.01、错判终止 −1），不是 SCL-90 的 λ_FN/λ_FP/c 口径；状态空间 3 题二值、动作 3 ASK+2 STOP，与 90 题 0–4 量表不可映射，无法在本轮预算 K/L 上给出可比数字。",
+        "该分支自留证据 reviews/Q_INDEPENDENCE_f1a462d.json 显示实现的 q 与经验条件分布不符（0.9412 vs 0.8000），连合成结果本身也不构成可靠参照。"
+      ],
+      "consequence": "在任何表格里 historical_rl 只能以 not_comparable 出现，并附本 status；禁止引用历史报告中的任何 RL 数字，禁止用 0 或占位数字参与比较或绘图。"
+    },
+    "git_ignore_check": {
+      "status": "ignored",
+      "detail": "E:\\lzq的文件\\大学\\03_竞赛与项目\\心理组\\scl90-dynamic-selection\\exp02_hidden_stratification\\outputs\\_traces\\sanity\\original_order.jsonl"
+    },
+    "font": "Microsoft YaHei"
+  }
+}

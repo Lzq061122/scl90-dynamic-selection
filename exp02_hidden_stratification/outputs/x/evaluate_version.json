@@ -1,0 +1,50 @@
+{
+  "file": "exp02_hidden_stratification/src/exp02/evaluate.py",
+  "status": "FROZEN",
+  "version": "1.1.1",
+  "version_label": "v1.1（r-seq 42 项校验后的 5 处修复）+ v1.1.1（移除裸 gate、bootstrap 结果带 info_scope）",
+  "sha256": "12ac43cdc509c6a68ff484a8e635d9da8d543b5c1ed09a10ff7d90f81d3f7da6",
+  "size_bytes": 30172,
+  "file_mtime": "2026-11-24T19:27",
+  "frozen_at": "2026-11-24T19:40:00+08:00",
+  "frozen_by": "env",
+  "independent_validations": [
+    {
+      "by": "r-seq（t10，合成数据已知真值）",
+      "script": "exp02_hidden_stratification/scripts/x_stat_synthetic_validation.py",
+      "seed_base": 20261124,
+      "result": "50 项检查：49 PASS / 0 FAIL / 1 NOTE（C1c-iid 属对照下限，不是缺陷）",
+      "recorded_sha256_prefix": "12ac43cd",
+      "recorded_size_bytes": 30172,
+      "note": "与本文件记录的 sha256/大小一致，说明 r-seq 最终校验的就是这一版"
+    },
+    {
+      "by": "env（本地复跑，冻结时点）",
+      "command": "python exp02_hidden_stratification/scripts/x_stat_synthetic_validation.py",
+      "elapsed_s": 14.3,
+      "result": "49 PASS / 0 FAIL / 1 NOTE",
+      "note": "同一固定 seed（seed_base=20261124）下逐项一致"
+    },
+    {
+      "by": "captain（独立脚本 9/9）",
+      "result": "C3c ×3、C10b、C9e、C10a ×2、C4d、C4f 全通过"
+    }
+  ],
+  "self_checks": {
+    "run_00_sanity.py": "80/80 通过（exit 0），含 4 个真负控 + 反恒真对照 + r-seq 修订后新增 14 项断言",
+    "demo_env_smoke.py": "单受测者与 --n 5 --k 12 均 exit 0"
+  },
+  "frozen_contract": {
+    "rule": "02A–02E 的全部产出（含 CI、门槛、degenerate 判定、p 值）均以本 sha256 的 evaluate.py 为准；此后不再修改该文件。",
+    "if_change_needed": "任何修改前必须先通知 captain + e02ab + e02c + e02de + r-seq，并说明『哪些表必须重算』；改完更新本 JSON 的 sha256 并写明变更点与影响面。",
+    "why": "evaluate.py 在 r-seq 校验期间被并发改写 4 次（18090→29948→30059→30172 B），每版都需重跑；若 02A–02E 产出期间再变，三人的 CI/门槛/判定会建立在不同指标层上。"
+  },
+  "interface_summary_for_report": {
+    "info_scope": "answered_k（默认，可部署）/ full90（后验上限，usable_for_deployment=False）",
+    "worst_group_recall": "缺 positives 列 → KeyError；跳过门槛须 min_n=None 且 gate_applied=False",
+    "threshold_for_specificity": "feasible 与真实特异度一致；判『不可行』看 degenerate",
+    "cluster_bootstrap_paired": "p_value_recommended = p_mcnemar（正式）；p_boot_descriptive 仅描述",
+    "gate_fields": "gate_recall（阳性数）/ gate_records（记录数）；裸 gate 已移除",
+    "length_checks": "clusters/y/pred 等长断言，不等即 ValueError"
+  }
+}

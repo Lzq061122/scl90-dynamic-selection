@@ -288,7 +288,7 @@ def _representative_cases(red, clusters, scan_idx, M, rho, auc_tr, rank_tr, iu) 
         "redundancy_loss": np.nan,
         "stability": "稳定（4/4 种子为负）" if int((seq["net_gain"] > 0).sum()) == 0 else "不稳定",
         "note": (f"固定第二题 S{r['k_fixed'][1:]}，按答案换题后 val AUC 变化 {r['net_gain']:+.4f}"
-                 f"（CI [{r['gain_lo']:+.4f}, {r['gain_hi']:+.4f}]）；oracle 上界仅 "
+                 f"（CI [{r['gain_lo']:+.4f}, {r['gain_hi']:+.4f}]）；候选池内事后选择上界仅 "
                  f"{r['oracle_gain']:+.4f}"),
     })
     df = pd.DataFrame(out)

@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "n": 200,
+  "k_small": 8,
+  "rows": [
+    {
+      "policy": "original_order",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 0.02
+    },
+    {
+      "policy": "random",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 0.02
+    },
+    {
+      "policy": "fixed_high_value",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 0.07
+    },
+    {
+      "policy": "static_greedy",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 0.02
+    },
+    {
+      "policy": "dynamic_greedy",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 2.78
+    },
+    {
+      "policy": "rule_aware_ref",
+      "seed": 20261021,
+      "items_equal": true,
+      "answers_equal": true,
+      "p_equal": true,
+      "ok": true,
+      "seconds": 0.02
+    }
+  ],
+  "note": "动态选题只依赖过去，k_max=40 的前 K 步与 k_max=K 的运行逐位相同，因此各 K 的指标可以安全地从同一条 40 步轨迹上按前缀读取。"
+}

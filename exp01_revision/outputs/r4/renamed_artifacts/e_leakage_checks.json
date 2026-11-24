@@ -1,0 +1,149 @@
+{
+  "checks": {
+    "nan_marks_unanswered": {
+      "passed": true,
+      "detail": "0/43 个状态不符合"
+    },
+    "answered_scores_unchanged": {
+      "passed": true,
+      "detail": "0/43 个状态被改动；状态中已答 0.0 共 1328154 个，NaN 共 6338640 个"
+    },
+    "zero_vs_nan_distinguishable": {
+      "passed": true,
+      "detail": "0 分编码 0.0 → one-hot 第 2 列；未答编码 NaN → one-hot 第 1 列，列集不重叠"
+    },
+    "n_unanswered_equals_90_minus_k": {
+      "passed": true,
+      "detail": "全部状态行满足 未答数 = 90-K"
+    },
+    "unanswered_content_invariance": {
+      "passed": true,
+      "detail": "未答位置的真实分数换成随机值后，最大预测差 0.000e+00"
+    },
+    "item_to_feature_block_alignment": {
+      "passed": true,
+      "detail": "打乱题号重建状态后按题号复原列块，特征矩阵逐位相同"
+    },
+    "prediction_is_function_of_features_only": {
+      "passed": true,
+      "detail": "手算 sigmoid(onehot@coef + intercept) 与 predict() 最大差 0.000e+00；说明预测只依赖已答信息特征，无其它输入"
+    },
+    "columns_and_weights_permuted_invariance": {
+      "passed": true,
+      "detail": "特征列与对应系数同步置换后，线性打分最大差 0.000e+00（同一加权和的两种列序，模型对题号排列无隐藏依赖；仅线性探针，树模型不适用此检验）"
+    },
+    "answered_zero_carries_information": {
+      "passed": true,
+      "detail": "把 S2 的已答 0 分改成未答，预测变化 5.136e-03"
+    },
+    "feature_dim_only_from_items": {
+      "passed": true,
+      "detail": "one-hot 维度 541 = 90*6 + 1（末列为 K/90）"
+    },
+    "features_ignore_unanswered_content": {
+      "passed": true,
+      "detail": "保持掩码不变、把 150920 个未答位置的真实分数换成随机值（内容确已改变=True，检验非真空）→ 特征矩阵逐位相同=True"
+    },
+    "feature_layout_state_only": {
+      "passed": true,
+      "detail": "结构探针通过：列数 541=90*6+1、末列恰为已答数/90、每题恰 1 个状态位、未答位计数=90-K。任何多拼一列或把 total 塞进末列都会 False"
+    },
+    "detects_injected_leak": {
+      "passed": true,
+      "detail": "注入 total+y 后列数 543（=541+2），结构探针返回 False（应为 False）→ 该检验有能力失败"
+    },
+    "nan_marker_is_load_bearing": {
+      "passed": true,
+      "detail": "把未答位置填成 0 分（丢掉掩码）后特征矩阵必然改变，说明未答与已答 0 分不会被混为一谈"
+    },
+    "estimator_input_dim": {
+      "passed": true,
+      "detail": "logit 输入维度 541；hgb 输入维度 91"
+    },
+    "mask_preserves_answers": {
+      "passed": true,
+      "detail": "训练掩码块 (2156, 90)：已答位置与原始答卷逐位一致，未答为 NaN"
+    },
+    "fixed_orders_train_only": {
+      "passed": true,
+      "detail": "高价值序为 90 题全排列（前 40 题唯一）；static_greedy 序 40 题唯一；两者仅由 train（n=10060）生成"
+    },
+    "test_split_untouched": {
+      "passed": true,
+      "detail": "train=10060、val=2156 拟合与评估；test=2155 行本轮 0 次使用"
+    }
+  },
+  "negative_controls": {
+    "note": "以下仅为**负控演示**（证明检验有能力失败），泄漏模型不保存、不参与任何报告数字",
+    "injected_leak_feature_dim": 543,
+    "expected_honest_feature_dim": 541,
+    "is_state_only_features_on_leaky": false,
+    "honest_val_auc_at_K20": 0.9455030824147257,
+    "leaky_val_auc_at_K20": 1.0,
+    "interpretation": "把 y 当特征后 val AUC 升到 1.000，说明泄漏会直接出现在指标上；正式模型的 val AUC（本行 honest 值）与结构性探针结果一致地正常"
+  },
+  "all_passed": true,
+  "summary": {
+    "n_checks": 18,
+    "n_passed": 18,
+    "models": {
+      "logit": {
+        "mode": "onehot",
+        "C": 0.5,
+        "draws": 5,
+        "levels": [
+          2,
+          3,
+          5,
+          8,
+          10,
+          15,
+          20,
+          25,
+          30,
+          40,
+          60,
+          90
+        ],
+        "n_train_rows": 50300
+      },
+      "hgb": {
+        "mode": "nan",
+        "params": {
+          "max_iter": 300,
+          "learning_rate": 0.06,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 40,
+          "l2_regularization": 1.0,
+          "max_bins": 64
+        },
+        "draws": 5,
+        "levels": [
+          2,
+          3,
+          5,
+          8,
+          10,
+          15,
+          20,
+          25,
+          30,
+          40,
+          60,
+          90
+        ],
+        "n_train_rows": 50300
+      }
+    },
+    "item_auc_train_range": [
+      0.574081515227592,
+      0.8335104741061591
+    ],
+    "seed": 20261124,
+    "split_used": {
+      "train": 10060,
+      "val": 2156,
+      "test": 0
+    }
+  }
+}

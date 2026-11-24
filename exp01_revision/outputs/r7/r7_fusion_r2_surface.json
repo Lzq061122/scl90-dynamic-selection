@@ -1,0 +1,145 @@
+{
+  "note": "只读复算 r2_multiclass.py 的口径；不修改 r-metrics 的任何文件",
+  "seed": 20261124,
+  "n_repeats": 5,
+  "reconcile": {
+    "checked": 25,
+    "max_abs_diff": 0.07470899470899472,
+    "detail": [],
+    "metric": "acc_within_positive（融合口径）",
+    "passed": false
+  },
+  "fusion_pattern_sites": [
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py",
+      "line": 254,
+      "code": "P = np.mean([p[idx] for p in plist], axis=0)",
+      "affects": "e_group_performance.csv（ovr AUC / top1_all / recall / macro_recall）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py",
+      "line": 332,
+      "code": "P = np.mean(probs[(order, k)], axis=0)",
+      "affects": "e_group_vs_positive.csv（模型 top-1 / 宏观召回 / 增量）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py",
+      "line": 339,
+      "code": "s_va = np.mean(preds[(order, k, 'logit')], axis=0)",
+      "affects": "e_group_vs_positive.csv 的 p_pos 控制分数（分层与基线同受影响）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py",
+      "line": 424,
+      "code": "P = np.mean(probs[(order, k)], axis=0)",
+      "affects": "e_group_pair_within_decile.csv（层内两两可分性 AUC）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py",
+      "line": 428,
+      "code": "s_va = np.mean(preds[(order, k, 'logit')], axis=0)",
+      "affects": "同上（分层分数）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_revision/scripts/r2_multiclass.py",
+      "line": 226,
+      "code": "Pbar[(order, k)] = np.mean(plist, axis=0)",
+      "affects": "r2_multiclass_metrics / r2_confusion / r2_per_class / r2_baselines（model_multiclass）/ r2_calibration（in-val 诊断）",
+      "kind": "缺陷（掩码融合）"
+    },
+    {
+      "file": "exp01_revision/scripts/r2_multiclass.py",
+      "line": 467,
+      "code": "raw_va = np.mean([t_[0] for t_ in triples], axis=0)",
+      "affects": "r2_calibration.csv 的 nested_raw / nested_platt",
+      "kind": "非缺陷（同一掩码、不同 train 子集的重拟合集成；不引入超过 K 题的信息），但报告中应标注为「2 次嵌套重拟合的集成」"
+    }
+  ],
+  "unaffected": [
+    {
+      "file": "exp01_intrinsic/scripts/e_probe.py:215-218",
+      "why": "e_overall_performance：逐次算指标再平均（已用 1e-16 复现）"
+    },
+    {
+      "file": "exp01_intrinsic/scripts/d_l2_synergy.py / d_l3 / d_l4",
+      "why": "只有交叉拟合的折间平均（同一批掩码），无跨掩码融合"
+    },
+    {
+      "file": "exp01_revision/scripts/r3_calibration.py:321",
+      "why": "np.mean 遍历候选题的 log 似然，不涉及掩码"
+    }
+  ],
+  "union": [
+    {
+      "order": "random",
+      "budget": 5,
+      "n_repeats": 5,
+      "union_mean": 22.3613172541744,
+      "union_median": 22.0,
+      "union_min": 17,
+      "union_max": 25,
+      "ratio_vs_k": 4.4722634508348795,
+      "frac_rows_union_gt_k": 1.0
+    },
+    {
+      "order": "random",
+      "budget": 10,
+      "n_repeats": 5,
+      "union_mean": 40.06354359925788,
+      "union_median": 40.0,
+      "union_min": 32,
+      "union_max": 48,
+      "ratio_vs_k": 4.006354359925789,
+      "frac_rows_union_gt_k": 1.0
+    },
+    {
+      "order": "random",
+      "budget": 15,
+      "n_repeats": 5,
+      "union_mean": 53.83673469387755,
+      "union_median": 54.0,
+      "union_min": 44,
+      "union_max": 63,
+      "ratio_vs_k": 3.5891156462585037,
+      "frac_rows_union_gt_k": 1.0
+    },
+    {
+      "order": "random",
+      "budget": 20,
+      "n_repeats": 5,
+      "union_mean": 64.34740259740259,
+      "union_median": 64.0,
+      "union_min": 54,
+      "union_max": 73,
+      "ratio_vs_k": 3.2173701298701296,
+      "frac_rows_union_gt_k": 1.0
+    },
+    {
+      "order": "random",
+      "budget": 30,
+      "n_repeats": 5,
+      "union_mean": 78.15769944341373,
+      "union_median": 78.0,
+      "union_min": 70,
+      "union_max": 86,
+      "ratio_vs_k": 2.6052566481137913,
+      "frac_rows_union_gt_k": 1.0
+    },
+    {
+      "order": "random",
+      "budget": 40,
+      "n_repeats": 5,
+      "union_mean": 85.2082560296846,
+      "union_median": 85.0,
+      "union_min": 78,
+      "union_max": 90,
+      "ratio_vs_k": 2.1302064007421153,
+      "frac_rows_union_gt_k": 1.0
+    }
+  ]
+}
