@@ -51,5 +51,5 @@
     "seed": 20261124,
     "procedure": "逐记录先对 5 次重复取均值，再按 cluster 重抽样"
   },
-  "elapsed_s": 15.5
+  "elapsed_s": 17.4
 }

@@ -1,0 +1,31 @@
+﻿item,claimed,recomputed,delta,unit,note
+pool_n::fixed_high_value,1416,1416,0.0,人,
+pool_pos::fixed_high_value,232,232,0.0,人,
+pool_neg::fixed_high_value,1184,1184,0.0,人,
+pool_n::dynamic_greedy,1323,1323,0.0,人,
+pool_pos::dynamic_greedy,187,187,0.0,人,
+pool_neg::dynamic_greedy,1136,1136,0.0,人,
+fixed_high_value::selective_review::L1::recovered,64,64,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::selective_review::L3::recovered,96,96,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::selective_review::L5::recovered,118,118,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::selective_review::L10::recovered,144,144,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::severity_gated_review::L1::recovered,64,64,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::severity_gated_review::L3::recovered,97,97,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::severity_gated_review::L5::recovered,122,122,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::severity_gated_review::L10::recovered,143,143,0.0,人,arm 轨迹 vs 我的独立重跑
+fixed_high_value::selective_L10::p_final_max_abs_diff,0.0,0.0,0.0,概率差,逐人最终概率的最大绝对差（我的重跑 vs e02c 轨迹）
+fixed_high_value::selective_vs_severity_counts_claimed,"[(64, 64), (96, 97), (118, 122), (144, 143)]","[(64, 64), (96, 97), (118, 122), (144, 143)]",,人,（claimed 取 e02c 轨迹；recomputed 取我的重跑）
+dynamic_greedy::selective_review::L1::recovered,13,13,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::selective_review::L3::recovered,39,39,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::selective_review::L5::recovered,44,44,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::selective_review::L10::recovered,70,70,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::severity_gated_review::L1::recovered,10,10,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::severity_gated_review::L3::recovered,45,45,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::severity_gated_review::L5::recovered,52,52,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::severity_gated_review::L10::recovered,87,87,0.0,人,arm 轨迹 vs 我的独立重跑
+dynamic_greedy::selective_L10::p_final_max_abs_diff,0.0,0.0,0.0,概率差,逐人最终概率的最大绝对差（我的重跑 vs e02c 轨迹）
+dynamic_greedy::selective_vs_severity_counts_claimed,"[(13, 10), (39, 45), (44, 52), (70, 87)]","[(13, 10), (39, 45), (44, 52), (70, 87)]",,人,（claimed 取 e02c 轨迹；recomputed 取我的重跑）
+replay::fixed_high_value::standard_spearman,0.3520378571691487,0.35203785716914876,5.551115123125783e-17,ρ,
+replay::fixed_high_value::standard_top1_ratio,2.90806498407622,2.90806498407622,0.0,倍数,
+replay::fixed_high_value::risk_spearman,0.6949808445686555,0.6949808445686555,0.0,ρ,
+replay::fixed_high_value::risk_top1_ratio,4.6542091042360285,4.6542091042360285,0.0,倍数,

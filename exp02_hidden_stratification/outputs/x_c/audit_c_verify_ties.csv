@@ -1,0 +1,9 @@
+﻿baseline,L,n_reviewed,n_tie_block,q_recovered,severity_recovered_mean,severity_recovered_min,severity_recovered_max,severity_recovered_sd,delta_range_vs_q,note
+fixed_high_value,1,639,261,64,64.0,64,64,0.0,+0 ~ +0,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+fixed_high_value,3,639,261,96,96.2,96,97,0.4103913408340616,+0 ~ +1,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+fixed_high_value,5,639,261,118,121.2,121,122,0.4103913408340616,+3 ~ +4,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+fixed_high_value,10,639,261,144,143.1,141,145,1.0208355710680808,-3 ~ +1,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+dynamic_greedy,1,584,218,13,13.0,13,13,0.0,+0 ~ +0,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+dynamic_greedy,3,584,218,56,56.0,56,56,0.0,+0 ~ +0,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+dynamic_greedy,5,584,218,63,64.0,64,64,0.0,+1 ~ +1,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健
+dynamic_greedy,10,584,218,101,106.0,106,106,0.0,+5 ~ +5,20 次随机 tie-break；若区间跨 0 且窄，则'不显著'的结论对并列稳健

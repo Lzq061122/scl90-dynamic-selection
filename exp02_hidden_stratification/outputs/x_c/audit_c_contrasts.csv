@@ -1,0 +1,33 @@
+﻿baseline,L,contrast,n_a,n_b,d_per_1000,lo,hi,mcnemar_b,mcnemar_c,p_value,equal_counts,note
+fixed_high_value,1,risk_aware vs severity_gated,64,64,0.0,0.0,0.0,0.0,0.0,1.0,True,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+fixed_high_value,1,selective vs severity_gated,64,64,0.0,0.0,0.0,,,1.0,True,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+fixed_high_value,3,risk_aware vs severity_gated,97,97,0.0,0.0,0.0,0.0,0.0,1.0,True,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+fixed_high_value,3,selective vs severity_gated,96,97,-0.7062146892655368,-2.1186440677966103,0.0,,,1.0,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+fixed_high_value,5,risk_aware vs severity_gated,122,122,0.0,0.0,0.0,0.0,0.0,1.0,True,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+fixed_high_value,5,selective vs severity_gated,118,122,-2.824858757062147,-6.355932203389831,-0.7062146892655368,,,0.125,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+fixed_high_value,10,risk_aware vs severity_gated,150,143,4.943502824858758,1.4124293785310735,9.180790960451978,7.0,0.0,0.015625,False,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+fixed_high_value,10,selective vs severity_gated,144,143,0.7062146892655368,-3.5310734463276834,4.943502824858758,,,1.0,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+fixed_high_value,1,risk_aware vs random_review（定向 vs 普通，同题量）,64,32,22.598870056497177,12.005649717514125,33.19209039548023,47.0,15.0,5.778372004920304e-05,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+fixed_high_value,3,risk_aware vs random_review（定向 vs 普通，同题量）,97,61,25.423728813559325,13.418079096045197,38.13559322033898,60.0,24.0,0.00010714768358467152,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+fixed_high_value,5,risk_aware vs random_review（定向 vs 普通，同题量）,122,83,27.54237288135593,15.536723163841808,41.666666666666664,62.0,23.0,2.7713609491245692e-05,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+fixed_high_value,10,risk_aware vs random_review（定向 vs 普通，同题量）,150,111,27.54237288135593,15.536723163841808,40.25423728813559,58.0,19.0,9.77507078797376e-06,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+fixed_high_value,1,fixed_review vs risk_aware,67,64,2.1186440677966103,-9.904661016949152,14.830508474576272,41.0,38.0,0.8221442424521863,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+fixed_high_value,3,fixed_review vs risk_aware,108,97,7.768361581920904,-5.667372881355932,21.1864406779661,52.0,41.0,0.29973169689703,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+fixed_high_value,5,fixed_review vs risk_aware,125,122,2.1186440677966103,-12.711864406779663,16.242937853107343,57.0,54.0,0.8495501873144536,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+fixed_high_value,10,fixed_review vs risk_aware,138,150,-8.474576271186441,-22.598870056497177,6.355932203389831,44.0,56.0,0.2712530240738349,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+dynamic_greedy,1,risk_aware vs severity_gated,14,10,3.0234315948601664,0.7558578987150416,6.046863189720333,4.0,0.0,0.125,False,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+dynamic_greedy,1,selective vs severity_gated,13,10,2.2675736961451247,0.0,5.291005291005291,,,0.25,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+dynamic_greedy,3,risk_aware vs severity_gated,58,45,9.826152683295541,5.291005291005291,15.117157974300833,13.0,0.0,0.000244140625,False,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+dynamic_greedy,3,selective vs severity_gated,39,45,-4.535147392290249,-9.826152683295541,0.7558578987150416,,,0.14599609375,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+dynamic_greedy,5,risk_aware vs severity_gated,69,52,12.849584278155708,6.802721088435374,18.89644746787604,17.0,0.0,1.52587890625e-05,False,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+dynamic_greedy,5,selective vs severity_gated,44,52,-6.046863189720333,-12.849584278155708,0.0,,,0.09625244140625,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+dynamic_greedy,10,risk_aware vs severity_gated,113,87,19.652305366591083,12.849584278155708,27.966742252456537,26.0,0.0,2.9802322387695312e-08,False,两者都只审一半人？不：risk_aware 审全体、severity 审 639 人
+dynamic_greedy,10,selective vs severity_gated,70,87,-12.849584278155708,-21.164021164021165,-5.291005291005291,,,0.002315700054168701,False,e02c 的 C6 行比较的是这一对；其 note 引用的 64/97/122 属 risk_aware
+dynamic_greedy,1,risk_aware vs random_review（定向 vs 普通，同题量）,14,14,0.0,-6.802721088435374,6.802721088435374,11.0,11.0,1.0,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+dynamic_greedy,3,risk_aware vs random_review（定向 vs 普通，同题量）,58,33,18.89644746787604,8.314436885865456,30.234315948601665,40.0,15.0,0.0010158471941252854,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+dynamic_greedy,5,risk_aware vs random_review（定向 vs 普通，同题量）,69,46,17.384731670445955,6.802721088435374,27.966742252456537,39.0,16.0,0.0026672623828598026,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+dynamic_greedy,10,risk_aware vs random_review（定向 vs 普通，同题量）,113,66,35.52532123960695,23.43159486016629,48.37490551776266,59.0,12.0,1.3477668518977772e-08,False,两者都审全体、每人同一 L；唯一差别是选题机制 → 规范 2.9 的'定向复核优于普通复核'直接检验
+dynamic_greedy,1,fixed_review vs risk_aware,40,14,19.652305366591083,10.582010582010582,27.966742252456537,31.0,5.0,1.2913485988974571e-05,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+dynamic_greedy,3,fixed_review vs risk_aware,73,58,11.337868480725623,-0.018896447467874965,23.43159486016629,40.0,25.0,0.08168153394154003,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+dynamic_greedy,5,fixed_review vs risk_aware,84,69,11.337868480725623,-0.7558578987150416,24.962207105064234,45.0,30.0,0.10534226887460482,False,统一复核题序 vs 风险感知选题（都审全体、同题量）
+dynamic_greedy,10,fixed_review vs risk_aware,99,113,-10.582010582010582,-23.43159486016629,2.2864701436129837,32.0,46.0,0.14053828626952242,False,统一复核题序 vs 风险感知选题（都审全体、同题量）

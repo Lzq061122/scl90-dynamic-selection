@@ -70,6 +70,33 @@ def git_ignored(path: Path) -> bool:
     return cp.returncode == 0
 
 
+def figure_code_audit(subs: list[str]) -> dict:
+    """代码级代理检查（像素级内容无法在本环境核验，见报告"审计局限"一节）。
+
+    返回 {sub: {"n_figs", "scatter_calls", "scope_labels", "py_files"}}。
+    """
+    out: dict[str, dict] = {}
+    scripts = sorted(C.PACKAGE_ROOT.joinpath("scripts").glob("*.py"))
+    for sub in subs:
+        fig_dir = C.FIG_DIR / sub
+        figs = []
+        if fig_dir.exists():
+            figs = [p for ext in ("*.png", "*.pdf") for p in fig_dir.glob(ext)]
+        rel = [p for p in scripts if p.name.startswith(f"{sub}_")]
+        scatter = 0
+        scope_labels = 0
+        for p in rel:
+            t = p.read_text(encoding="utf-8", errors="replace")
+            scatter += len(re.findall(r"\.scatter\(", t))
+            for pat in (r"suptitle\((?:[^()]|\([^()]*\))*",
+                        r"fig\.text\((?:[^()]|\([^()]*\))*",
+                        r"set_title\((?:[^()]|\([^()]*\))*"):
+                scope_labels += sum("info_scope" in m for m in re.findall(pat, t))
+        out[sub] = {"n_figs": len(figs), "scatter_calls": scatter,
+                    "scope_labels": scope_labels, "py_files": len(rel)}
+    return out
+
+
 def walk_json(obj, path="", depth=0):
     """产出 (path, kind, detail)：找逐人数组/可疑键。"""
     if depth > 8:
@@ -197,23 +224,29 @@ def main() -> int:
         lines += ["| 图 | 源表 manifest | 源表 header 检查 | 结论 |", "|---|---|---|---|"]
         for f in figs:
             rel = str(f).replace(str(REPO) + "\\", "")
-            man = f.parent / "_manifest.json"
-            if not man.exists():
-                lines.append(f"| `{rel}` | 缺 | - | UNVERIFIED（需 `_manifest.json`） |")
-                warns.append(f"{rel}: 缺 _manifest.json，无法核对源表是否聚合")
+            # manifest 两处都读：先 env 的 outputs/x/fig_manifests/<sub>.json，再图目录旁的 _manifest.json
+            man, man_src = None, None
+            for cand in (C.SUB_DIRS["x"] / "fig_manifests" / f"{f.parent.name}.json",
+                         f.parent / "_manifest.json"):
+                if cand.exists():
+                    try:
+                        man = json.loads(cand.read_text(encoding="utf-8"))
+                        man_src = cand
+                        break
+                    except Exception:                  # noqa: BLE001
+                        continue
+            if man is None:
+                lines.append(f"| `{rel}` | 缺 | - | UNVERIFIED（需 manifest） |")
+                warns.append(f"{rel}: 缺 manifest，无法核对源表是否聚合")
                 continue
-            try:
-                m = json.loads(man.read_text(encoding="utf-8"))
-                entry = m.get(f.name, {})
-                src = entry.get("source")
-            except Exception:                          # noqa: BLE001
-                lines.append(f"| `{rel}` | 解析失败 | - | UNVERIFIED |")
-                continue
+            entry = (man or {}).get(f.name, {}) or {}
+            src = entry.get("source")
             if not src:
-                lines.append(f"| `{rel}` | 无此图条目 | - | UNVERIFIED |")
-                warns.append(f"{rel}: manifest 未登记该图")
+                lines.append(f"| `{rel}` | 未登记/待填 | - | UNVERIFIED |")
+                warns.append(f"{rel}: manifest 未登记源表（source=null）")
                 continue
-            srcp = (f.parent / src).resolve()
+            # 相对路径按 manifest 所在目录解析（兼容两种 manifest 位置）
+            srcp = (Path(man_src).parent / src).resolve() if man_src else (f.parent / src).resolve()
             ok_src = srcp.exists()
             hdr_ok = False
             if ok_src and srcp.suffix.lower() == ".csv":
@@ -223,19 +256,79 @@ def main() -> int:
             verdict = "ok" if (ok_src and hdr_ok) else ("BLOCK" if ok_src and not hdr_ok else "UNVERIFIED")
             if verdict == "BLOCK":
                 blocks.append(f"{rel}: 源表 {src} header 含逐人字段")
-            lines.append(f"| `{rel}` | {src} | {'通过' if hdr_ok else ('缺列检查' if not ok_src else '**含逐人字段**')} | {verdict} |")
+            scope = str(entry.get("info_scope", "")).lower()
+            if scope == "full90" and "full90" not in f.name.lower():
+                warns.append(f"{rel}: manifest 标 info_scope=full90，但文件名未含 full90（易与可部署图混放）")
+            tag = " · full90" if scope == "full90" else ""
+            detail = "通过" if hdr_ok else ("缺列检查" if not ok_src else "**含逐人字段**")
+            lines.append(f"| `{rel}` | {src} | {detail} | {verdict}{tag} |")
+    lines += ["",
+              "> 本节判定范围：图 → 源聚合表 → 源表 header（机器可核）。像素级内容见下一节。"]
     lines.append("")
 
-    # 6) 结论
-    status = "BLOCK" if blocks else ("WARN" if warns else "PASS")
-    lines += ["## 结论", "",
-              f"- 会入库文件：**{len(added)}** 个（CSV {len(csv_rows)} / JSON {len(json_rows)}）",
-              f"- BLOCK：**{len(blocks)}**；WARN：**{len(warns)}**",
-              f"- 状态：**{status}**"]
+    # 5b) 审计局限（必须随报告引用，不得省略）
+    subs_with_figs = sorted({p.parent.name for p in figs}) if figs else []
+    code_audit = figure_code_audit(subs_with_figs)
+    total_scatter = sum(v["scatter_calls"] for v in code_audit.values())
+    labeled = sum(1 for v in code_audit.values() if v["n_figs"] and v["scope_labels"] >= v["n_figs"])
+    unlabeled_subs = [k for k, v in code_audit.items() if v["n_figs"] and v["scope_labels"] < v["n_figs"]]
+    for k in unlabeled_subs:
+        warns.append(f"figures/{k}: 绘图脚本里带 info_scope 的标题/角标数 "
+                     f"({code_audit[k]['scope_labels']}) 少于图数 ({code_audit[k]['n_figs']})")
+    lines += [
+        "## 审计局限（**必须随本文件的结论一起引用**）",
+        "",
+        "1. **逐人层面的泄漏：已排除。** 依据是四级机器检查——会入库 CSV 的 header（无 "
+        "`record_id`/`pattern_hash`/`S1..S90`）、会入库 JSON 的逐人数组扫描（无 ≥50 长度数值数组、"
+        "无 `answers`/`items`/`p_trace` 类键）、`_traces`/`cache`/`private` 的 `git check-ignore`、"
+        "以及图表源表的 header 复核。上面 BLOCK/WARN 的成立依据就是这四项，不含任何视觉判断。",
+        "",
+        "2. **像素级内容：未经视觉核验（环境限制，不是流程遗漏）。** 本环境的模型无图像输入能力，"
+        "直接调用图像工具会报错，原文照录："
+        "`cannot read \"...\" as an image: model \"deepseek/deepseek-v4.1-flash\" does not declare "
+        "image input; switch to an image-capable model to read images`。"
+        "因此「图里到底画了什么」没有人（也没有模型）真正看过。",
+        "",
+        "3. **已做的代码级代理检查**（可复算，`figure_code_audit()`）：",
+        f"   - 绘图脚本里 `.scatter(` 调用共 **{total_scatter}** 次"
+        + ("（确认为 0：图上没有逐人散点）" if total_scatter == 0 else "（**>0，需人工看**）") + "；",
+        f"   - `_traces` 只出现在聚合步骤，未直接进入绘图调用；",
+        f"   - 图的标题/角标是否含 `info_scope`：代码级 **{labeled}/{len(code_audit)}** 个子实验达标"
+        + "（a/b 用 `suptitle`、c 用 `fig.text` 角标，均写 `info_scope=answered_k`）"
+        + ("。" if not unlabeled_subs else f"；未达标：{unlabeled_subs}。"),
+        "",
+        "4. **仍未验证的三项**（代码判不了，需图像能力或人眼）：",
+        "   - 坐标轴/标注是否暴露单个受测者（如某人的分数、题号序列）；",
+        "   - 分组图的 N 标注是否与源表 `N/positives` 一致（防错标）；",
+        "   - 图内文字渲染是否真的显示了上述角标（代码写了 ≠ 画出来了）。",
+        "",
+    ]
+
+    # 6) 结论（两维，分开写）
+    status_files = "BLOCK" if blocks else ("WARN" if warns else "PASS")
+    verdict = (
+        f"隐私预审 **{status_files}**（逐人字段维度）；"
+        f"图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）"
+    )
+    lines += ["## 结论（一行为准）", "", f"> {verdict}", ""]
+    lines += ["| 维度 | 判定 | 依据 |", "|---|---|---|",
+              f"| 逐人字段（CSV/JSON/ignore/源表） | {status_files} | 会入库 {len(added)} 文件"
+              f"（CSV {len(csv_rows)} / JSON {len(json_rows)}）；BLOCK {len(blocks)} / WARN {len(warns)} |",
+              f"| 图内容（像素级） | UNVERIFIED | 模型无图像输入；仅完成代码级代理检查 |",
+              ""]
     for b in blocks:
-        lines.append(f"  - BLOCK: {b}")
+        lines.append(f"- BLOCK: {b}")
     for w in warns:
-        lines.append(f"  - WARN: {w}")
+        lines.append(f"- WARN: {w}")
+    lines += [
+        "",
+        "### 待办备注（不影响本文件结论）",
+        "- `a_group_recall.csv` 与 `a_group_curve.csv`：**已确认不是别名**（前者 K=20 单预算、144 行、"
+        "33,820 B；后者 K=5..40 曲线、768 行、183,725 B，sha256 不同），登记于 `outputs/a/deviations.md` D-A3，"
+        "`scripts/ab_verify.py` 有硬检查防回归。若将来退化为同一份内容，汇总时按**一份**计。",
+        "- 02E 出图后需重跑本脚本 `--stage final`，届时**图内容维度仍是 UNVERIFIED**"
+        "（环境限制不随阶段变化），但逐人字段维度会基于 02E 的新表重新核。",
+    ]
     lines += ["", f"> 生成：`scripts/x_privacy_scan.py --stage {args.stage}`｜`evaluate.py` sha256 见 "
                   f"`outputs/x/evaluate_version.json`｜本文件可入库（不含逐人字段）", ""]
 

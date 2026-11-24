@@ -1,0 +1,38 @@
+{
+  "spec": "RESEARCH_SPEC_ROUND2.md §R3",
+  "seed": 20261124,
+  "n_train": 10060,
+  "n_val": 2156,
+  "n_test_used": 0,
+  "models": [
+    "logit",
+    "hgb"
+  ],
+  "orders": [
+    "random",
+    "fixed_high_value",
+    "static_greedy"
+  ],
+  "budgets": [
+    5,
+    10,
+    15,
+    20,
+    30,
+    40,
+    90
+  ],
+  "bootstrap": {
+    "cluster": "pattern_hash",
+    "n_boot": 1000
+  },
+  "recalibration": {
+    "scheme": "train-internal holdout split by pattern_hash",
+    "frac_calib": 0.25,
+    "n_repeats": 3,
+    "note": "校准器从不接触 val"
+  },
+  "eig_order": "fixed_high_value",
+  "figure_font": "Microsoft YaHei",
+  "hash_ok": true
+}

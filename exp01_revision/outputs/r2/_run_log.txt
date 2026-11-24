@@ -19,9 +19,22 @@ train=10060  val=2156  test=2155（本轮不使用）
 val 群体：G0=1211, G2=15, G3=439, G5=58, G6=75, G7=358
 val 阳性率 = 945/2156 = 0.4383  <- 原版 top1_all 的数学上限
 val 唯一 pattern_hash = 2156
-[   22.6s] 题序完成（22.4s）：fixed_high_value 前5题 = S46, S55, S28, S11, S57；static_greedy（原版 e_probe 中名为 greedy）= S55, S28, S10, S46, S38 ...
-[   34.6s] 多分类 logit 拟合完成（12.0s，类别 ['G0', 'G2', 'G3', 'G5', 'G6', 'G7']）
+[   22.3s] 题序完成（22.1s）：fixed_high_value 前5题 = S46, S55, S28, S11, S57；static_greedy（原版 e_probe 中名为 greedy）= S55, S28, S10, S46, S38 ...
+[   34.5s] 多分类 logit 拟合完成（12.2s，类别 ['G0', 'G2', 'G3', 'G5', 'G6', 'G7']）
 阳性类 = ('G2', 'G3', 'G5', 'G6', 'G7')；n_val>=300 的推断级类别 = ('G3', 'G7')
-[   35.2s] val 概率完成（0.6s，19 个单元）
+[   35.1s] val 概率完成（0.6s，19 个单元）
 复现核对：原版 top1_all 与融合口径最大差 5.551e-17
-[   35.5s] r2_pooling_contrast.csv / r2_pooling_coverage.csv 写出（0.3s）
+[   35.4s] r2_pooling_contrast.csv / r2_pooling_coverage.csv 写出（0.3s）
+掩码并集覆盖：K=5 22.4题(4.47xK)；K=10 40.1题(4.01xK)；K=15 53.8题(3.59xK)；K=20 64.3题(3.22xK)；K=30 78.2题(2.61xK)；K=40 85.2题(2.13xK)
+[  102.3s] r2_multiclass_metrics.csv（25 行）/ r2_confusion.csv（1525 行）写出（66.9s）
+[  188.4s] r2_per_class.csv（125 行）写出（86.1s）
+[  269.3s] r2_baselines.csv（114 行）写出（80.9s）
+[  290.2s]   嵌套 rep0: fit=7719 calib=2341
+[  299.6s]   嵌套 rep1: fit=7059 calib=3001
+[  300.3s] r2_calibration.csv（315 行）写出（31.0s）
+[  300.4s] r2_fused_invalidated.csv（198 行）写出
+[  300.4s] r2_crossfile_audit.csv（13 行）写出
+[fig] E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp01_revision\outputs\r2\figures\r2_confusion.png
+[fig] E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp01_revision\outputs\r2\figures\r2_perclass_baselines.png
+==============================================================================
+R2 完成，总耗时 301.2s

@@ -93,7 +93,32 @@ C.RECALL_TARGETS     # (0.95,0.97,0.98,0.99)
 C.DELTA_MIN_RECALL   # 0.02 等效性 δ
 ```
 
-## 6. 我改了 API 时怎么知道
+## 6. 图也要能追溯（入库条件）
 
-`evaluate.py` 的版本与改动登记在本目录 `deviations.md`（当前 D1–D16）与 `README.md` 的「v1.1 口径表」。
-**读表的人只需要看两张表就能判断一张表是否合规**：本文第 1 节 5 条 + 第 4 节自检。
+每张 `outputs/figures/<sub>/*.png|pdf` 必须登记**源聚合表**，否则隐私终审标 `UNVERIFIED`、不得入库。
+manifest 两个位置都认（优先前一个）：
+
+- `outputs/x/fig_manifests/<sub>.json`（env 维护，不写他人目录）
+- `outputs/figures/<sub>/_manifest.json`（图主人自己维护，可用 `--inplace` 生成）
+
+```json
+{"c_fig7_cost_per_recovery.png": {"source": "../../c/c_cost_efficiency.csv",
+                                  "info_scope": "answered_k"}}
+```
+
+生成骨架 + 看还缺什么：
+
+```powershell
+python exp02_hidden_stratification\scripts\x_fig_manifest.py            # 自动补能唯一匹配的，其余留 TODO
+python exp02_hidden_stratification\scripts\x_fig_manifest.py --check    # 只报告，有 TODO 即非零退出
+```
+
+源表必须通过第 1 节第 1 条的 header 检查（不得含 `record_id` / `pattern_hash` / `S1..S90`）；
+源表本身是 `full90` 的图，**图也要单独出**并在 manifest 里标 `"info_scope": "full90"`。
+图的标题/图例里请写明 `info_scope`，否则读者无法判断这是可部署结果还是后验上限。
+
+## 7. 我改了 API 时怎么知道
+
+`evaluate.py` 已**冻结在 v1.1.1**（`sha256=12ac43cd…`，30172 B，见 `outputs/x/evaluate_version.json`），
+版本变更与所有偏离登记在本目录 `deviations.md`（当前 D1–D18）。
+**判断一张表是否合规只需两份东西**：本文第 1 节 5 条 + `x_table_lint.py --strict`。

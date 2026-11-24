@@ -1,4 +1,4 @@
-"""EXP-02D/E 用：解析式探针、目标函数与**有限视野规划**选题策略。
+﻿"""EXP-02D/E 用：解析式探针、目标函数与**有限视野规划**选题策略。
 
 为什么要有这个模块
 ------------------
@@ -516,7 +516,7 @@ class PlanPolicy(Policy):
             "name": self.name,
             "kind": self.kind,
             "route": self.route,
-            "algo": "beam-value-ranked-v3",
+            "algo": "beam-value-ranked-v4",
             "label_zh": f"有限视野规划 h={self.horizon}（目标 {self.objective}）",
             "horizon": int(self.horizon),
             "objective": self.objective,

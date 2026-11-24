@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-24T20:22:21",
+  "primary": {
+    "tau": 0.15,
+    "fixed_K": 20,
+    "spec": 0.9,
+    "horizon_items": 40
+  },
+  "bootstrap": {
+    "reps": 1000,
+    "seed": 20261124,
+    "n_clusters": 2156,
+    "unit": "pattern_hash"
+  },
+  "cells_run": [
+    "fixed|dynamic_greedy|hgb|None",
+    "fixed|dynamic_greedy|logit|None",
+    "fixed|fixed_high_value|hgb|None",
+    "fixed|fixed_high_value|logit|None",
+    "fixed|static_greedy|hgb|None",
+    "fixed|static_greedy|logit|None",
+    "stop|dynamic_greedy|hgb|0.1",
+    "stop|dynamic_greedy|hgb|0.15",
+    "stop|dynamic_greedy|hgb|0.25",
+    "stop|dynamic_greedy|logit|0.1",
+    "stop|dynamic_greedy|logit|0.15",
+    "stop|dynamic_greedy|logit|0.25",
+    "stop|fixed_high_value|hgb|0.1",
+    "stop|fixed_high_value|hgb|0.15",
+    "stop|fixed_high_value|hgb|0.25",
+    "stop|fixed_high_value|logit|0.1",
+    "stop|fixed_high_value|logit|0.15",
+    "stop|fixed_high_value|logit|0.25",
+    "stop|static_greedy|hgb|0.1",
+    "stop|static_greedy|hgb|0.15",
+    "stop|static_greedy|hgb|0.25",
+    "stop|static_greedy|logit|0.1",
+    "stop|static_greedy|logit|0.15",
+    "stop|static_greedy|logit|0.25"
+  ],
+  "historical_rl": "not_comparable",
+  "figures": [
+    "b_fig4_fixed_vs_earlystop.png",
+    "b_fig5_risk_after_stop.png",
+    "b_fig6_stop_and_recovery.png"
+  ],
+  "counterfactual": {
+    "method": "同一 run 的同一 State 继续（早停只切记录，不切环境）",
+    "horizon_items": 40,
+    "per_person_file": "outputs/_traces/b_counterfactual/per_person.jsonl（不入库）"
+  },
+  "rows": {
+    "b_grid_results.csv": 20,
+    "b_stop_point_dist.csv": 756,
+    "b_counterfactual_recovery.csv": 72,
+    "b_counterfactual_items.csv": 89,
+    "b_component_attribution.csv": 68,
+    "b_group_earlystop.csv": 42,
+    "b_who_stopped_early.csv": 57
+  },
+  "seconds": 9.0
+}

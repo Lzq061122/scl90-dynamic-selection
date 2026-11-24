@@ -1,4 +1,4 @@
-r"""EXP-02D 轨迹生成：主对照（从零到 K∈{5,10,15,20,30,40}）+ 视野对照（冻结前缀 + 追加）。
+﻿r"""EXP-02D 轨迹生成：主对照（从零到 K∈{5,10,15,20,30,40}）+ 视野对照（冻结前缀 + 追加）。
 
 **一次跑满 40 题**（策略不含早停、不依赖预算），随后在同一轨迹上按 K 切片，
 因此所有臂在每个 K 上的平均题量严格相同。
@@ -36,7 +36,7 @@ from exp02 import policies as P  # noqa: E402
 
 K_MAX = max(C.BUDGETS_K)          # 40
 PREFIXES = (10, 20)
-PREFIX_ARMS = (C.FIXED_HIGH_VALUE, "one_step_cost", "plan2", "plan3")
+PREFIX_ARMS = (C.FIXED_HIGH_VALUE, "one_step_gain", "plan2", "plan3")
 
 
 def tau_plan_from_calib(ds, models, split_env, ids_cal) -> dict:

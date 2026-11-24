@@ -1,0 +1,17 @@
+{
+  "b_fig4_fixed_vs_earlystop.png": {
+    "source": "../../b/b_grid_results.csv",
+    "info_scope": "answered_k",
+    "note": "左：分组召回（数值与 ../../b/b_group_earlystop.csv 的 recall/recall_fixed 一致）；右：平均题量（b_grid_results.mean_items）"
+  },
+  "b_fig5_risk_after_stop.png": {
+    "source": "../../b/b_counterfactual_recovery.csv",
+    "info_scope": "answered_k",
+    "note": "按 b_stop_point_dist.csv 的停止步对齐后，沿同一轨迹的校准概率均值与判阳比例；聚合口径与 b_counterfactual_recovery 一致"
+  },
+  "b_fig6_stop_and_recovery.png": {
+    "source": "../../b/b_stop_point_dist.csv",
+    "info_scope": "answered_k",
+    "note": "左：停止步分布（b_stop_point_dist）；右：<=5/10/15/20 追加题的挽回累积（b_counterfactual_recovery.recovered_within_*）"
+  }
+}

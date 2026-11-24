@@ -521,6 +521,19 @@ def main() -> None:
         return f
 
     rows = []
+    DEF = {
+        "model_multiclass": "多分类 logit（train 全量训练）；argmax 限 5 个阳性类；随机题序逐次算再平均",
+        "majority_train": "常数：train 阳性内的全局众数模式（G3）",
+        "severity_totalK_bins": ("仅用已答 K 题总分：train 阳性上的 10 等频分箱 → 箱内取 train 阳性"
+                                 "众数（箱内 train 阳性<20 退回全局众数）→ 作用于 val 阳性；逐次"),
+        "severity_meanK_bins": "同上，但用已答 K 题的均分（=总分/K，对分位分箱是单调变换，结果恒等）",
+        "severity_total_full90_bins": ("完整 90 题总分的 10 等频分箱 → 箱内 train 阳性众数。"
+                                       "**用了未答题，K<90 不可部署**，只作参照"),
+        "severity_pst_full90_bins": "同上，用完整 90 题的 pst。**用了未答题，不可部署**",
+    }
+    CEIL_DEF = ("同一批箱内改用 **val 标签** 取众数的命中率 = 任何「只看箱标签」规则的 val 上界"
+                "（oracle，不可部署）。它才是判断「是否超出严重度」该比的对象；"
+                "与之接近说明该分箱本身已接近饱和")
     for (order, k) in cells:
         pl = Plist[(order, k)]
         bmap = {} if order == "full" else answered_baselines(order, k)
@@ -564,6 +577,8 @@ def main() -> None:
                                           and lo[2] <= 0.0 <= hi[2]),
                 "n_repeats_model": len(pl), "n_repeats_baseline": len(base_plist),
                 "pooling_model": POOL_PRIMARY, "pooling_baseline": POOL_PRIMARY,
+                "definition": DEF.get(name, ""),
+                "posthoc_ceiling_definition": CEIL_DEF,
                 "posthoc_ceiling_totalK_bins": ceil_tot,
                 "n_pos_val": int(pos_va.sum()),
                 "adequacy": ("inference" if pos_va.sum() >= config.MIN_GROUP_N
@@ -1240,7 +1255,11 @@ def write_summary(OUT, df_metrics, df_pc, df_base, df_cal, df_audit, df_pool, df
     support = [int(r["budget"]) for r in diffs
                if (not bool(r["diff_ci_crosses_0"]))
                and float(r["diff_model_minus_baseline"]) > 0]
-    A("**结论写法（按派单要求的三态，不得含糊，也不得挑有利的 K）**：")
+    A("**结论写法（按派单要求的三态，不得含糊，也不得挑有利的 K）**")
+    A("")
+    A("> 下面三条针对**预声明主配方 + 逐次口径**；配方与估计设计的敏感性见 §1.6b"
+      "（结论：正号稳健、幅度随配方漂移；逐次口径下可检出，单次掩码下往往检不出）。")
+    A("")
     if cross0:
         A(f"- 差值 CI **跨 0** 的预算：K = {cross0} → 记为「**证据不足（与可部署严重度基线"
           "无可检出差异）**」；")
@@ -1262,6 +1281,77 @@ def write_summary(OUT, df_metrics, df_pc, df_base, df_cal, df_audit, df_pool, df
       "逐次配对口径下只剩 **+1.9pp**（约 1/4）。"
       "**若把「实际有意义的最小差异」设在 δ=5pp（一个保守的事后参考，非预声明），"
       "则 K=5 连等效性都谈不上 —— 只能说「可检出但很小」。**")
+    A("")
+    A("#### 1.6b 基线配方与配方敏感性（recipe 是自由参数，必须摊开）")
+    A("")
+    A("**主配方（本节所有数字都用它，写在跑数之前）**："
+      "① 只用已答 K 题的**总分** `s=Σ_{j∈已答} x_j`（`meanK` 版 = s/K，对分位分箱是单调变换，"
+      "实测逐位相同）；"
+      "② 分箱边界 = **train 阳性**上 10 等频分位（首尾 ±inf）；"
+      "③ 箱内规则 = train 阳性在该箱的**众数**模式（不是概率加权期望），箱内 train 阳性 <20 退回全局众数；"
+      "④ 随机题序 **5 次重复各自**用自己的掩码算边界与规则，准确率 = 5 次均值（**不融合**）；"
+      "⑤ 分母 = val 阳性 945 行。")
+    A("")
+    sens_path = OUT / "r2_baseline_recipe_sensitivity.csv"
+    if sens_path.exists():
+        s_ = pd.read_csv(sens_path)
+        A("枚举 4 个自由度（边界取自 train 阳性/全部 train × 5/10/20 箱 × 箱内门槛 20/0 × "
+          "逐次/单次）共 "
+          f"{len(s_)} 个变体（`r2_baseline_recipe_sensitivity.csv`，由 "
+          "`r_baseline_recipe_probe.py` 生成）。**注意「逐次 vs 单次」是估计设计轴，"
+          "不是配方轴**，必须分开看：")
+        A("")
+        A("| K | 基线范围（逐次 12 变体） | 配对差（逐次） | 跨 0 | "
+          "基线范围（单次 12 变体） | 配对差（单次） | 跨 0 |")
+        A("|---|---|---|---|---|---|---|")
+        for bud in list(BUDGETS) + [BUDGET_FULL]:
+            r5_ = s_[(s_["budget"] == bud) & (s_["repeats"] > 1)]
+            r1_ = s_[(s_["budget"] == bud) & (s_["repeats"] == 1)]
+            if r5_.empty and r1_.empty:
+                continue
+            def cell(df_):
+                if df_.empty:
+                    return "—", "—", "—"
+                return (f"{df_['baseline_acc'].min():.4f}~{df_['baseline_acc'].max():.4f}",
+                        f"{df_['paired_diff'].min()*100:+.1f}~{df_['paired_diff'].max()*100:+.1f}pp",
+                        f"{int(df_['ci_crosses_0'].sum())}/{len(df_)}")
+            a1, a2, a3 = cell(r5_)
+            b1, b2, b3 = cell(r1_)
+            A(f"| {int(bud)} | {a1} | {a2} | {a3} | {b1} | {b2} | {b3} |")
+        A("")
+        A("**结论（三态，且不挑对配方有利的那个）**：")
+        s5 = s_[(s_["budget"] == 5) & (s_["repeats"] > 1)]
+        s40 = s_[(s_["budget"] == 40) & (s_["repeats"] > 1)]
+        s5_1 = s_[(s_["budget"] == 5) & (s_["repeats"] == 1)]
+        A(f"- **正号稳健**：{len(s_)}/{len(s_)} 个变体的配对差全为正"
+          f"（K=5 整体 {s_[s_['budget']==5]['paired_diff'].min()*100:+.1f}~"
+          f"{s_[s_['budget']==5]['paired_diff'].max()*100:+.1f}pp）。")
+        A(f"- **在逐次口径（= 主口径的估计设计）下，每个预算都是 12/12 个配方变体 CI 不跨 0**："
+          f"K=5 配对差 {s5['paired_diff'].min()*100:+.1f}~{s5['paired_diff'].max()*100:+.1f}pp、"
+          f"K=40 {s40['paired_diff'].min()*100:+.1f}~{s40['paired_diff'].max()*100:+.1f}pp。"
+          "⇒ 按主口径判「**证据支持**」。")
+        A(f"- 跨 0 只出现在**单次掩码**变体（K=5 {int(s5_1['ci_crosses_0'].sum())}/"
+          f"{len(s5_1)}，K=10/20 为 12/12，K=40 为 0/12）：这说明**只跑一次掩码时检测不出**"
+          "这个量级的差异（CI 更宽），而不是配方改变了结论。")
+        A(f"- 幅度会随配方与实现漂移：K=5 约 1.6~3.9pp。r-seq 的独立网格（24 变体）给出 "
+          "K=5 基线 0.6381~0.6643、24/24 为正、逐次 0/12 跨零 —— **方向与稳健性结论一致**，"
+          "差异来自模型点估计与基线各偏 ~0.7pp 的幅度漂移。")
+        A("- 因此定稿不写「K=5 脆弱」也不写「K=5 稳健」，而写：**正号稳健、幅度 1.4~3.9pp "
+          "随配方/实现漂移；逐次口径下可检出，单次掩码下往往检不出**。")
+        A("- 其他成员若用不同配方会得到不同基线（例如 r-seq 的独立实现给出 ~0.6643）—— "
+          "这是**配方自由度**，不是哪一方算错；报数时必须同时给配方与区间。")
+    A("")
+    A("**该比的是 oracle 上界，不是基线点估计**：`posthoc_ceiling_totalK_bins` = 同一批箱里"
+      "**用 val 标签**取众数的命中率（任何「只看箱标签」规则的 val 上界）。"
+      "K=5 时上界 = "
+      f"{_f(df_base[(df_base['order']=='random')&(df_base['baseline']=='severity_totalK_bins')&(df_base['budget']==5)]['posthoc_ceiling_totalK_bins'].iloc[0])}"
+      f"，而主配方基线 = {_f(stk5)}（两者只差 0.5pp，说明这条分箱路线上限本来就只有 ~0.68）；"
+      f"模型 {_f(float(d5['model_acc_same_idx']))} **高于该上界** ⇒ 「已答 K 题的总分分箱」"
+      "无法解释这部分差异，剩下的只能是作答形状信息。")
+    A("")
+    A(f"**模型侧的种子噪声**：同一 K 下 5 次重复的模型准确率跨重复 sd ≈ "
+      f"{_f(float(r5['acc_within_positive_sd_across_repeats']))}（K=5），"
+      "因此与其他人实现的差值小于 ~0.01 时不应解读为实现差异。")
     A("")
     A("### 1.7 「融合口径作废」清单（供《EXP-01 研究结论修正报告》直接引用）")
     A("")
@@ -1464,6 +1554,31 @@ def write_deviations(OUT, n_va, n_cl, df_pool, df_cov) -> None:
       "`r2_fused_invalidated.csv`）。")
     A("**这条与 D-R2-11 的区别**：D-R2-11 是「模型自身用了超过 K 题的信息」；"
       "本条是「模型与基线用了不同的重复次数」，即使模型侧口径正确，若基线仍用 rep0 也会错配。")
+    A("")
+    A("## D-R2-13 **严重度基线的配方自由度（与 r-seq 独立实现的 0.6643 分歧）**")
+    A("")
+    A("**现象**：同一概念「只用已答 K 题总分的严重度分箱基线」，不同实现可给出 K=5 时 "
+      "0.6576~0.6836 的不同值（本文件主配方 0.6717，r-seq 独立实现 ~0.6643）。")
+    A("**原因**：基线是**含自由参数的经验规则**，至少 4 个自由度会移动结果："
+      "① 分箱边界取自 train 阳性还是 train 全部行（会改变每箱的模式构成）；"
+      "② 箱数（5/10/20）；③ 箱内最少样本门槛（20/0，决定何时退回全局众数）；"
+      "④ 单次掩码还是 5 次重复逐次平均。")
+    A("**处理**：主配方在任何结果之前写定（train 阳性分位 10 箱、门槛 20、逐次 5 次）；"
+      "另跑 `r_baseline_recipe_probe.py` 枚举 24 个变体/预算，产物 "
+      "`r2_baseline_recipe_sensitivity.csv`，并在 SUMMARY §1.6b 报告区间与「CI 跨 0 的变体数」。")
+    A("**结论**：正号稳健（96/96 变体为正）；**在逐次口径下每个预算都是 12/12 个配方变体 CI 不跨 0**；"
+      "跨 0 只出现在单次掩码变体（CI 更宽 ⇒ 只跑一次掩码检测不出这个量级）。"
+      "所以定稿写「正号稳健、幅度 1.4~3.9pp 随配方/实现漂移；逐次可检出、单次往往检不出」，"
+      "既不写「脆弱」也不写「稳健」；且**禁止只报对模型有利的那一个点**。")
+    A("")
+    A("## D-R2-14 **`posthoc_ceiling_totalK_bins` 与基线的关系（避免被读成「基线=上界」）**")
+    A("- 定义：同一批箱里**用 val 标签**取众数的命中率 = 任何「只看箱标签」规则的 val 上界（oracle）。"
+      "它是**另一个量**，与基线的差别只在「箱内众数由 train 估还是由 val 估」。")
+    A("- 第一版在固定掩码下两者逐位相等（train 估的箱众数恰与 val 的箱众数一致）；"
+      "改为逐次后不再相等（K=5：0.6717 vs 0.6770）。因此**不是定义重复**。")
+    A("- 但它带来一个更重要的读法：两者只差 0.5pp ⇒ 这条分箱路线的上界本来就只有 ~0.677，"
+      "所以「模型是否超出严重度」应该与 **0.677 这个上界**比，而不是与 0.6717 比。"
+      "表里已加 `definition` 与 `posthoc_ceiling_definition` 两列说明。")
     A("")
     A("## D11 关于 R3 的 `calib_ab` 解包 bug")
     A("- 该 bug 出现在 `r3_calibration.py`（`a, b = lib.calib_ab(...)` 解 3 元组），"

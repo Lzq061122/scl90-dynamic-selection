@@ -1,0 +1,5 @@
+﻿info_scope,scheme,n_cells_shared,n_G3_total,n_G3_in_shared,share_G3_in_shared,n_G7_total,n_G7_in_shared,share_G7_in_shared,shared_levels,strata_source
+answered_k,flip_bin,2,439,135,0.30751708428246016,358,73,0.20391061452513967,6-10;11-20,full90_posthoc
+answered_k,severity,0,439,0,0.0,358,0,0.0,,full90_posthoc
+answered_k,flip_x_severity,0,439,0,0.0,358,0,0.0,,full90_posthoc
+answered_k,flip_bin_(6-10/11-20),2,439,439,1.0,358,358,1.0,overlap;outside,full90_posthoc

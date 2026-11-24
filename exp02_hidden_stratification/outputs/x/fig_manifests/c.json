@@ -1,0 +1,20 @@
+{
+  "c_fig5_risk_curve.png": {
+    "source": "../../c/c_risk_curve.csv",
+    "info_scope": "answered_k",
+    "note": "判阴后继续 0-35 题的分组风险曲线（各组阳性概率中位/IQR/越阈比例/该组阳性占比）",
+    "filled_by": "e02c"
+  },
+  "c_fig6_recovery_efficiency.png": {
+    "source": "../../c/c_strategy_comparison.csv",
+    "info_scope": "answered_k",
+    "note": "每 1000 人挽回/新增误报，按 arm × L；两条阈值线来自 config 预声明门槛 PRACTICAL_RECOVERY_PER_1000=10 与 PRACTICAL_NEW_FP_PER_1000=5",
+    "filled_by": "e02c"
+  },
+  "c_fig7_cost_per_recovery.png": {
+    "source": "../../c/c_cost_efficiency.csv",
+    "info_scope": "answered_k",
+    "note": "挽回/误报 vs 每 1000 人追加题量的前沿；实线=fixed_high_value、虚线=dynamic_greedy，题量与挽回同取自该聚合表",
+    "filled_by": "e02c"
+  }
+}

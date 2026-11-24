@@ -1,0 +1,9 @@
+﻿baseline,L,n_recovered_risk_aware,n_recovered_severity,recovered_sets_identical,symmetric_difference,n_recovered_outside_severity_half,n_recovered_outside_probe_half,frac_recovered_outside_severity_half,n_masked_severity_half,n_masked_identical_item_path,n_pos_in_severity_half,n_pos_outside_severity_half,note
+fixed_high_value,1,64,64,True,0,0,0,0.0,639,639,197,35,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+fixed_high_value,3,97,97,True,0,0,1,0.0,639,639,197,35,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+fixed_high_value,5,122,122,True,0,0,4,0.0,639,639,197,35,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+fixed_high_value,10,150,143,False,7,7,6,0.04666666666666667,639,639,197,35,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+dynamic_greedy,1,14,10,False,4,4,1,0.2857142857142857,319,319,116,71,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+dynamic_greedy,3,58,45,False,13,13,19,0.22413793103448276,319,319,116,71,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+dynamic_greedy,5,69,52,False,17,17,25,0.2463768115942029,319,319,116,71,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序
+dynamic_greedy,10,113,87,False,26,26,43,0.23008849557522124,319,319,116,71,risk_aware（审全体）vs severity（审前 50% 严重度）：若 sets_identical 且 outside=0，说明'可挽回者全部落在高严重度半区'，相等有结构原因；n_masked_identical_item_path 说明同一人在两臂走的是同一题序

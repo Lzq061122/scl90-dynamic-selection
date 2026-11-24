@@ -1,4 +1,4 @@
-r"""EXP-02D 报告：同起始状态、同追加题量、同终端分类器下的**规划视野**对照。
+﻿r"""EXP-02D 报告：同起始状态、同追加题量、同终端分类器下的**规划视野**对照。
 
 产出（`outputs/d/`）
 --------------------
@@ -47,14 +47,17 @@ TAU_COST = LAM_FP / (LAM_FN + LAM_FP)
 RULES = ("cost_tau", "matched_spec90", "matched_spec95")
 PREFIXES = (10, 20)
 APPEND_L = (5, 10, 20)
-PREFIX_ARMS = (C.FIXED_HIGH_VALUE, "one_step_cost", "plan2", "plan3")
+PREFIX_ARMS = (C.FIXED_HIGH_VALUE, "one_step_gain", "plan2", "plan3")
 PAIR_LIST = [
-    ("one_step_cost", C.FIXED_HIGH_VALUE),
-    ("plan2", "one_step_cost"),
-    ("plan3", "one_step_cost"),
-    ("plan3", "plan2"),
-    ("plan2_hardrisk", "one_step_hardrisk"),
-    ("one_step_gain", "one_step_cost"),
+    ("plan2", "one_step_gain"),          # 视野 2 vs 1（同目标）
+    ("plan3", "one_step_gain"),          # 视野 3 vs 1（同目标）
+    ("plan3", "plan2"),                  # 视野 3 vs 2（同目标）
+    ("one_step_gain", C.FIXED_HIGH_VALUE),   # 动态单步 vs 固定题序
+    ("one_step_gain", C.STATIC_GREEDY),      # 动态单步 vs 最优固定序
+    ("plan2", C.STATIC_GREEDY),
+    ("one_step_gain", C.ORIGINAL_ORDER),
+    ("plan2_hardrisk", "one_step_hardrisk"),  # 困难风险：视野 2 vs 1
+    ("one_step_cost", "one_step_gain"),       # 代价目标 vs 风险目标（单步）
 ]
 POOLS = (10, 25, 50)
 
@@ -168,6 +171,7 @@ def main() -> int:
     # ------------------------------------------------------------------ 3. 视野对照（冻结前缀）
     fhv = P.FixedHighValuePolicy.build(ds)
     rows = []
+    hz_cache = {}
     for b0 in PREFIXES:
         prefix = fhv.order()[:b0].tolist()
         for name in PREFIX_ARMS:
@@ -189,6 +193,7 @@ def main() -> int:
                             t = thr[("h", name, b0, L, spec)]["threshold"]
                             src = f"calib_spec{int(spec * 100)}"
                         res = H.eval_at(tr, ds, L, t, strata=strata)
+                        hz_cache[(name, b0, L, rule)] = res
                         rows.append({
                             "prefix_items": int(b0), "append_L": int(L),
                             "total_items": int(b0 + L), "k": int(L), "arm": name,
@@ -215,7 +220,44 @@ def main() -> int:
                     method_col="arm", k_col="total_items")
     print(f"[ok] d_horizon_contrast.csv {df_hz.shape}")
 
-    # ------------------------------------------------------------------ 4. 候选池影响
+    # --- 视野对照的配对检验（同起始状态、同追加题量）---
+    for b0 in PREFIXES:
+        for L in APPEND_L:
+            for a, b in (("plan2", "one_step_gain"), ("plan3", "one_step_gain"),
+                         ("plan3", "plan2"), ("plan2", C.FIXED_HIGH_VALUE),
+                         ("one_step_gain", C.FIXED_HIGH_VALUE)):
+                for rule in ("matched_spec90", "cost_tau"):
+                    ra = hz_cache.get((a, b0, L, rule))
+                    rb = hz_cache.get((b, b0, L, rule))
+                    if ra is None or rb is None:
+                        continue
+                    H.assert_aligned(clusters_val, ra["_y"], ra["_pred"], rb["_pred"])
+                    pc = H.paired_compare(clusters_val, ra["_y"], ra["_pred"], rb["_pred"])
+                    pc_auc = H.paired_compare_auc(clusters_val, ra["_y"], ra["_p"], rb["_p"])
+                    rows.append({
+                        "decision_rule": f"{rule}@prefix", "prefix_items": int(b0),
+                        "append_L": int(L), "total_items": int(b0 + L), "k": int(L),
+                        "method_a": a, "method_b": b, "metric": "recall",
+                        "point": pc["diff"], "lo": pc["ci_low"], "hi": pc["ci_high"],
+                        "p_value_recommended": pc["p_value_recommended"],
+                        "p_boot_descriptive": pc["p_boot_descriptive"],
+                        "mcnemar_b": pc["mcnemar_b"], "mcnemar_c": pc["mcnemar_c"],
+                        "n_boot": pc.get("n_boot", 0), "n_clusters": pc["n_clusters"],
+                        "recall_a": ra["recall"], "recall_b": rb["recall"],
+                        "spec_a": ra["specificity"], "spec_b": rb["specificity"],
+                        "auc_point": pc_auc["point"], "auc_lo": pc_auc["lo"],
+                        "auc_hi": pc_auc["hi"],
+                        "verdict_auc_at_delta": V.delta_equivalence(
+                            pc_auc["point"], pc_auc["lo"], pc_auc["hi"], C.DELTA_MIN_RECALL),
+                        "delta_recall": C.DELTA_MIN_RECALL,
+                        "verdict_at_delta": V.delta_equivalence(
+                            pc["diff"], pc["ci_low"], pc["ci_high"], C.DELTA_MIN_RECALL),
+                        "info_scope": "answered_k", "split": "val",
+                    })
+    df_hz_pair = pd.DataFrame(rows)
+    H.write_checked(df_hz_pair, C.SUB_DIRS["d"] / "d_horizon_paired.csv", "paired",
+                    method_col="method_a", k_col="total_items")
+    print(f"[ok] d_horizon_paired.csv {df_hz_pair.shape}")    # ------------------------------------------------------------------ 4. 候选池影响
     rows = []
     t0 = time.time()
     for name in ("plan2", "plan3"):
@@ -264,8 +306,11 @@ def main() -> int:
                     continue
                 H.assert_aligned(clusters_val, ra["_y"], ra["_pred"], rb["_pred"])
                 pc = H.paired_compare(clusters_val, ra["_y"], ra["_pred"], rb["_pred"])
+                pc_auc = H.paired_compare_auc(clusters_val, ra["_y"], ra["_p"], rb["_p"])
                 verdict = V.delta_equivalence(pc["diff"], pc["ci_low"], pc["ci_high"],
                                               C.DELTA_MIN_RECALL)
+                verdict_auc = V.delta_equivalence(pc_auc["point"], pc_auc["lo"], pc_auc["hi"],
+                                                  C.DELTA_MIN_RECALL)
                 sub = {}
                 for tag, mask in (("hard", hard), ("near", near)):
                     m = mask & (ra["_y"] == 1)
@@ -282,6 +327,9 @@ def main() -> int:
                     "n_boot": pc.get("n_boot", 0), "n_clusters": pc["n_clusters"],
                     "recall_a": ra["recall"], "recall_b": rb["recall"],
                     "spec_a": ra["specificity"], "spec_b": rb["specificity"],
+                    "auc_point": pc_auc["point"], "auc_lo": pc_auc["lo"], "auc_hi": pc_auc["hi"],
+                    "verdict_auc_at_delta": verdict_auc,
+                    "spec_gap_a": ra["specificity"] - 0.90, "spec_gap_b": rb["specificity"] - 0.90,
                     "delta_recall": C.DELTA_MIN_RECALL, "verdict_at_delta": verdict,
                     "diff_fn_per_1000": 1000 * (rb["n_fn"] - ra["n_fn"]) / ra["n"],
                     "diff_fp_per_1000": 1000 * (rb["n_fp"] - ra["n_fp"]) / ra["n"],

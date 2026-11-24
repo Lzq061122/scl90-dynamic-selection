@@ -1,4 +1,4 @@
-﻿"""快速核查：`e_probe.py` / `r2_multiclass.py` 的**随机题序概率融合**是否越界。
+"""快速核查：`e_probe.py` / `r2_multiclass.py` 的**随机题序概率融合**是否越界。
 
 问题
 ----

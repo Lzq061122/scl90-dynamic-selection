@@ -58,8 +58,9 @@
   },
   "terminal_classifier": {
     "model": "MaskedProbe（LR on masked one-hot，只用 fit 分区拟合）",
-    "decision_rule_primary": "fixed tau_plan（所有臂同 τ、同 λ，唯一变量是选题）",
-    "tau_plan_rule": "在 calib 分区、以 fixed_high_value 在 K=20 的原始概率为参照，取满足 specificity>=0.90 的最小阈值；对所有臂使用同一个 τ_plan",
+    "decision_rule_primary": "matched_spec90：每臂每 K 在 calib 上取满足 specificity>=0.90 的最小阈值，val 只报告（同特异度对照，规范 2.7 的硬约束）",
+    "decision_rule_cost": "cost_tau：所有臂同一个 Bayes 阈值 τ=λ_FP/(λ_FN+λ_FP)=1/6（λ=5:1）",
+    "note_tau_plan_retired": "初版曾用『fixed_high_value@K=20 的 spec90 阈值』作为跨臂统一 τ；实测该 τ 在臂间不可比（各臂 p 尺度不同，从 0.165 跨到 0.938），已废弃，见 deviations D3",
     "decision_rule_secondary": [
       "spec90_calib（每臂每 K 在 calib 上取阈值）",
       "spec95_calib（同上，特异度≥0.95）"
@@ -82,7 +83,10 @@
   },
   "planner": {
     "candidate_pool_rule": "与已答集合 MI 之和最高的 pool=25 题（同 probe.candidate_pool）",
-    "deep_level_candidates": "一级池的前 branch_cand 列（复用同一池，避免换筛选规则混淆归因）",
+    "deep_level_candidates": "上一层的候选按**本层值**排序后取前 branch_cand 个（复用同一 MI 池）",
+    "objective_horizon_family": "plan2/plan3 与 one_step_gain 用**同一个**目标 min(p,1−p)；三者唯一的差别是 horizon，因此 horizon contrast 是单因子对照",
+    "objective_cost_arm": "one_step_cost 用 Bayes 代价 min(λ_FN p, λ_FP(1−p))（λ=5:1），作为独立臂",
+    "objective_hardrisk_arm": "one_step_hardrisk / plan2_hardrisk 用困难阳性加权的同一代价（γ=2）",
     "fanout": {
       "one_step": "全池 25",
       "plan2": {
@@ -127,10 +131,10 @@
     "original_order": "量表原始题序 S1→S90",
     "random": "每受试者独立随机题序",
     "one_step_gain": "单步分类收益动态选题（min(p,1−p) 下降最大）",
-    "one_step_cost": "单步分类代价动态选题（终端期望损失下降最大）",
+    "one_step_cost": "单步决策代价动态选题（min(λ_FN p, λ_FP(1-p)) 下降最大，λ=5:1）",
     "one_step_hardrisk": "单步困难风险动态选题（困难阳性加权漏报代价）",
-    "plan2": "2 步有限规划（Beam Search，逐层重条件化）",
-    "plan3": "3 步有限规划（Beam Search，逐层重条件化）",
+    "plan2": "2 步有限规划（目标同单步分类收益，Beam Search 逐层重条件化）",
+    "plan3": "3 步有限规划（目标同单步分类收益，Beam Search 逐层重条件化）",
     "plan2_hardrisk": "2 步有限规划 + 困难风险目标"
   }
 }

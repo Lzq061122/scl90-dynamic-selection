@@ -3,234 +3,114 @@
     {
       "split": "calib",
       "arm": "fixed_high_value",
-      "steps": 40,
-      "seconds": 0.5
-    },
-    {
-      "split": "calib",
-      "arm": "static_greedy",
-      "steps": 40,
-      "seconds": 0.5
-    },
-    {
-      "split": "calib",
-      "arm": "original_order",
-      "steps": 40,
-      "seconds": 0.5
-    },
-    {
-      "split": "calib",
-      "arm": "random",
-      "steps": 40,
-      "seconds": 0.6
+      "prefix": 10,
+      "steps": 20,
+      "seconds": 0.0
     },
     {
       "split": "calib",
       "arm": "one_step_gain",
-      "steps": 40,
-      "seconds": 8.7
-    },
-    {
-      "split": "calib",
-      "arm": "one_step_cost",
-      "steps": 40,
-      "seconds": 8.6
-    },
-    {
-      "split": "calib",
-      "arm": "one_step_hardrisk",
-      "steps": 40,
-      "seconds": 8.9
+      "prefix": 10,
+      "steps": 20,
+      "seconds": 4.4
     },
     {
       "split": "calib",
       "arm": "plan2",
-      "steps": 40,
-      "seconds": 18.7
+      "prefix": 10,
+      "steps": 20,
+      "seconds": 0.0
     },
     {
       "split": "calib",
       "arm": "plan3",
-      "steps": 40,
-      "seconds": 44.1
+      "prefix": 10,
+      "steps": 20,
+      "seconds": 0.0
     },
     {
       "split": "calib",
-      "arm": "plan2_hardrisk",
-      "steps": 40,
-      "seconds": 22.4
+      "arm": "fixed_high_value",
+      "prefix": 20,
+      "steps": 20,
+      "seconds": 0.0
+    },
+    {
+      "split": "calib",
+      "arm": "one_step_gain",
+      "prefix": 20,
+      "steps": 20,
+      "seconds": 4.7
+    },
+    {
+      "split": "calib",
+      "arm": "plan2",
+      "prefix": 20,
+      "steps": 20,
+      "seconds": 0.0
+    },
+    {
+      "split": "calib",
+      "arm": "plan3",
+      "prefix": 20,
+      "steps": 20,
+      "seconds": 0.0
     },
     {
       "split": "val",
       "arm": "fixed_high_value",
-      "steps": 40,
-      "seconds": 0.4
-    },
-    {
-      "split": "val",
-      "arm": "static_greedy",
-      "steps": 40,
-      "seconds": 0.4
-    },
-    {
-      "split": "val",
-      "arm": "original_order",
-      "steps": 40,
-      "seconds": 0.3
-    },
-    {
-      "split": "val",
-      "arm": "random",
-      "steps": 40,
-      "seconds": 0.4
+      "prefix": 10,
+      "steps": 20,
+      "seconds": 0.0
     },
     {
       "split": "val",
       "arm": "one_step_gain",
-      "steps": 40,
-      "seconds": 6.7
-    },
-    {
-      "split": "val",
-      "arm": "one_step_cost",
-      "steps": 40,
-      "seconds": 6.4
-    },
-    {
-      "split": "val",
-      "arm": "one_step_hardrisk",
-      "steps": 40,
-      "seconds": 6.7
-    },
-    {
-      "split": "val",
-      "arm": "plan2",
-      "steps": 40,
-      "seconds": 13.7
-    },
-    {
-      "split": "val",
-      "arm": "plan3",
-      "steps": 40,
-      "seconds": 29.1
-    },
-    {
-      "split": "val",
-      "arm": "plan2_hardrisk",
-      "steps": 40,
-      "seconds": 14.4
-    },
-    {
-      "split": "calib",
-      "arm": "fixed_high_value",
       "prefix": 10,
       "steps": 20,
-      "seconds": 0.3
-    },
-    {
-      "split": "calib",
-      "arm": "one_step_cost",
-      "prefix": 10,
-      "steps": 20,
-      "seconds": 4.1
-    },
-    {
-      "split": "calib",
-      "arm": "plan2",
-      "prefix": 10,
-      "steps": 20,
-      "seconds": 8.7
-    },
-    {
-      "split": "calib",
-      "arm": "plan3",
-      "prefix": 10,
-      "steps": 20,
-      "seconds": 20.3
-    },
-    {
-      "split": "calib",
-      "arm": "fixed_high_value",
-      "prefix": 20,
-      "steps": 20,
-      "seconds": 0.3
-    },
-    {
-      "split": "calib",
-      "arm": "one_step_cost",
-      "prefix": 20,
-      "steps": 20,
-      "seconds": 4.2
-    },
-    {
-      "split": "calib",
-      "arm": "plan2",
-      "prefix": 20,
-      "steps": 20,
-      "seconds": 9.2
-    },
-    {
-      "split": "calib",
-      "arm": "plan3",
-      "prefix": 20,
-      "steps": 20,
-      "seconds": 20.5
-    },
-    {
-      "split": "val",
-      "arm": "fixed_high_value",
-      "prefix": 10,
-      "steps": 20,
-      "seconds": 0.2
-    },
-    {
-      "split": "val",
-      "arm": "one_step_cost",
-      "prefix": 10,
-      "steps": 20,
-      "seconds": 3.2
+      "seconds": 3.6
     },
     {
       "split": "val",
       "arm": "plan2",
       "prefix": 10,
       "steps": 20,
-      "seconds": 6.4
+      "seconds": 0.0
     },
     {
       "split": "val",
       "arm": "plan3",
       "prefix": 10,
       "steps": 20,
-      "seconds": 15.0
+      "seconds": 0.0
     },
     {
       "split": "val",
       "arm": "fixed_high_value",
       "prefix": 20,
       "steps": 20,
-      "seconds": 0.2
+      "seconds": 0.0
     },
     {
       "split": "val",
-      "arm": "one_step_cost",
+      "arm": "one_step_gain",
       "prefix": 20,
       "steps": 20,
-      "seconds": 3.5
+      "seconds": 3.3
     },
     {
       "split": "val",
       "arm": "plan2",
       "prefix": 20,
       "steps": 20,
-      "seconds": 7.0
+      "seconds": 0.0
     },
     {
       "split": "val",
       "arm": "plan3",
       "prefix": 20,
       "steps": 20,
-      "seconds": 13.8
+      "seconds": 0.0
     }
   ],
   "k_max": 40,
@@ -240,7 +120,7 @@
   ],
   "prefix_arms": [
     "fixed_high_value",
-    "one_step_cost",
+    "one_step_gain",
     "plan2",
     "plan3"
   ]

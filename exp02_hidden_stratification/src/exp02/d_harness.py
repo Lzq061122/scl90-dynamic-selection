@@ -1,4 +1,4 @@
-﻿"""EXP-02D/E 共用的实验脚手架：模型构造、策略注册表、轨迹缓存、指标计算。
+"""EXP-02D/E 共用的实验脚手架：模型构造、策略注册表、轨迹缓存、指标计算。
 
 三个刻意的设计（都是 captain 提醒过的坑）
 ----------------------------------------
@@ -105,11 +105,12 @@ def arm_policies(
     out["one_step_hardrisk"] = DP.make_plan_policy(
         "one_step_hardrisk", ap, horizon=1, objective="hardrisk", pool=pool,
         tau=tau, lam_fn=lam_fn, lam_fp=lam_fp, gamma=gamma, ap_hard=ap_hard)
+    # 视野对照家族：**同一个目标（min(p,1-p)）**，只有 horizon 不同（1 vs 2 vs 3）
     out["plan2"] = DP.make_plan_policy(
-        "plan2", ap, horizon=2, objective="cost", pool=pool, beam=6, branch_cand=6,
+        "plan2", ap, horizon=2, objective="gain", pool=pool, beam=6, branch_cand=6,
         inner_beam=2, tau=tau, lam_fn=lam_fn, lam_fp=lam_fp)
     out["plan3"] = DP.make_plan_policy(
-        "plan3", ap, horizon=3, objective="cost", pool=pool, beam=b3, branch_cand=bc3,
+        "plan3", ap, horizon=3, objective="gain", pool=pool, beam=b3, branch_cand=bc3,
         inner_beam=ib3, tau=tau, lam_fn=lam_fn, lam_fp=lam_fp)
     out["plan2_hardrisk"] = DP.make_plan_policy(
         "plan2_hardrisk", ap, horizon=2, objective="hardrisk", pool=pool, beam=6,
@@ -126,10 +127,10 @@ ARM_LABELS_ZH = {
     C.ORIGINAL_ORDER: "量表原始题序 S1→S90",
     C.RANDOM: "每受试者独立随机题序",
     "one_step_gain": "单步分类收益动态选题（min(p,1−p) 下降最大）",
-    "one_step_cost": "单步分类代价动态选题（终端期望损失下降最大）",
+    "one_step_cost": "单步决策代价动态选题（min(λ_FN p, λ_FP(1-p)) 下降最大，λ=5:1）",
     "one_step_hardrisk": "单步困难风险动态选题（困难阳性加权漏报代价）",
-    "plan2": "2 步有限规划（Beam Search，逐层重条件化）",
-    "plan3": "3 步有限规划（Beam Search，逐层重条件化）",
+    "plan2": "2 步有限规划（目标同单步分类收益，Beam Search 逐层重条件化）",
+    "plan3": "3 步有限规划（目标同单步分类收益，Beam Search 逐层重条件化）",
     "plan2_hardrisk": "2 步有限规划 + 困难风险目标",
 }
 
@@ -340,6 +341,34 @@ def _group_missing(tab: pd.DataFrame, g: str) -> int:
     return int(row["n_fn"].iloc[0]) if len(row) else -1
 
 
+def paired_compare_auc(
+    clusters, y, score_a, score_b, *, reps: int = C.BOOTSTRAP_REPS, seed: int = C.BOOTSTRAP_SEED,
+) -> dict:
+    """AUC 的**配对**聚类 bootstrap（阈值无关；避免"同特异度"转移误差污染判别力比较）。"""
+    from sklearn.metrics import roc_auc_score
+
+    from exp01.stats import cluster_bootstrap_indices
+
+    y = np.asarray(y, int).ravel()
+    sa = np.asarray(score_a, float).ravel()
+    sb = np.asarray(score_b, float).ravel()
+    assert_aligned(clusters, y, sa, sb)
+    rng = np.random.default_rng(seed)
+
+    def _stat(idx):
+        if np.unique(y[idx]).size < 2:
+            return np.nan
+        return float(roc_auc_score(y[idx], sa[idx]) - roc_auc_score(y[idx], sb[idx]))
+
+    vals = np.asarray([v for v in (_stat(i) for i in cluster_bootstrap_indices(
+        np.asarray(clusters), rng, reps)) if np.isfinite(v)], dtype=float)
+    point = _stat(np.arange(y.size))
+    if vals.size < 20:
+        return {"point": point, "lo": np.nan, "hi": np.nan, "n_boot": int(vals.size)}
+    lo, hi = np.percentile(vals, [100 * 0.025, 100 * 0.975])
+    return {"point": float(point), "lo": float(lo), "hi": float(hi), "n_boot": int(vals.size)}
+
+
 def paired_compare(
     clusters, y, pred_a, pred_b,
     *, metric: str = "recall", reps: int = C.BOOTSTRAP_REPS, seed: int = C.BOOTSTRAP_SEED,
@@ -377,6 +406,26 @@ def write_csv(df: pd.DataFrame, path: Path, *, index: bool = False) -> Path:
 # ==========================================================================
 # 出表规范（OUTPUT_CONVENTIONS.md v1）
 # ==========================================================================
+def _safe_int_col(series):
+    """整列都是整数就转 Int64，否则保留 float（不静默截断）。"""
+    s = pd.to_numeric(series, errors="coerce")
+    fin = np.isfinite(s.to_numpy(dtype=float))
+    if fin.all() and np.all(np.equal(np.mod(s.to_numpy(dtype=float), 1), 0)):
+        return s.astype("Int64")
+    return s.astype(float)
+
+
+def _gate(v) -> str:
+    """NaN 安全的样本量门槛标签（缺值时返回 unknown，不静默当达标）。"""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return "unknown"
+    if not np.isfinite(f):
+        return "unknown"
+    return V.n_gate(int(f))
+
+
 def add_conventions(
     df: pd.DataFrame,
     *,
@@ -389,17 +438,17 @@ def add_conventions(
     if "method" not in out.columns and method_col in out.columns:
         out["method"] = out[method_col].astype(str)
     if "K" not in out.columns and k_col in out.columns:
-        out["K"] = out[k_col].astype(int)
+        out["K"] = _safe_int_col(out[k_col])
     if "subset" not in out.columns:
         out["subset"] = subset
     if "N" not in out.columns and "n" in out.columns:
-        out["N"] = out["n"].astype(int)
+        out["N"] = _safe_int_col(out["n"])
     if "positives" not in out.columns and "N" in out.columns and "recall" in out.columns:
         raise ValueError("缺 positives 列：亚组门槛会失效，请显式带上")
     if "gate_recall" not in out.columns and "positives" in out.columns:
-        out["gate_recall"] = [V.n_gate(int(v)) for v in out["positives"]]
+        out["gate_recall"] = [_gate(v) for v in out["positives"]]
     if "gate_records" not in out.columns and "N" in out.columns:
-        out["gate_records"] = [V.n_gate(int(v)) for v in out["N"]]
+        out["gate_records"] = [_gate(v) for v in out["N"]]
     if "info_scope" not in out.columns:
         out["info_scope"] = "answered_k"
     return out
@@ -430,3 +479,40 @@ def write_checked(df: pd.DataFrame, path: Path, kind: str, **conv) -> Path:
     out = add_conventions(df, **conv)
     check_table(out, kind, str(path.name))
     return write_csv(out, path)
+
+# ==========================================================================
+# 停止规则（EXP-02E）：在**概率轨迹**上事后施加，不重跑选题
+# ==========================================================================
+def stop_index(p_trace, tau: float, delta: float, k_min: int, k_max: int) -> np.ndarray:
+    """返回每行停止时的已答题量 k（k 题已答，判定用 p_trace[:, k]）。
+
+    规则（预注册）：k_stop = min{ k >= k_min : p_k <= tau-delta 或 p_k >= tau+delta }，
+    若不存在则 k_stop = k_max（k_max=90 即回退完整答卷）。
+    """
+    p = np.asarray(p_trace, dtype=float)
+    n, L = p.shape
+    kk = np.arange(L)[None, :]
+    big = L + 1
+    conf = (p <= (tau - delta)) | (p >= (tau + delta))
+    idx = np.where(conf & (kk >= int(k_min)), kk, big).min(axis=1)
+    return np.minimum(idx, int(k_max)).astype(np.int64)
+
+
+def stop_metrics(p_trace, stop, tau: float, y) -> dict:
+    """在给定停止位置上算 recall / specificity / 平均题量与题量分位。"""
+    p = np.asarray(p_trace, dtype=float)
+    stop = np.asarray(stop, dtype=np.int64)
+    y = np.asarray(y, int).ravel()
+    p_stop = p[np.arange(stop.size), stop]
+    pred = (p_stop >= tau).astype(int)
+    pos, neg = y == 1, y == 0
+    return {
+        "recall": float(pred[pos].mean()) if pos.any() else float("nan"),
+        "specificity": float(1.0 - pred[neg].mean()) if neg.any() else float("nan"),
+        "mean_items": float(stop.mean()),
+        "median_items": float(np.median(stop)),
+        "p90_items": float(np.percentile(stop, 90)),
+        "p95_items": float(np.percentile(stop, 95)),
+        "share_at_kmax": float("nan"),          # 由调用方按 k_max 填
+        "_pred": pred, "_p_stop": p_stop,
+    }

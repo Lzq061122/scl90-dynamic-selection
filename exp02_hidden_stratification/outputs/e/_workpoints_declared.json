@@ -1,0 +1,218 @@
+{
+  "experiment": "EXP-02E 统一性能前沿",
+  "declared_before_any_calib_or_val_result": true,
+  "arms": [
+    "fixed_high_value",
+    "static_greedy",
+    "one_step_gain",
+    "one_step_hardrisk",
+    "plan2"
+  ],
+  "arm_notes": {
+    "fixed_high_value": "固定题序（train 单题 AUC 降序）",
+    "static_greedy": "固定题序（train 一次性贪心）",
+    "one_step_gain": "单步分类收益动态选题（EXP-02D 的最强动态臂）",
+    "one_step_hardrisk": "单步困难风险动态选题（规则派生辅助监督，单独标注）",
+    "plan2": "2 步有限规划（Beam Search，目标同单步分类收益）"
+  },
+  "primary_workpoints": {
+    "recall_targets": [
+      0.95,
+      0.97,
+      0.98,
+      0.99
+    ],
+    "spec_constraints": [
+      0.9,
+      0.95
+    ],
+    "n_cells": 40
+  },
+  "stop_families": {
+    "confidence_gate": {
+      "rule": "stop at min{k>=k_min : p_k <= tau-Delta or p_k >= tau+Delta}, else K_max",
+      "decision": "p_stop >= tau",
+      "grid": {
+        "tau": [
+          0.1,
+          0.12,
+          0.14,
+          0.16,
+          0.18,
+          0.2,
+          0.22,
+          0.24,
+          0.26,
+          0.28,
+          0.3,
+          0.32,
+          0.34,
+          0.36,
+          0.38,
+          0.4,
+          0.42,
+          0.44,
+          0.46,
+          0.48,
+          0.5,
+          0.52,
+          0.54,
+          0.56,
+          0.58,
+          0.6,
+          0.62,
+          0.64,
+          0.66,
+          0.68,
+          0.7,
+          0.72,
+          0.74,
+          0.76,
+          0.78,
+          0.8,
+          0.82,
+          0.84,
+          0.86,
+          0.88,
+          0.9
+        ],
+        "delta": [
+          0.0,
+          0.02,
+          0.05,
+          0.1,
+          0.15,
+          0.2,
+          0.3
+        ],
+        "k_min": [
+          3,
+          5,
+          8,
+          10,
+          15,
+          20,
+          30
+        ],
+        "k_max": [
+          10,
+          15,
+          20,
+          30,
+          40,
+          60,
+          90
+        ]
+      },
+      "n_configs": 14063,
+      "note": "Delta=0 即『一离开阈值侧就停』；K_max=90 即允许回到完整答卷"
+    },
+    "fixed_budget": {
+      "rule": "固定问 K 题后判定",
+      "grid": {
+        "tau": [
+          0.1,
+          0.12,
+          0.14,
+          0.16,
+          0.18,
+          0.2,
+          0.22,
+          0.24,
+          0.26,
+          0.28,
+          0.3,
+          0.32,
+          0.34,
+          0.36,
+          0.38,
+          0.4,
+          0.42,
+          0.44,
+          0.46,
+          0.48,
+          0.5,
+          0.52,
+          0.54,
+          0.56,
+          0.58,
+          0.6,
+          0.62,
+          0.64,
+          0.66,
+          0.68,
+          0.7,
+          0.72,
+          0.74,
+          0.76,
+          0.78,
+          0.8,
+          0.82,
+          0.84,
+          0.86,
+          0.88,
+          0.9
+        ],
+        "K": [
+          5,
+          10,
+          15,
+          20,
+          30,
+          40,
+          60,
+          90
+        ]
+      },
+      "n_configs": 328
+    }
+  },
+  "selection_rule": "只在 calib 分区上选：满足 recall>=target 且 specificity>=constraint 的配置中取 mean_items 最小；并列依次取 K_max 小、k_min 小、tau 大",
+  "infeasible_rule": "calib 上不存在满足约束的配置 → 'infeasible_on_calib'；最优配置 degenerate=True（只有全判阴才达标，recall=0）→ 'degenerate_only'。两者都必须在表里标不可行，不得只报接近目标的结果，不得放宽约束",
+  "val_reporting": "把 calib 选定的配置原样搬到 val，报告**实际达到**的 recall/specificity/mean_items；val 上未达约束 → 'failed_on_val'（保留，不重选）",
+  "thresholds": {
+    "source": "calib 分区（D.split_view(ds,'calib')），val/test 不参与任何选择",
+    "threshold_selected_in_sample_must_be_false": true
+  },
+  "planned_outputs": [
+    "e_workpoints.csv",
+    "e_frontier.csv",
+    "e_budget_dist.csv",
+    "e_group_budget.csv",
+    "e_pareto.csv",
+    "e_compare.csv",
+    "_workpoints_frozen.json"
+  ],
+  "figures": [
+    "e_fig1_frontier_recall_items.png（平均题量–召回/特异度/G3/最差亚组）",
+    "e_fig2_budget_distribution.png（题量分布 + 中位/P90/P95）",
+    "e_fig3_pareto_frontier.png（规范 2.12 第 8 图：总体性能–题量 Pareto 前沿）"
+  ],
+  "info_scope": "answered_k（所有分数只用已答前缀；不使用任何 full90 后验量作前沿点）",
+  "delta_equivalence": {
+    "delta_recall": 0.02,
+    "delta_items": 1.0
+  },
+  "budget_quantiles": [
+    "median",
+    "p90",
+    "p95"
+  ],
+  "revision_1": {
+    "what": "在固定 0.02 步长阈值网格之外，追加『每臂每 K 的特异度分位阈值』网格",
+    "why": "0.02 步长的 tau 网格无法精确命中特异度约束：EXP-02D 实测按 calib 选阈值后，val 上各臂实际特异度落在 0.883–0.916（偏离目标 0.90 达 ±1.7 pp），使『同特异度』对照失真，也会把本可达的工作点误判为不可行",
+    "how": "tau 网格 = 固定网格 ∪ {对每个 K∈(5,10,15,20,30,40,60,90)、每个 spec 目标 s∈(0.85,0.86,...,0.99) 在 calib 上由 threshold_for_specificity 得到的阈值}",
+    "val_used": false,
+    "test_used": false,
+    "note": "仅用 calib 结果与阈值精度论证；追加后重新冻结 _workpoints_frozen.json（见 hash）"
+  },
+  "grid_sha256": "fa88005ec438a3686b476b6fd6b6538943f71bd49026483508021aabff8bff8a",
+  "declared_at": "2026-11-24T20:34:13",
+  "arm_labels_zh": {
+    "fixed_high_value": "固定题序 fixed_high_value（train AUC 降序）",
+    "static_greedy": "固定题序 static_greedy（train 一次性贪心）",
+    "one_step_gain": "单步分类收益动态选题（min(p,1−p) 下降最大）",
+    "one_step_hardrisk": "单步困难风险动态选题（困难阳性加权漏报代价）",
+    "plan2": "2 步有限规划（目标同单步分类收益，Beam Search 逐层重条件化）"
+  }
+}

@@ -205,3 +205,26 @@ C1c-iid 与 C6a 属"实现正确但需在报告里注明"的 NOTE：
 - `scripts/x_privacy_scan.py`：隐私与入库审查（`--stage pre|final`），输出 `outputs/x/privacy_final.md`。
   检查：会入库 CSV 的 header、会入库 JSON 的逐人数组、`_traces/cache/private` 是否仍被 ignore、
   `outputs/**` 是否混入 `.py`、图表是否有"图→聚合表"manifest 且源表通过 header 检查。
+- `scripts/x_fig_manifest.py`：图 → 源聚合表 manifest 的生成/检查（默认写 `outputs/x/fig_manifests/`，
+  避免越界写他人 `figures/` 目录；`--inplace` 供图主人自行维护）。
+
+## D19｜"图内容维度"永久标 UNVERIFIED（环境限制，作制度登记）
+
+- **事实**：本环境的模型**无图像输入能力**，调用图像工具直接报错，原文：
+  `cannot read "..." as an image: model "deepseek/deepseek-v4.1-flash" does not declare image input;
+  switch to an image-capable model to read images`。`scripts/x_privacy_scan.py` 的
+  `read_image` 尝试已实测失败，故**像素级内容在本次研究中无法核验**，这不是流程遗漏。
+- **处理（制度）**：`privacy_final.md` 单列「审计局限」一节，结论写成两维：
+  `逐人字段维度 PASS；图内容维度 UNVERIFIED（环境限制）`。**不得**把两维合成一个纯 PASS。
+- **已做的代码级代理检查**（`figure_code_audit()`，可复算）：
+  - 三组绘图脚本里 `.scatter(` 调用 **0 次**（只有 bar/line/fill）→ 可判定"无逐人散点图"；
+  - `_traces` 只进聚合步骤，未直接进入绘图调用；
+  - 9 张图的标题/角标：a/b 用 `suptitle`、c 用 `fig.text`，**均含 `info_scope=answered_k`**（3/3 子实验达标）。
+- **仍未验证的三项**（代码判不了）：坐标轴是否暴露单个受测者；分组图 N 标注是否与源表一致；
+  代码里写的角标是否真的渲染出来。
+- **注**：早期我用单行正则检查"标题是否含 info_scope"，因 f-string 跨行而误得 0 处；
+  已改为跨行匹配并复核。凡引用本目录结论的文档请以 `privacy_final.md` 的现版为准。
+- **另一条更正**：`a_group_recall.csv` 与 `a_group_curve.csv` 曾字节相同（我据此报给 e02ab），
+  e02ab 于 20:16 已按方案 (a) 拆分为 K=20 单预算（144 行）与 K=5..40 曲线（768 行），
+  sha256 不同，登记在 `outputs/a/deviations.md` D-A3，并有 `scripts/ab_verify.py` 硬检查防回归。
+  若将来退化为同一份内容，汇总按一份计。

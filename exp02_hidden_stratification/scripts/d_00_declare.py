@@ -1,4 +1,4 @@
-r"""EXP-02D 预注册（**先落盘，后看结果**）。
+﻿r"""EXP-02D 预注册（**先落盘，后看结果**）。
 
 在看任何 calib/val 指标之前写入：
 - 预算网格（小 5–10 / 中 15–20 / 大 30–40）
@@ -52,10 +52,14 @@ DECLARATION = {
     },
     "terminal_classifier": {
         "model": "MaskedProbe（LR on masked one-hot，只用 fit 分区拟合）",
-        "decision_rule_primary": "fixed tau_plan（所有臂同 τ、同 λ，唯一变量是选题）",
-        "tau_plan_rule": (
-            "在 calib 分区、以 fixed_high_value 在 K=20 的原始概率为参照，"
-            "取满足 specificity>=0.90 的最小阈值；对所有臂使用同一个 τ_plan"
+        "decision_rule_primary": (
+            "matched_spec90：每臂每 K 在 calib 上取满足 specificity>=0.90 的最小阈值，"
+            "val 只报告（同特异度对照，规范 2.7 的硬约束）"
+        ),
+        "decision_rule_cost": "cost_tau：所有臂同一个 Bayes 阈值 τ=λ_FP/(λ_FN+λ_FP)=1/6（λ=5:1）",
+        "note_tau_plan_retired": (
+            "初版曾用『fixed_high_value@K=20 的 spec90 阈值』作为跨臂统一 τ；实测该 τ 在臂间"
+            "不可比（各臂 p 尺度不同，从 0.165 跨到 0.938），已废弃，见 deviations D3"
         ),
         "decision_rule_secondary": ["spec90_calib（每臂每 K 在 calib 上取阈值）",
                                     "spec95_calib（同上，特异度≥0.95）"],
@@ -65,7 +69,13 @@ DECLARATION = {
     },
     "planner": {
         "candidate_pool_rule": "与已答集合 MI 之和最高的 pool=25 题（同 probe.candidate_pool）",
-        "deep_level_candidates": "一级池的前 branch_cand 列（复用同一池，避免换筛选规则混淆归因）",
+        "deep_level_candidates": "上一层的候选按**本层值**排序后取前 branch_cand 个（复用同一 MI 池）",
+        "objective_horizon_family": (
+            "plan2/plan3 与 one_step_gain 用**同一个**目标 min(p,1−p)；三者唯一的差别是 horizon，"
+            "因此 horizon contrast 是单因子对照"
+        ),
+        "objective_cost_arm": "one_step_cost 用 Bayes 代价 min(λ_FN p, λ_FP(1−p))（λ=5:1），作为独立臂",
+        "objective_hardrisk_arm": "one_step_hardrisk / plan2_hardrisk 用困难阳性加权的同一代价（γ=2）",
         "fanout": {"one_step": "全池 25", "plan2": {"beam": 6, "branch_cand": 6, "inner_beam": 2},
                    "plan3": {"beam": 4, "branch_cand": 4, "inner_beam": 1}},
         "pool_sensitivity": [10, 25, 50],

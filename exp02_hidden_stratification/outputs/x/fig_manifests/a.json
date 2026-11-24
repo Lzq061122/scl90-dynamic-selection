@@ -1,0 +1,17 @@
+{
+  "a_fig1_recall_by_budget.png": {
+    "source": "../../a/a_group_curve.csv",
+    "info_scope": "answered_k",
+    "note": "跨 K 的分组召回曲线；每格一个策略，曲线为同特异度 0.90 下的亚组召回"
+  },
+  "a_fig2_miss_composition.png": {
+    "source": "../../a/a_miss_composition.csv",
+    "info_scope": "answered_k",
+    "note": "左：dim=group 的 share_of_all_fn（K=10/20/40）；右：dim=flip_bin（K=20）"
+  },
+  "a_fig3_flip_distance_missed.png": {
+    "source": "../../a/a_miss_flip_hist.csv",
+    "info_scope": "answered_k",
+    "note": "漏报 vs 全部阳性的 flip_distance 等宽分箱计数/占比；只由该聚合表生成，不画逐人点"
+  }
+}

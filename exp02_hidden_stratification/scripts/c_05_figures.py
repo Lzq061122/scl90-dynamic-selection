@@ -71,6 +71,8 @@ def fig_risk_curve(curve: pd.DataFrame, baseline: str) -> Path:
     axes[1].set_ylabel("判定为阳性的比例 (%)")
     axes[0].set_title(f"{baseline}：判阴后继续作答的风险恢复", fontsize=9)
     axes[1].set_title("同一批人的判定翻转比例", fontsize=9)
+    fig.text(0.01, 0.01, "info_scope=answered_k（仅用已答信息，可部署口径；源表 c_risk_curve.csv）",
+             fontsize=6, color="#555")
     return viz.save(fig, "c_fig5_risk_curve.png", sub="c")
 
 
@@ -101,6 +103,8 @@ def fig_recovery(comp: pd.DataFrame, baseline: str) -> Path:
     axes[0].set_title(f"{baseline}：挽回效率", fontsize=9)
     axes[1].set_title("同批同预算下的误报代价", fontsize=9)
     axes[0].legend(fontsize=7, frameon=False, ncol=4)
+    fig.text(0.01, 0.01, "info_scope=answered_k（仅用已答信息，可部署口径；源表 c_strategy_comparison.csv）",
+             fontsize=6, color="#555")
     return viz.save(fig, "c_fig6_recovery_efficiency.png", sub="c")
 
 
@@ -126,6 +130,8 @@ def fig_cost(comp: pd.DataFrame) -> Path:
     axes[1].set_ylabel("每 1000 人新增误报数")
     axes[1].set_title("同题量下的误报代价", fontsize=9)
     axes[0].legend(fontsize=6, frameon=False, ncol=2)
+    fig.text(0.01, 0.01, "info_scope=answered_k（仅用已答信息，可部署口径；源表 c_cost_efficiency.csv）",
+             fontsize=6, color="#555")
     return viz.save(fig, "c_fig7_cost_per_recovery.png", sub="c")
 
 

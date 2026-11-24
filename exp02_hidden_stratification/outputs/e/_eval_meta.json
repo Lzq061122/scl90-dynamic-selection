@@ -1,0 +1,19 @@
+{
+  "frozen_at": "2026-11-24T20:37:48",
+  "frozen_hash": "e73eb6c3cc367ed0cbe55d771f63d20e7a55da1c060dd073c4ad4cdd2b4385a5",
+  "evaluated_at": "2026-11-24T20:40:21",
+  "calib_n": 3018,
+  "val_n": 2156,
+  "workpoints_n": 40,
+  "workpoints_feasible_val": 0,
+  "arms": [
+    "fixed_high_value",
+    "one_step_gain",
+    "one_step_hardrisk",
+    "plan2",
+    "static_greedy"
+  ],
+  "evaluate_py_sha256": "12ac43cdc509c6a68ff484a8e635d9da8d543b5c1ed09a10ff7d90f81d3f7da6",
+  "worst_group_note": "val 上仅 G3(439)/G7(358) 阳性数≥300；最差亚组=G3 与 G7 的比较，不外推",
+  "info_scope": "answered_k（无 full90 后验点）"
+}

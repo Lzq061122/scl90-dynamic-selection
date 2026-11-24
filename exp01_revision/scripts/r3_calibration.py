@@ -328,8 +328,8 @@ def main() -> None:
         # 真实作答回放：每行只有 1 个假设（该题的真实分数）
         p_aft = np.empty((n_va, nc))
         p_aft_cal = np.empty((n_va, nc))
-        w_mat = np.empty((nc, 5))
-        emp_mat = np.empty((nc, 5))
+        w_mat = np.empty((nc, n_va, 5))     # 每行每个候选题的预测作答分布 P(x_j=v|已答)
+        emp_mat = np.empty((nc, 5))         # val 实测边缘分布
         for i, j in enumerate(cand):
             H = Z.copy()
             H[:, j] = X_va[:, j].astype(float)
@@ -368,12 +368,18 @@ def main() -> None:
         realized_absdp_i = np.abs(p_aft - p_now[:, None]).mean(axis=0)
         realized_brier_true_i = (((p_now[:, None] - yv[:, None]) ** 2).mean(axis=0)
                                  - ((p_aft - yv[:, None]) ** 2).mean(axis=0))
-        ans_tv = 0.5 * np.abs(w_mat - emp_mat).sum(axis=1)
-        ans_l1 = np.abs(w_mat - emp_mat).sum(axis=1)
-        ans_hit = np.array([float((w_mat[i].argmax() == X_va[:, j]).mean())
+        # 候选作答分布的对账（w 依赖已答状态，故逐行算 TV 再对行平均）
+        ans_tv = np.array([0.5 * np.abs(w_mat[i] - emp_mat[i][None, :]).sum(axis=1).mean()
+                           for i in range(nc)])
+        ans_l1 = np.array([np.abs(w_mat[i] - emp_mat[i][None, :]).sum(axis=1).mean()
+                           for i in range(nc)])
+        ans_hit = np.array([float((w_mat[i].argmax(axis=1) == X_va[:, j]).mean())
                             for i, j in enumerate(cand)])
-        ans_ll = float(np.mean([-np.log(np.clip(w_mat[i, X_va[:, j]], 1e-9, None)).mean()
+        ans_ll = float(np.mean([-np.log(np.clip(w_mat[i, np.arange(n_va), X_va[:, j]],
+                                               1e-9, None)).mean()
                                 for i, j in enumerate(cand)]))
+        ans_wmax = np.array([float(w_mat[i].max(axis=1).mean()) for i in range(nc)])
+        ans_emax = np.array([float(emp_mat[i].max()) for i in range(nc)])
         rank_raw = sps.rankdata(-exp_eig_raw)
         rank_cal = sps.rankdata(-exp_eig_cal)
         for i, j in enumerate(cand):
@@ -393,8 +399,8 @@ def main() -> None:
                 "realized_brier_true": realized_brier_true_i[i],
                 "ans_tv": ans_tv[i], "ans_l1": ans_l1[i],
                 "ans_argmax_hit": ans_hit[i],
-                "ans_w_max": float(w_mat[i].max()),
-                "ans_emp_max": float(emp_mat[i].max()),
+                "ans_w_max": ans_wmax[i],
+                "ans_emp_max": ans_emax[i],
             })
         top5_hat = set(np.argsort(-exp_eig_raw)[:5])
         top5_real = set(np.argsort(-realized_eig_i)[:5])
@@ -510,9 +516,13 @@ def make_figures(FIG, df_cal, df_rel, df_eig) -> None:
                 ax.plot(s["budget"], s[col], mk if mk == ":" else "-", color=c,
                         marker="o" if mdl == "logit" else "^", ms=2.6,
                         label=f"{mdl}/{order}")
-                if col in ("beta", "alpha", "ece_q10") and mdl == "logit":
-                    ax.fill_between(s["budget"], s[f"{col}_lo"], s[f"{col}_hi"],
-                                    color=c, alpha=0.09, lw=0)
+                if mdl == "logit":
+                    lo_key = {"beta": "beta_lo", "alpha": "alpha_lo",
+                              "ece_q10": "ece_lo"}.get(col)
+                    if lo_key:
+                        ax.fill_between(s["budget"], s[lo_key],
+                                        s[lo_key.replace("_lo", "_hi")],
+                                        color=c, alpha=0.09, lw=0)
         if col == "beta":
             ax.axhline(1.0, color="#333", ls=":", lw=1.1)
         if col == "alpha":
@@ -588,7 +598,8 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
     cell = df_eig[df_eig["scope"] == "cell"].sort_values("budget")
 
     def pick(df, model, order, budget):
-        s = df[(df["model"] == model) & (df["order"] == order) & (df["budget"] == budget)]
+        o = "full" if budget == 90 else order
+        s = df[(df["model"] == model) & (df["order"] == o) & (df["budget"] == budget)]
         return s.iloc[0] if len(s) else None
 
     def fmt(df, model, budget, col, nd=3):
@@ -603,8 +614,9 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
       f"train={n_tr} 拟合、val={n_va}（阳性 {n_pos}）评价、test={n_test} **0 次使用**。")
     A(f"- 模型 = 原版探针 `exp01_probe.fit_probe`（logit / hgb；掩码档位 "
       f"{list(pr.PROBE_MASK_LEVELS)}、draws={pr.PROBE_MASK_DRAWS}、seed={SEED}），未换模型。")
-    A(f"- 42 个原始单元 = 3 题序 × (5,10,15,20,30,40) + full；全部 CI = 按 `pattern_hash` "
-      f"聚类 bootstrap，{N_BOOT} 次。")
+    A(f"- 38 个原始单元 = [3 题序 × (5,10,15,20,30,40) + full] × 2 模型 = 19 × 2；"
+      f"全部 CI = 按 `pattern_hash` 聚类 bootstrap，{N_BOOT} 次。"
+      "随机题序的 CI 在每轮重抽样内先逐重复取均值，故同时覆盖聚类与重复变异。")
     A(f"- 重标定：训练集内按 `pattern_hash` 划 {FRAC_CALIB:.0%} 独立校准分区，重复 {N_NESTED} 次取均值。"
       "**校准器从不接触 val**；`none_nested` 是同一扣除下的未校准对照，用于公平比较。")
     A("- **主口径 `pooling=per_repeat_mean`**：随机题序的 5 次重复**各自**算校准指标再平均，"
@@ -663,17 +675,30 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
       + " | OLS 斜率的合理量级 |")
     A("")
     b_all, a_all = raw["beta"], raw["alpha"]
-    A(f"- 全部 42 个单元：β 的 5%–95% = [{b_all.quantile(0.05):.2f}, "
+    b_logit = raw[raw["model"] == "logit"]["beta"]
+    b_hgb = raw[raw["model"] == "hgb"]["beta"]
+    b_rand5 = raw[(raw["order"] == "random") & (raw["budget"] == 5)
+                  & (raw["model"] == "logit")]["beta"]
+    b_fix40 = raw[(raw["order"] == "fixed_high_value") & (raw["budget"] == 40)
+                  & (raw["model"] == "logit")]["beta"]
+    A(f"- 全部 {len(raw)} 个单元：β 的 5%–95% = [{b_all.quantile(0.05):.2f}, "
       f"{b_all.quantile(0.95):.2f}]，β<1 的单元 {int((b_all < 1).sum())}/{len(b_all)}；"
       f"α 的 5%–95% = [{a_all.quantile(0.05):.2f}, {a_all.quantile(0.95):.2f}]。")
+    b_fix5 = raw[(raw["order"] == "fixed_high_value") & (raw["budget"] == 5)
+                 & (raw["model"] == "logit")]["beta"]
+    A(f"- 分模型：**logit** 的 β 全程落在 {b_logit.min():.2f}~{b_logit.max():.2f}。"
+      f"固定题序（`fixed_high_value`）从 K=5 的 {float(b_fix5.iloc[0]):.2f} 单调降到 "
+      f"K=40 的 {float(b_fix40.iloc[0]):.2f}"
+      "（K≥10 起 <1 = 概率过极端，**过度自信**）；"
+      f"随机题序 K=5 的 β={float(b_rand5.iloc[0]) if len(b_rand5) else float('nan'):.2f}"
+      "（>1：5 次重复取平均把概率压平 → **欠自信**，方向与固定题序相反）；"
+      f"**hgb** 的 β 始终在 {b_hgb.min():.2f}~{b_hgb.max():.2f}（贴近 1，略欠自信）。")
+    A("  **所以「偏自信还是偏平」取决于模型、题序与重复次数**，原报告的单一数字掩盖了这一点。")
     A(f"- 原版 OLS 斜率的 5%–95% = [{raw['ols_slope_legacy'].quantile(0.05):.3f}, "
       f"{raw['ols_slope_legacy'].quantile(0.95):.3f}]，与「完全校准参考值」"
       f"[{raw['ols_slope_if_calibrated_ref'].quantile(0.05):.3f}, "
       f"{raw['ols_slope_if_calibrated_ref'].quantile(0.95):.3f}] **同量级** "
       "⇒ 原报告的数字不构成「偏自信」的证据，它只是 OLS 这个统计量的正常量级。")
-    A("- 按题序看：随机题序（5 次重复取平均）β>1（概率被平均压平 → 欠自信）；"
-      "两个固定题序（单次掩码）在 K≥10 时 β<1（过度自信）。"
-      "**「偏自信/偏平」的结论随题序与重复次数翻转**，原报告的单一数字掩盖了这一点。")
     A("")
     A("Platt / Isotonic 对照（`fixed_high_value`、logit、K=20）：")
     A("")
@@ -687,7 +712,7 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
         A(f"| {nm} | {_f(r['alpha'])} | {_f(r['beta'])} | {_f(r['brier'], 4)} | "
           f"{_f(r['logloss'], 4)} | {_f(r['ece_q10'], 4)} | {_f(r['auc'])} |")
     A("")
-    A(f"- 42 单元平均 Brier：未校准（全 train）{raw['brier'].mean():.4f} / "
+    A(f"- 38 单元平均 Brier：未校准（全 train）{raw['brier'].mean():.4f} / "
       f"同扣除未校准 {nn['brier'].mean():.4f} / Platt {pl['brier'].mean():.4f} / "
       f"Isotonic {iso['brier'].mean():.4f}。")
     A(f"- 平均 ECE(q10)：{raw['ece_q10'].mean():.4f} / {nn['ece_q10'].mean():.4f} / "
@@ -722,8 +747,9 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
           f"{_f(r['ans_argmax_hit'], 4)} |")
     A("")
     A(f"- 平均 TV = {cell['ans_tv'].mean():.3f}（0 = 完美，1 = 完全不重叠）；"
-      f"argmax 命中率仅 {cell['ans_argmax_hit'].mean():.3f}。"
-      "**风险概率校准良好时，候选作答分布仍系统性失准** —— 而 EIG/熵变化正是用 w_v 加权的。")
+      f"argmax 命中率 {cell['ans_argmax_hit'].min():.2f}~{cell['ans_argmax_hit'].max():.2f}。"
+      "即「作答分布**部分**准确」：众数基本猜对，但约 11%~12% 的概率质量错位；"
+      "而 EIG 正是用这套 w_v 加权的，错位会直接传到题目排序（见 §3 的 Top-5 Jaccard）。")
     A("")
     A("## 3. EIG / 熵变化 / 期望 Brier 收益的复核")
     A("")
@@ -737,13 +763,25 @@ def write_summary(OUT, df_cal, df_ece, df_eig, n_va, n_pos, font,
           f"{_f(r['spearman_eig_raw_real'])} | {_f(r['spearman_eig_cal_real'])} | "
           f"{_f(r['top5_jaccard_eig'])} | {_f(r['spearman_brier_raw_true'])} |")
     A("")
-    A(f"- 平均而言「预计 ΔH / 实际 ΔH」= {cell['ratio_exp_over_real_eig'].mean():.2f}×；"
-      f"题级排序 Spearman：raw {cell['spearman_eig_raw_real'].mean():.3f} / "
-      f"Platt {cell['spearman_eig_cal_real'].mean():.3f}；"
-      f"期望 Brier 收益与真实 Brier 改善的 Spearman {cell['spearman_brier_raw_true'].mean():.3f}。")
-    A("- 结论：`ΔH` / `ΔBrier` 只能作**同一模型内的相对启发式**，不能当收益承诺；"
-      "校准只改变量级、不改变「排序与实际不吻合」这一事实。"
-      "EXP-02C/02D 的候选题收益必须用真实答卷回放验证（spec §2.9/§2.10）。")
+    A(f"- 量级：「预计 ΔH / 实际 ΔH」= {cell['ratio_exp_over_real_eig'].min():.2f}~"
+      f"{cell['ratio_exp_over_real_eig'].max():.2f}×（均值 "
+      f"{cell['ratio_exp_over_real_eig'].mean():.2f}×）—— 模型**低估**而非高估；"
+      f"绝对量级本身极小（K=5 预计 {cell['mean_exp_eig_raw'].iloc[0]:.4f} nats，"
+      f"K=40 仅 {cell['mean_exp_eig_raw'].iloc[-1]:.4f} nats）。")
+    A(f"- 题级排序（raw 概率）：预计 ΔH vs **同模型实际 ΔH** 的 Spearman = "
+      f"{cell['spearman_eig_raw_real'].min():.3f}~{cell['spearman_eig_raw_real'].max():.3f}，"
+      "看起来很高，**但这条有循环性**：实际 ΔH 也是用同一个模型算出来的熵下降，"
+      "两者共享同一 p(state) 函数，只能说明「模型的熵函数自洽」，**不是外部验证**。")
+    A(f"- 换成带**外部信息**的量：期望 Brier 收益 vs 真实标签下的 Brier 改善，题级 Spearman = "
+      f"{cell['spearman_brier_raw_true'].min():.3f}~{cell['spearman_brier_raw_true'].max():.3f}"
+      f"（中位 {cell['spearman_brier_raw_true'].median():.3f}）；"
+      f"「预计最优的 5 题」与「真实最优的 5 题」的 Jaccard = "
+      f"{cell['top5_jaccard_eig'].min():.2f}~{cell['top5_jaccard_eig'].max():.2f}。"
+      "**这才是收益承诺该看的量：中等吻合，远不足以照搬 ΔH 排序。**")
+    A("- 结论：①`ΔH`/`ΔBrier` 是**模型内相对启发式**，绝对量级小到 1e-3~1e-4 nats，"
+      "不能当「问这一题值 X」的承诺；②校准会小幅改变量级但不改变这一结论；"
+      "③EXP-02C/02D 的候选题收益**必须**用真实答卷回放验证（spec §2.9/§2.10），"
+      "并且应当以「真实标签下的 Brier/召回改善」而不是 ΔH 作为比较标尺。")
     A("")
     A("## 4. 局限")
     A("")

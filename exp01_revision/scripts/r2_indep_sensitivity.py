@@ -67,6 +67,32 @@ def training_block_argsort(X_tr: np.ndarray, ycode: np.ndarray, seed: int,
     return np.vstack(Zs), np.concatenate(ys)
 
 
+def draw_masks_choice(n: int, k: int, rng: np.random.Generator) -> np.ndarray:
+    """另一种均匀 k 子集抽样（逐行 rng.choice），用于对比"掩码方案"的影响。"""
+    keep = np.zeros((n, N_ITEMS), dtype=bool)
+    if k <= 0:
+        return keep
+    for i in range(n):
+        keep[i, rng.choice(N_ITEMS, size=k, replace=False)] = True
+    return keep
+
+
+def training_block_choice(X_tr: np.ndarray, ycode: np.ndarray, seed: int,
+                          draws: int = MASK_DRAWS, levels=MASK_LEVELS):
+    """基于 draw_masks_choice 的训练遮蔽块（对照用）。"""
+    rng = np.random.default_rng(seed)
+    lv = np.asarray(levels, dtype=int)
+    Zs, ys = [], []
+    for _ in range(draws):
+        lvl = rng.choice(lv, size=len(X_tr))
+        keep = np.zeros((len(X_tr), N_ITEMS), dtype=bool)
+        for i, kk in enumerate(lvl):
+            keep[i, rng.choice(N_ITEMS, size=int(kk), replace=False)] = True
+        Zs.append(masked(X_tr, keep))
+        ys.append(ycode)
+    return np.vstack(Zs), np.concatenate(ys)
+
+
 def main() -> int:
     t0 = time.time()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -124,7 +150,7 @@ def main() -> int:
 
     # ---------- C. 遮蔽抽样方案 × 拟合设置（隔离"流/方案"与"拟合"两类差异） ----------
     scheme_rows = []
-    for scheme, blk in (("choice", training_block), ("argsort", training_block_argsort)):
+    for scheme, blk in (("choice", training_block_choice), ("argsort", training_block_argsort)):
         for seed, mi in ((MAIN_SEED, 2000), (MAIN_SEED, 1500)):
             Ztr, ycode = blk(X_tr, np.asarray([code[g] for g in g_tr]), seed)
             clf = LogisticRegression(C=LOGIT_C, max_iter=mi, solver="lbfgs",
@@ -208,10 +234,11 @@ def main() -> int:
     pos_labels = labels[pos_cols]
     val_scheme_rows = []
     for k in (5, 10):
-        for tag, fn in (("val_choice(本文件)", draw_masks), ("val_argsort(公开约定)", keep_random_argsort)):
+        for tag, fn in (("val_choice(逐行 rng.choice)", lambda kk, nn, rg: draw_masks_choice(nn, kk, rg)),
+                        ("val_argsort(公开约定)", lambda kk, nn, rg: keep_random_argsort(kk, nn, rg))):
             accs = []
             for r in range(N_REPEATS):
-                keep = fn(len(va), k, np.random.default_rng(MAIN_SEED + 1000 * r + k))
+                keep = fn(k, len(va), np.random.default_rng(MAIN_SEED + 1000 * r + k))
                 P = clf.predict_proba(onehot_state(masked(X_va, keep)))
                 pred = pos_labels[np.argmax(P[:, pos_cols], axis=1)]
                 accs.append(float(np.mean(pred[pos_va] == g_va[pos_va])))
@@ -224,6 +251,40 @@ def main() -> int:
                   f"(Δ vs ref {np.mean(accs)-REF[f'K{k}_model']:+.4f})")
     pd.DataFrame(val_scheme_rows).to_csv(OUT / "r2_indep_valmask_scheme.csv", index=False,
                                         encoding="utf-8")
+
+    # ---------- F. 分箱粒度 / full90 规则：定位 r2_baselines.csv 的 severity_* 到底是哪一种 ----------
+    ref_total_full90 = 0.8232804232804233
+    grid = []
+    for nb in (5, 10, 20, 30, 50):
+        rule_accs, ceil_accs = [], []
+        for r in range(N_REPEATS):
+            keep_va = draw_masks(len(va), 5, np.random.default_rng(MAIN_SEED + 1000 * r + 5))
+            keep_tr = draw_masks(len(tr), 5, np.random.default_rng(MAIN_SEED + 1000 * r + 5))
+            s_tr = np.where(keep_tr, X_tr, 0).sum(axis=1).astype(float)
+            s_va = np.where(keep_va, X_va, 0).sum(axis=1).astype(float)
+            edges = quantile_edges(s_tr[tr_pos], nb)
+            b_tr, b_va = bin_index(s_tr[tr_pos], edges), bin_index(s_va, edges)
+            pr = bin_rule(g_tr_pos, b_tr, b_va, nb, MIN_BIN_N, fallback)
+            rule_accs.append(float(np.mean(pr[pos_va] == g_va[pos_va])))
+            hit, tot = 0, 0
+            for b in np.unique(b_va[pos_va]):
+                m = (b_va == b) & pos_va
+                vals, cnts = np.unique(g_va[m], return_counts=True)
+                hit += int(cnts.max()); tot += int(m.sum())
+            ceil_accs.append(hit / max(tot, 1))
+        grid.append({"nb": nb, "kind": "rule_K5", "value": float(np.mean(rule_accs))})
+        grid.append({"nb": nb, "kind": "ceiling_K5", "value": float(np.mean(ceil_accs))})
+        print(f"[binning] nb={nb:2d} K=5 规则 {np.mean(rule_accs):.4f} / 上界 {np.mean(ceil_accs):.4f}")
+    # full90（用完整 90 题总分）——若与 artifact 的 0.8233 接近，说明 full90 行是"规则"而非"上界"
+    e90 = quantile_edges(ds.total[tr][tr_pos].astype(float), 10)
+    b_tr90 = bin_index(ds.total[tr][tr_pos].astype(float), e90)
+    b_va90 = bin_index(ds.total[va].astype(float), e90)
+    pr90 = bin_rule(g_tr_pos, b_tr90, b_va90, 10, MIN_BIN_N, fallback)
+    acc90 = float(np.mean(pr90[pos_va] == g_va[pos_va]))
+    print(f"[binning] full90 规则（10 箱）= {acc90:.4f}；artifact severity_total_full90_bins = "
+          f"{ref_total_full90:.4f}（差 {ref_total_full90-acc90:+.4f}）")
+    grid.append({"nb": 10, "kind": "full90_rule", "value": acc90})
+    pd.DataFrame(grid).to_csv(OUT / "r2_indep_binning_grid.csv", index=False, encoding="utf-8")
 
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "r2_indep_sensitivity.csv", index=False, encoding="utf-8")

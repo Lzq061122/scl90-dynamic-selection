@@ -89,11 +89,17 @@ def onehot_state(Z: np.ndarray) -> sp.csr_matrix:
 
 
 def draw_masks(n: int, k: int, rng: np.random.Generator) -> np.ndarray:
-    """每行独立随机 k 题（返回 (n, 90) bool）。"""
+    """每行独立随机 k 题（返回 (n, 90) bool）。
+
+    采用公开规范里的均匀 k 子集约定（随机置换取前 k），这样与 r-metrics 的验证掩码
+    在**同一 seed 下逐位相同**，两路差异只来自探针实现与基线实现，而不是掩码 RNG。
+    """
     keep = np.zeros((n, N_ITEMS), dtype=bool)
-    for i in range(n):
-        idx = rng.choice(N_ITEMS, size=k, replace=False)
-        keep[i, idx] = True
+    if k <= 0:
+        return keep
+    order = np.argsort(rng.random((n, N_ITEMS)), axis=1)
+    rows = np.arange(n)[:, None]
+    keep[rows, order] = np.arange(N_ITEMS)[None, :] < k
     return keep
 
 
@@ -112,9 +118,9 @@ def training_block(X_tr: np.ndarray, ycode: np.ndarray, seed: int,
     for _ in range(draws):
         lvl = rng.choice(lv, size=len(X_tr))
         keep = np.zeros((len(X_tr), N_ITEMS), dtype=bool)
-        for i, k in enumerate(lvl):
-            idx = rng.choice(N_ITEMS, size=int(k), replace=False)
-            keep[i, idx] = True
+        rows = np.arange(len(X_tr))[:, None]
+        order = np.argsort(rng.random((len(X_tr), N_ITEMS)), axis=1)
+        keep[rows, order] = np.arange(N_ITEMS)[None, :] < lvl[:, None]
         Zs.append(masked(X_tr, keep))
         ys.append(ycode)
     return np.vstack(Zs), np.concatenate(ys)
@@ -138,7 +144,7 @@ def bin_rule(train_labels: np.ndarray, train_bins: np.ndarray, query_bins: np.nd
     table = {}
     for b in range(n_bins):
         m = train_bins == b
-        if int(m.sum()) >= min_n:
+        if m.any() and int(m.sum()) >= min_n:
             vals, cnts = np.unique(train_labels[m], return_counts=True)
             table[b] = str(vals[int(np.argmax(cnts))])
         else:
@@ -180,17 +186,38 @@ def boot_ci(values: np.ndarray, clusters: np.ndarray, reps: int, seed: int,
     return {"point": point, "lo": float(lo), "hi": float(hi), "n_boot": int(stats.size)}
 
 
-def three_state(diff: float, lo: float, hi: float, delta: float = 0.02) -> str:
-    """预声明 δ 下的三态判断（与 exp02.evaluate.delta_equivalence 同口径，本地实现）。"""
+def three_state(diff: float, lo: float, hi: float) -> str:
+    """三态（按 CI 是否跨 0）：模型优于基线 / 无可检出差异 / 基线更优。"""
+    if not np.isfinite([diff, lo, hi]).all():
+        return "undetermined"
+    if lo > 0:
+        return "model_better"
+    if hi < 0:
+        return "baseline_better"
+    return "no_detectable_difference"
+
+
+def practical_verdict(diff: float, lo: float, hi: float, delta: float = 0.02) -> str:
+    """预声明 δ 下的等效性/优效性判断（与 exp02.evaluate.delta_equivalence 同口径，本地实现）。"""
     if not np.isfinite([diff, lo, hi]).all():
         return "inconclusive"
     if lo > delta:
-        return "model_better"
+        return "superior_beyond_delta"
     if hi < -delta:
-        return "baseline_better"
+        return "inferior_beyond_delta"
     if lo > -delta and hi < delta:
         return "equivalent_within_delta"
-    return "no_detectable_difference"
+    return "inconclusive"
+
+
+# 参考值：r-metrics 的产物（exp01_revision/outputs/r2/{r2_multiclass_metrics,r2_baselines}.csv）
+# 逐次口径 acc_within_positive 与 severity_totalK_bins 基线；仅用于对照与差异归因，不参与计算。
+REF_PER_REPEAT = {5: 0.6903703703703703, 10: 0.7462433862433862,
+                  20: 0.7957671957671958, 40: 0.8467724867724868}
+REF_FUSED = {5: 0.765079365079365, 10: 0.8042328042328042,
+             20: 0.8507936507936508, 40: 0.8899470899470899}
+REF_BASELINE_K = {5: 0.6835978835978836, 10: 0.7312169312169312,
+                  20: 0.7735449735449735, 40: 0.7894179894179895}
 
 
 # --------------------------------------------------------------------------
@@ -290,8 +317,15 @@ def main() -> int:
             "baseline_sd_across_repeats": float(acc_b_r.std(ddof=1)),
             "baseline_lo": ci_b["lo"], "baseline_hi": ci_b["hi"],
             "diff_paired": ci_d["point"], "diff_lo": ci_d["lo"], "diff_hi": ci_d["hi"],
+            "ref_model_per_repeat": REF_PER_REPEAT[k],
+            "delta_model_vs_ref": float(acc_m_r.mean()) - REF_PER_REPEAT[k],
+            "ref_model_fused": REF_FUSED[k],
+            "delta_fused_vs_ref": acc_fused - REF_FUSED[k],
+            "ref_baseline": REF_BASELINE_K[k],
+            "delta_baseline_vs_ref": float(acc_b_r.mean()) - REF_BASELINE_K[k],
             "n_boot": ci_d["n_boot"], "n_bins": N_BINS, "min_bin_n": MIN_BIN_N,
             "seed_model": MAIN_SEED, "seed_mask": MASK_SEED, "seed_boot": BOOT_SEED,
+            "ref_source": "exp01_revision/outputs/r2/{r2_multiclass_metrics,r2_baselines}.csv",
         })
         rows_contrast.append({
             "budget": k,
@@ -303,9 +337,14 @@ def main() -> int:
             "baseline_lo": ci_b["lo"], "baseline_hi": ci_b["hi"],
             "diff_paired": ci_d["point"], "diff_lo": ci_d["lo"], "diff_hi": ci_d["hi"],
             "diff_ci_excludes_0": bool(ci_d["lo"] > 0 or ci_d["hi"] < 0),
-            "three_state_delta_0.02": three_state(ci_d["point"], ci_d["lo"], ci_d["hi"], 0.02),
+            "three_state": three_state(ci_d["point"], ci_d["lo"], ci_d["hi"]),
+            "practical_delta_0.02": practical_verdict(ci_d["point"], ci_d["lo"], ci_d["hi"], 0.02),
             "model_fused_acc": acc_fused,
             "fused_minus_per_repeat": acc_fused - float(acc_m_r.mean()),
+            "ref_model_per_repeat": REF_PER_REPEAT[k],
+            "ref_baseline": REF_BASELINE_K[k],
+            "ref_model_minus_ref_baseline": REF_PER_REPEAT[k] - REF_BASELINE_K[k],
+            "indep_model_minus_ref_baseline": float(acc_m_r.mean()) - REF_BASELINE_K[k],
             "model_per_repeat_by_rep": ";".join(f"{v:.4f}" for v in acc_m_r),
             "baseline_per_repeat_by_rep": ";".join(f"{v:.4f}" for v in acc_b_r),
             "n_boot": ci_d["n_boot"],

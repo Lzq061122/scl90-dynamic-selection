@@ -1,0 +1,9 @@
+﻿baseline,L,n_reviewed_mine,n_reviewed_claimed,added_items_mine,added_items_claimed,added_items_equal_between_arms,recovered_q_mine,recovered_q_claimed,recovered_sev_mine,recovered_sev_claimed,mcnemar_b_mine,mcnemar_b_claimed,mcnemar_c_mine,mcnemar_c_claimed,p_mine,p_claimed
+fixed_high_value,1,639,639,6390,639,True,64,64,64,64,0,0,0,0,1.0,1.0
+fixed_high_value,3,639,639,6390,1917,True,96,96,97,97,0,0,1,1,1.0,1.0
+fixed_high_value,5,639,639,6390,3195,True,118,118,122,122,0,0,4,4,0.125,0.125
+fixed_high_value,10,639,639,6390,6390,True,144,144,143,143,5,5,4,4,1.0,1.0
+dynamic_greedy,1,584,584,5840,584,True,13,13,13,13,1,1,1,1,1.0,1.0
+dynamic_greedy,3,584,584,5840,1752,True,56,56,56,56,1,1,1,1,1.0,1.0
+dynamic_greedy,5,584,584,5840,2920,True,63,63,64,64,3,3,4,4,1.0,1.0
+dynamic_greedy,10,584,584,5840,5840,True,101,101,106,106,2,2,7,7,0.1796875,0.1796875

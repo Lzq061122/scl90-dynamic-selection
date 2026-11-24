@@ -1,0 +1,39 @@
+==============================================================================
+EXP-01-R3 概率校准指标修正（标准 Logistic Calibration / Platt / Isotonic / EIG 复核）
+==============================================================================
+python      : 3.14.7 (Windows-11-10.0.26300-SP0)
+numpy/pandas: 2.5.2 / 3.0.6
+sklearn/scipy/matplotlib: 1.9.1 / 1.18.1 / 3.11.2
+font        : Microsoft YaHei
+data        : E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\phase1_audit\outputs\analysis_ready.csv
+sha256(期望): 0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c
+seed        : 20261124  alpha=0.05  boot(main/aux)=1000/500
+orders      : ('random', 'fixed_high_value', 'static_greedy')
+budgets     : (5, 10, 15, 20, 30, 40)+90
+models      : ('logit', 'hgb')
+bootstrap   : cluster by pattern_hash, n_boot=1000
+recalibration: train-internal 25% calib partition x3
+EIG order   : fixed_high_value
+------------------------------------------------------------------------------
+train=10060  val=2156  test=2155（本轮不使用）
+val 阳性 945；唯一 pattern_hash = 2156
+[   22.6s] 题序完成（22.4s）
+[   25.9s] 主探针拟合完成（3.3s）
+[   26.9s] 主探针 val 概率完成
+[   31.1s]   嵌套 rep0: fit=7719 calib=2341（4.2s）
+[   36.4s]   嵌套 rep1: fit=7059 calib=3001（9.5s）
+[   40.2s]   嵌套 rep2: fit=7706 calib=2354（13.3s）
+[   40.2s] 重标定完成（13.3s）
+[  384.5s] r3_calibration / r3_reliability / r3_ece 写出（344.3s，164/1550/164 行）
+[  388.6s]   EIG 复核 K=5: 候选 85，Spearman(预计,实际) raw=0.982 cal=0.977，作答分布 TV=0.122
+[  392.3s]   EIG 复核 K=10: 候选 80，Spearman(预计,实际) raw=0.953 cal=0.951，作答分布 TV=0.123
+[  395.7s]   EIG 复核 K=15: 候选 75，Spearman(预计,实际) raw=0.914 cal=0.903，作答分布 TV=0.121
+[  399.0s]   EIG 复核 K=20: 候选 70，Spearman(预计,实际) raw=0.899 cal=0.882，作答分布 TV=0.121
+[  401.8s]   EIG 复核 K=30: 候选 60，Spearman(预计,实际) raw=0.842 cal=0.833，作答分布 TV=0.115
+[  404.2s]   EIG 复核 K=40: 候选 50，Spearman(预计,实际) raw=0.857 cal=0.834，作答分布 TV=0.110
+[  404.2s] r3_eig_recheck.csv（426 行）写出（19.7s）
+[fig] E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp01_revision\outputs\r3\figures\r3_reliability.png
+[fig] E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp01_revision\outputs\r3\figures\r3_calibration.png
+[fig] E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp01_revision\outputs\r3\figures\r3_eig_agreement.png
+==============================================================================
+R3 完成，总耗时 405.1s

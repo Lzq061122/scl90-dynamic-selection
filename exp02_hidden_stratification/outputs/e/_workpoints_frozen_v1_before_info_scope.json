@@ -1,0 +1,1286 @@
+{
+  "frozen_at": "2026-11-24T20:37:48",
+  "declared_at": "2026-11-24T20:34:13",
+  "grid_sha256": "fa88005ec438a3686b476b6fd6b6538943f71bd49026483508021aabff8bff8a",
+  "calib_config_table_sha256": "5b7ab94f015dd41f5b771dcb6b1b1c773b72bdc588ef4fbaa1af9756e8bba6b8",
+  "calib_n": 3018,
+  "calib_positives": 1465,
+  "selection_rule": "只在 calib 分区上选：满足 recall>=target 且 specificity>=constraint 的配置中取 mean_items 最小；并列依次取 K_max 小、k_min 小、tau 大",
+  "used_val": false,
+  "used_test": false,
+  "workpoints": {
+    "fixed_high_value|r0.95|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9447098976109215
+    },
+    "fixed_high_value|r0.95|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8982935153583618
+    },
+    "fixed_high_value|r0.97|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9447098976109215
+    },
+    "fixed_high_value|r0.97|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8982935153583618
+    },
+    "fixed_high_value|r0.98|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9447098976109215
+    },
+    "fixed_high_value|r0.98|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8982935153583618
+    },
+    "fixed_high_value|r0.99|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9447098976109215
+    },
+    "fixed_high_value|r0.99|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8982935153583618
+    },
+    "static_greedy|r0.95|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.5262945195316698,
+        "delta": 0.3,
+        "k_min": 20,
+        "k_max": 30,
+        "fixed_k": -1
+      },
+      "calib": {
+        "recall": 0.9501706484641638,
+        "specificity": 0.9001931745009659,
+        "mean_items": 20.865473823724322,
+        "median_items": 20.0,
+        "p90_items": 22.0,
+        "share_at_kmax": 0.06660039761431412,
+        "degenerate": false
+      },
+      "calib_best_recall_at_constraint": 0.9590443686006825
+    },
+    "static_greedy|r0.95|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.922184300341297
+    },
+    "static_greedy|r0.97|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9590443686006825
+    },
+    "static_greedy|r0.97|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.922184300341297
+    },
+    "static_greedy|r0.98|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9590443686006825
+    },
+    "static_greedy|r0.98|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.922184300341297
+    },
+    "static_greedy|r0.99|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9590443686006825
+    },
+    "static_greedy|r0.99|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.922184300341297
+    },
+    "one_step_gain|r0.95|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9419795221843004
+    },
+    "one_step_gain|r0.95|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.879863481228669
+    },
+    "one_step_gain|r0.97|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9419795221843004
+    },
+    "one_step_gain|r0.97|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.879863481228669
+    },
+    "one_step_gain|r0.98|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9419795221843004
+    },
+    "one_step_gain|r0.98|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.879863481228669
+    },
+    "one_step_gain|r0.99|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9419795221843004
+    },
+    "one_step_gain|r0.99|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.879863481228669
+    },
+    "one_step_hardrisk|r0.95|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9399317406143345
+    },
+    "one_step_hardrisk|r0.95|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8771331058020477
+    },
+    "one_step_hardrisk|r0.97|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9399317406143345
+    },
+    "one_step_hardrisk|r0.97|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8771331058020477
+    },
+    "one_step_hardrisk|r0.98|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9399317406143345
+    },
+    "one_step_hardrisk|r0.98|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8771331058020477
+    },
+    "one_step_hardrisk|r0.99|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9399317406143345
+    },
+    "one_step_hardrisk|r0.99|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8771331058020477
+    },
+    "plan2|r0.95|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9426621160409556
+    },
+    "plan2|r0.95|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8778156996587031
+    },
+    "plan2|r0.97|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9426621160409556
+    },
+    "plan2|r0.97|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8778156996587031
+    },
+    "plan2|r0.98|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9426621160409556
+    },
+    "plan2|r0.98|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8778156996587031
+    },
+    "plan2|r0.99|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.9426621160409556
+    },
+    "plan2|r0.99|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null,
+      "calib": null,
+      "calib_best_recall_at_constraint": 0.8778156996587031
+    }
+  },
+  "curve_cells": {
+    "fixed_high_value|r0.90|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.9,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.4238532185408454,
+        "delta": 0.3,
+        "k_min": 8,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "fixed_high_value|r0.90|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.9,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.91|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.91,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.426569357505632,
+        "delta": 0.3,
+        "k_min": 8,
+        "k_max": 30,
+        "fixed_k": -1
+      }
+    },
+    "fixed_high_value|r0.91|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.91,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.92|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.92,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.3769382934396955,
+        "delta": 0.2,
+        "k_min": 15,
+        "k_max": 60,
+        "fixed_k": -1
+      }
+    },
+    "fixed_high_value|r0.92|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.92,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.93|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.93,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.37013166019579585,
+        "delta": 0.2,
+        "k_min": 20,
+        "k_max": 60,
+        "fixed_k": -1
+      }
+    },
+    "fixed_high_value|r0.93|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.93,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.94|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.94,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.3888257569315793,
+        "delta": 0.3,
+        "k_min": 20,
+        "k_max": 40,
+        "fixed_k": -1
+      }
+    },
+    "fixed_high_value|r0.94|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.94,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.95|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.95|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.96|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.96,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.96|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.96,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.97|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.97|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.98|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.98|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.99|s0.90": {
+      "method": "fixed_high_value",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "fixed_high_value|r0.99|s0.95": {
+      "method": "fixed_high_value",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.90|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.9,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.5,
+        "delta": 0.3,
+        "k_min": 5,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.90|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.9,
+      "spec_target": 0.95,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.5991735414578342,
+        "delta": 0.3,
+        "k_min": 15,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.91|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.91,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.4789740584304569,
+        "delta": 0.3,
+        "k_min": 5,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.91|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.91,
+      "spec_target": 0.95,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.6491027848907539,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 20,
+        "fixed_k": 20
+      }
+    },
+    "static_greedy|r0.92|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.92,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.4803746211887362,
+        "delta": 0.3,
+        "k_min": 8,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.92|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.92,
+      "spec_target": 0.95,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.7997189343459037,
+        "delta": 0.3,
+        "k_min": 30,
+        "k_max": 40,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.93|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.93,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.47256094613665783,
+        "delta": 0.3,
+        "k_min": 8,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.93|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.93,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.94|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.94,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.42474855671303935,
+        "delta": 0.3,
+        "k_min": 15,
+        "k_max": 20,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.94|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.94,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.95|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.5262945195316698,
+        "delta": 0.3,
+        "k_min": 20,
+        "k_max": 30,
+        "fixed_k": -1
+      }
+    },
+    "static_greedy|r0.95|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.96|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.96,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.96|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.96,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.97|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.97|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.98|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.98|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.99|s0.90": {
+      "method": "static_greedy",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "static_greedy|r0.99|s0.95": {
+      "method": "static_greedy",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.90|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.9,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.3412475612394786,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 30,
+        "fixed_k": 30
+      }
+    },
+    "one_step_gain|r0.90|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.9,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.91|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.91,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.26428292775221196,
+        "delta": 0.15,
+        "k_min": 30,
+        "k_max": 40,
+        "fixed_k": -1
+      }
+    },
+    "one_step_gain|r0.91|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.91,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.92|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.92,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.1915809347217151,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 40,
+        "fixed_k": 40
+      }
+    },
+    "one_step_gain|r0.92|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.92,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.93|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.93,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.1915809347217151,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 60,
+        "fixed_k": 60
+      }
+    },
+    "one_step_gain|r0.93|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.93,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.94|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.94,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.06489786296928202,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 60,
+        "fixed_k": 60
+      }
+    },
+    "one_step_gain|r0.94|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.94,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.95|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.95|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.96|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.96,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.96|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.96,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.97|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.97|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.98|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.98|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.99|s0.90": {
+      "method": "one_step_gain",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_gain|r0.99|s0.95": {
+      "method": "one_step_gain",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.90|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.9,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.78,
+        "delta": 0.2,
+        "k_min": 30,
+        "k_max": 90,
+        "fixed_k": -1
+      }
+    },
+    "one_step_hardrisk|r0.90|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.9,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.91|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.91,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.9387583046195113,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 60,
+        "fixed_k": 60
+      }
+    },
+    "one_step_hardrisk|r0.91|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.91,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.92|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.92,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.44,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 90,
+        "fixed_k": 90
+      }
+    },
+    "one_step_hardrisk|r0.92|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.92,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.93|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.93,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.36,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 90,
+        "fixed_k": 90
+      }
+    },
+    "one_step_hardrisk|r0.93|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.93,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.94|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.94,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.94|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.94,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.95|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.95|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.96|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.96,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.96|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.96,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.97|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.97|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.98|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.98|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.99|s0.90": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "one_step_hardrisk|r0.99|s0.95": {
+      "method": "one_step_hardrisk",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.90|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.9,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.7776768153052357,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 30,
+        "fixed_k": 30
+      }
+    },
+    "plan2|r0.90|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.9,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.91|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.91,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "confidence_gate",
+        "tau_judge": 0.54,
+        "delta": 0.15,
+        "k_min": 30,
+        "k_max": 40,
+        "fixed_k": -1
+      }
+    },
+    "plan2|r0.91|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.91,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.92|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.92,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.52,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 40,
+        "fixed_k": 40
+      }
+    },
+    "plan2|r0.92|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.92,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.93|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.93,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.28,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 60,
+        "fixed_k": 60
+      }
+    },
+    "plan2|r0.93|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.93,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.94|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.94,
+      "spec_target": 0.9,
+      "status": "selected",
+      "config": {
+        "stop_family": "fixed_budget",
+        "tau_judge": 0.09043255884130873,
+        "delta": null,
+        "k_min": -1,
+        "k_max": 60,
+        "fixed_k": 60
+      }
+    },
+    "plan2|r0.94|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.94,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.95|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.95,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.95|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.95,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.96|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.96,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.96|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.96,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.97|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.97,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.97|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.97,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.98|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.98,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.98|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.98,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.99|s0.90": {
+      "method": "plan2",
+      "recall_target": 0.99,
+      "spec_target": 0.9,
+      "status": "infeasible_on_calib",
+      "config": null
+    },
+    "plan2|r0.99|s0.95": {
+      "method": "plan2",
+      "recall_target": 0.99,
+      "spec_target": 0.95,
+      "status": "infeasible_on_calib",
+      "config": null
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T19:34:29",
+  "generated_at": "2026-11-24T20:16:34",
   "budgets": [
     5,
     10,
@@ -20,7 +20,17 @@
   "bootstrap": {
     "reps": 1000,
     "seed": 20261124,
-    "n_clusters": 2156
+    "n_clusters": 2156,
+    "cluster_unit": "pattern_hash"
+  },
+  "inference": {
+    "paired": "McNemar 精确",
+    "independent_groups": "簇水平随机化 500 次",
+    "thresholds": "calib 分区；val 只报告"
+  },
+  "info_scope": {
+    "answered_k": "partial_K（可部署）",
+    "full90": "完整 90 题（仅解释用）"
   },
   "figures": [
     "a_fig1_recall_by_budget.png",
@@ -28,12 +38,20 @@
     "a_fig3_flip_distance_missed.png"
   ],
   "rows": {
-    "overall": 96,
-    "group": 768,
-    "miss": 3168,
-    "g3_substrata": 672,
-    "pairs": 168,
-    "models": 96
+    "a_overall_by_budget.csv": 96,
+    "a_group_recall.csv": 144,
+    "a_group_curve.csv": 768,
+    "a_miss_composition.csv": 3168,
+    "a_miss_by_stratum.csv": 576,
+    "a_g3_substrata.csv": 672,
+    "a_severity_controlled.csv": 768,
+    "a_exact_match_strata.csv": 24,
+    "a_common_support.csv": 4,
+    "a_control_models_full90.csv": 102,
+    "a_paired_tests.csv": 168,
+    "a_trend_by_budget.csv": 48,
+    "a_partition_power.csv": 18,
+    "a_miss_flip_hist.csv": 69
   },
-  "seconds": 231.1
+  "seconds": 254.1
 }

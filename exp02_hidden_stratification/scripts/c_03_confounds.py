@@ -311,6 +311,103 @@ def main() -> int:
         print(f"[{baseline}] 风险曲线 {horizon} 步已记录（{time.time() - t0:.0f}s）")
 
     cc = pd.DataFrame(rows)
+
+    # ---------------- ⑥ 的公平版（同人数/同深度/同选题机制）：并入混杂表 ----------------
+    # 由 c_18_c6_fair.py 产出（q 门槛在每个基线自己的 calib 池上取中位数；
+    # 严重度门槛取同样人数）。这里只做"镜像 + 判定"，保证一张表就能读全 6 条对照。
+    fair_path = out_dir / "c_confound_c6_pairs.csv"
+    if fair_path.exists():
+        fair = pd.read_csv(fair_path)
+        for _, r in fair.iterrows():
+            cc = pd.concat([cc, pd.DataFrame([{
+                "baseline": r["baseline"], "info_scope": L.INFO_SCOPE,
+                "confound_id": "C6b_fair_pair",
+                "confound_zh": "只是按已答严重度筛人（公平版：同人数/同深度/同选题机制）",
+                "comparison": (f"{r['baseline']} L={int(r['L'])}：q 阀 vs 严重度阀"
+                               f"（各 {int(r['n_reviewed_q'])} 人、每人深度 "
+                               f"{int(r['depth_per_subject'])}、题量 "
+                               f"{int(r['added_items_q'])}/{int(r['added_items_severity'])}、"
+                               "同为困难加权贪心）"),
+                "arm": "q_gate(risk signal)", "ref_arm": "severity_gate(已答均分)",
+                "L": int(r["L"]), "metric": "delta_recovered",
+                "value_a": float(r["delta_recovered"]),
+                "value_b": float(r["d_new_fp_per_1000"]) if "d_new_fp_per_1000" in r else np.nan,
+                "n_tau": np.nan, "n_tau_positive": np.nan,
+                "note": (f"挽回 q={int(r['recovered_q'])} vs 严重度={int(r['recovered_severity'])} 人；"
+                         f"McNemar b/c={int(r['mcnemar_b'])}/{int(r['mcnemar_c'])}，"
+                         f"p={r['p_value_recommended']:.3g}；"
+                         f"val 覆盖率 {float(r['coverage_val_q']):.1%}（calib 标定目标 50%）；"
+                         f"门控内阳性 {int(r['gate_positives_q'])} vs 中位数半区阳性 "
+                         f"{int(r['median_split_positives'])}（两个分母不同，勿混用）；"
+                         f"被挽回者落在已答均分下半区：q={int(r['recovered_outside_severe_half_q'])} "
+                         f"人、严重度={int(r['recovered_outside_severe_half_severity'])} 人"
+                         "（=人群重叠，不是机制等价）；"
+                         f"门槛并列 {int(r['ties_at_gate'])} 人 → top-k 不唯一，"
+                         "tie-break 敏感性（Δ 落在 −3~+4 人）见 x_c/audit_c_verify_ties.csv；"
+                         "point/lo/hi 为每 1000 人（分母=该基线复核池）；"
+                         "**不显著 ≠ 等价**：本行 95% CI 换算成人数为 "
+                         f"[{float(r['delta_counts_lo']):+.1f}, "
+                         f"{float(r['delta_counts_hi']):+.1f}]，"
+                         "只能排除大于该量级的差异（结论为『未能排除（不可区分）』，"
+                         "不是『已证明等价』）"),
+            }])], ignore_index=True)
+
+    # ---------------- ⑥c 选题用途：风险加权目标 vs 标准分类收益目标 ----------------
+    item_path = out_dir / "c_item_signal_pairs.csv"
+    if item_path.exists():
+        it = pd.read_csv(item_path)
+        for _, r in it.iterrows():
+            cc = pd.concat([cc, pd.DataFrame([{
+                "baseline": r["baseline"], "info_scope": L.INFO_SCOPE,
+                "confound_id": "C6c_item_signal",
+                "confound_zh": "选题用途（问什么）：风险加权漏报代价 vs 标准分类收益",
+                "comparison": (f"{r['baseline']} L={int(r['L'])}：risk_aware(全员,深度L) vs "
+                               f"standard_greedy(全员,深度L)，同阈值/同候选池"),
+                "arm": L.ARM_RISK, "ref_arm": L.ARM_STANDARD, "L": int(r["L"]),
+                "metric": "delta_recovered",
+                "value_a": float(r["delta_recovered"]),
+                "value_b": float(r["delta_vs_static"]),
+                "n_tau": np.nan, "n_tau_positive": np.nan,
+                "note": (f"挽回 risk={int(r['recovered_a'])} vs standard={int(r['recovered_b'])} 人；"
+                         f"McNemar b/c={int(r['mcnemar_b'])}/{int(r['mcnemar_c'])}，"
+                         f"p={r['p_value_recommended']:.3g}；"
+                         f"每千人 {float(r['point']):+.1f} "
+                         f"CI [{float(r['lo']):+.1f},{float(r['hi']):+.1f}]；"
+                         f"同格与静态复核题序比：{int(r['recovered_a'])} vs "
+                         f"{int(r['recovered_static_ref'])}（p={r['p_vs_static']:.3g}）；"
+                         f"BH-FDR（族=本表 8 格）q={r['q_value_bh']:.3g}；"
+                         "**归因有限**：两臂同时换了探针与目标函数，不可单独归给困难加权"),
+            }])], ignore_index=True)
+
+    VERDICTS = {
+        "C0_calibration": "校准可用（阈值 0.5 预声明、未在评价数据上选）",
+        "C1_item_budget": "部分排除：优势不是题量本身，但只在中小预算成立",
+        "C2_threshold": "排除：同一最终阈值 + tau 网格方向保持",
+        "C3_uniform_delay": "排除：深审少数人优于浅审所有人（但见 C6b 的公平比较）",
+        "C4_capacity": "排除：容量/判定预算未增加，仅 sample_weight 不同",
+        "C5_fp_tradeoff": "部分未排除：同特异度下 L=3/5 仍占优、L=10 反转",
+        "C6_severity_only": ("未能排除：selective（q 阀，按主基线 calib 标定）与严重度阀"
+                             "在 fixed 基线不可区分（Δ=0/−1/−4/+1，p≥0.125）"),
+        "C6b_fair_pair": ("未能排除（公平版）：两基线 8 个格子无一显著"
+                          "（fixed Δ=0/−1/−4/+1；dynamic Δ=0/0/−1/−5，p≥0.125）"),
+        "C6c_item_signal": ("**部分排除（选题用途）**：L≥5 风险加权选题显著优于标准分类收益"
+                            "（fixed +22(p=.020)/+40(1.5e-5)；dynamic +17(.043)/+37(3e-6)），"
+                            "但 L=1 在 dynamic 上显著更差(−12, p=.023)，且与静态复核题序无显著差异"),
+    }
+    cc["verdict"] = cc["confound_id"].map(VERDICTS)
+    # 权威源表指针：长表只放注，正式引用跳到对应 pair 表（env 建议，便于机器核对 note 与被引表一致）
+    SOURCE_TABLE = {
+        "C0_calibration": "c_protocol.json",
+        "C1_item_budget": "c_strategy_comparison.csv",
+        "C2_threshold": "c_threshold_sensitivity.csv",
+        "C3_uniform_delay": "c_strategy_comparison.csv",
+        "C4_capacity": "c_protocol.json",
+        "C5_fp_tradeoff": "c_matched_operating_points.csv",
+        "C6_severity_only": "c_strategy_comparison.csv + c_confound_c6_pairs.csv",
+        "C6b_fair_pair": "c_confound_c6_pairs.csv",
+        "C6c_item_signal": "c_item_signal_pairs.csv",
+    }
+    cc["source_table"] = cc["confound_id"].map(SOURCE_TABLE)
     cc.to_csv(out_dir / "c_confound_controls.csv", index=False, encoding="utf-8-sig")
     mt = pd.DataFrame(matched_rows)
     mt.to_csv(out_dir / "c_matched_operating_points.csv", index=False, encoding="utf-8-sig")

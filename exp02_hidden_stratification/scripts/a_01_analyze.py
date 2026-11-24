@@ -220,6 +220,49 @@ def metric_and_group_tables(ctx, y_val, pc, thr, M):
     return pd.DataFrame(rows_m), pd.DataFrame(rows_g), pd.DataFrame(rows_c)
 
 
+def split_group_tables(group_df: pd.DataFrame):
+    """拆成两张**内容不同**的表（spec 2.7 同时列了它们，不能是一份内容的两个文件名）：
+
+    - `a_group_recall.csv`：**单一主预算 K=20** 上的全部亚组召回（含 G0 阴性作特异度参照），
+      即"这一刻各群体识别得怎么样"。
+    - `a_group_curve.csv`：**跨全部 K** 的召回曲线，只保留主要群体 + 困难子群聚合，
+      即"随题量怎么变"。
+    """
+    by = group_df[group_df["K"] == PRIMARY_K].copy()
+    keep = ("G2", "G3", "G5", "G6", "G7", "hard_positive",
+            "hard_near_boundary", "hard_positive_rest")
+    curve = group_df[group_df["group"].isin(keep)].copy()
+    return by.reset_index(drop=True), curve.reset_index(drop=True)
+
+
+def miss_flip_hist(ctx, y_val, pc, thr, bin_width: int = 2, top: int = 46):
+    """图3 的源表：漏报 vs 全部阳性在 flip_distance 上的分布（按等宽分箱计数）。
+
+    直方图只由这张聚合表生成，不再画逐人点，便于追溯（`OUTPUT_CONVENTIONS` §6）。
+    """
+    st = ctx.strata.iloc[ctx.ids["val"]].reset_index(drop=True)
+    fd = np.clip(st["flip_distance"].to_numpy(float), 0, top - 1)
+    pos = y_val == 1
+    edges = np.arange(0, top + bin_width, bin_width)
+    rows = []
+    for policy in (C.STATIC_GREEDY, C.DYNAMIC_GREEDY, C.FIXED_HIGH_VALUE):
+        pred = pred_at(pc, thr, policy, C.SPLIT_SEED, PRIMARY_K)
+        miss = pos & (pred == 0)
+        hm, _ = np.histogram(fd[miss], bins=edges)
+        ha, _ = np.histogram(fd[pos], bins=edges)
+        for j in range(len(edges) - 1):
+            rows.append({
+                "info_scope": SCOPE, "policy": policy, "K": PRIMARY_K,
+                "spec_target": PRIMARY_SPEC,
+                "bin_lo": float(edges[j]), "bin_hi": float(edges[j + 1]),
+                "n_missed": int(hm[j]), "n_all_positive": int(ha[j]),
+                "density_missed": float(hm[j] / max(1, hm.sum())),
+                "density_all_positive": float(ha[j] / max(1, ha.sum())),
+                "note": f"flip_distance 截断到 {top - 1}；同一批 val 阳性",
+            })
+    return pd.DataFrame(rows)
+
+
 # ==========================================================================
 # 漏报构成
 # ==========================================================================
@@ -439,12 +482,18 @@ def control_models(ctx, y_val, pc, thr, boot, n_boot: int = 300):
     st = ctx.strata.iloc[ctx.ids["val"]].reset_index(drop=True)
     boot_sets = {(PRIMARY_POLICY, k) for k in AB.BUDGETS} | {
         (C.DYNAMIC_GREEDY, PRIMARY_K), (C.FIXED_HIGH_VALUE, PRIMARY_K)}
+    flip = _levels(st["flip_bin"])
+    overlap = st["hard_positive"].to_numpy(bool) & np.isin(flip, ["6-10", "11-20"])
     rows = []
     for policy, seed in method_list():
         for k in AB.BUDGETS:
             pred = pred_at(pc, thr, policy, seed, k)
-            for block, mask in (("all_positive", y_val == 1),
-                                ("hard_positive", st["hard_positive"].to_numpy(bool))):
+            blocks = [("all_positive", y_val == 1),
+                      ("hard_positive", st["hard_positive"].to_numpy(bool))]
+            if policy == PRIMARY_POLICY:
+                # 共同支撑内（flip_bin 6-10/11-20）的子样本：分组比较最具可解释性
+                blocks.append(("hard_overlap_flip_6_20", overlap))
+            for block, mask in blocks:
                 if mask.sum() < 100:
                     continue
                 sub = st[mask].reset_index(drop=True)
@@ -493,9 +542,14 @@ def control_models(ctx, y_val, pc, thr, boot, n_boot: int = 300):
                         if yb.size < 50 or yb.min() == yb.max() or yb.sum() < 5:
                             continue
                         try:
-                            a = {n: roc_auc_score(yb, _fit_logit(models[n][ixpos], yb)
-                                                  .predict_proba(models[n][ixpos])[:, 1])
-                                 for n in models}
+                            a = {}
+                            fit_m3 = None
+                            for n in models:
+                                Xi = models[n][ixpos]
+                                f = _fit_logit(Xi, yb)
+                                a[n] = roc_auc_score(yb, f.predict_proba(Xi)[:, 1])
+                                if n == "M3_controls_plus_group":
+                                    fit_m3 = f
                         except Exception:
                             continue
                         deltas["M3_minus_M2"].append(
@@ -503,7 +557,7 @@ def control_models(ctx, y_val, pc, thr, boot, n_boot: int = 300):
                         deltas["M4_minus_M2"].append(
                             a["M4_controls_plus_ncond"] - a["M2_controls_only"])
                         deltas["M1_minus_M2"].append(a["M1_group_only"] - a["M2_controls_only"])
-                        coef.append(fits["M3_controls_plus_group"].coef_[0])
+                        coef.append(fit_m3.coef_[0])
                     for key, v in deltas.items():
                         lo, hi = AB.ci_percentile(v)
                         rec[f"dAUC_{key}_ci_low"] = lo
@@ -512,45 +566,112 @@ def control_models(ctx, y_val, pc, thr, boot, n_boot: int = 300):
                         rec[f"dAUC_{key}_boot_gt0"] = (float(np.mean(np.asarray(v) > 0))
                                                       if v else np.nan)
                     co = np.asarray(coef, dtype=float)
-                    if co.size:
-                        for j, name in enumerate(("flip_distance_z", "total",
-                                                  "max_factor_mean", "is_G3", "is_G5",
-                                                  "is_G6")):
-                            rec[f"coef_{name}"] = float(
-                                fits["M3_controls_plus_group"].coef_[0][j])
+                    for j, name in enumerate(("flip_distance_z", "total", "max_factor_mean",
+                                              "is_G3", "is_G5", "is_G6")):
+                        rec[f"coef_{name}"] = float(fits["M3_controls_plus_group"].coef_[0][j])
+                        if co.ndim == 2 and co.shape[0] >= 20:
                             lo, hi = AB.ci_percentile(co[:, j])
-                            rec[f"coef_{name}_ci_low"] = lo
-                            rec[f"coef_{name}_ci_high"] = hi
+                        else:                     # 没做 bootstrap 的行不得给出零宽 CI
+                            lo, hi = np.nan, np.nan
+                        rec[f"coef_{name}_ci_low"] = lo
+                        rec[f"coef_{name}_ci_high"] = hi
                     rec["boot_reps"] = len(deltas["M3_minus_M2"])
+                else:
+                    # 说明：未做 bootstrap 的行只报点估计；CI 一律 NaN，避免把
+                    # "点估计当区间"混进报告（见 deviations.md D-A5）。
+                    for name in ("flip_distance_z", "total", "max_factor_mean",
+                                 "is_G3", "is_G5", "is_G6"):
+                        rec[f"coef_{name}"] = float(
+                            fits["M3_controls_plus_group"].coef_[0][
+                                ("flip_distance_z", "total", "max_factor_mean",
+                                 "is_G3", "is_G5", "is_G6").index(name)])
+                        rec[f"coef_{name}_ci_low"] = np.nan
+                        rec[f"coef_{name}_ci_high"] = np.nan
                 rows.append(rec)
     return AB.add_fdr(pd.DataFrame(rows), p_col="dAUC_M3_minus_M2_p_boot_descriptive",
                       q_col="q_bh")
 
 
 def exact_match_table(ctx, y_val, pc, thr):
+    """G3 vs G7 的分层精确匹配召回（三种分层方案），并给出共同支撑覆盖。
+
+    **关键发现（这一节本身是结果）**：G3 与 G7 在 `flip_distance` 上几乎不重叠
+    （G3 中位 3 分、G7 中位 39 分），按 flip_bin × 严重度做双重匹配时**没有任何共同格**。
+    因此"控制后 G3 是否仍更难"不能只靠分组回归——必须同时报告共同支撑有多少。
+    """
     st = ctx.strata.iloc[ctx.ids["val"]].reset_index(drop=True)
     group = st["group"].to_numpy(dtype=object)
-    cells = np.asarray([f"{a}|sev{b}" for a, b in zip(_levels(st["flip_bin"]),
-                                                     _levels(st["severity_quintile"]))],
-                       dtype=object)
+    schemes = {
+        "flip_bin": _levels(st["flip_bin"]),
+        "severity": _levels(st["severity_quintile"]),
+        "flip_x_severity": np.asarray([f"{a}|sev{b}" for a, b in
+                                       zip(_levels(st["flip_bin"]),
+                                           _levels(st["severity_quintile"]))], dtype=object),
+    }
     rows = []
-    for k in AB.BUDGETS:
-        pred = pred_at(pc, thr, PRIMARY_POLICY, C.SPLIT_SEED, k)
-        for lv in pd.unique(cells):
-            ma = (cells == lv) & (group == "G3")
-            mb = (cells == lv) & (group == "G7")
-            if ma.sum() == 0 or mb.sum() == 0:
-                continue
-            rows.append({
-                "info_scope": SCOPE, "method": f"{PRIMARY_POLICY}__{lv}", "K": int(k),
-                "spec_target": PRIMARY_SPEC, "cell": lv, "group": "G3_vs_G7",
-                "N": int(ma.sum() + mb.sum()), "positives": int(ma.sum() + mb.sum()),
-                "n_G3": int(ma.sum()), "recall_G3": float(pred[ma].mean()),
-                "n_G7": int(mb.sum()), "recall_G7": float(pred[mb].mean()),
-                "diff": float(pred[ma].mean() - pred[mb].mean()),
-                "gate_recall": AB.gate(int(min(ma.sum(), mb.sum()))),
-                "strata_source": "full90_posthoc",
-            })
+    for scheme, cells in schemes.items():
+        for k in AB.BUDGETS:
+            pred = pred_at(pc, thr, PRIMARY_POLICY, C.SPLIT_SEED, k)
+            for lv in pd.unique(cells):
+                ma = (cells == lv) & (group == "G3")
+                mb = (cells == lv) & (group == "G7")
+                if ma.sum() == 0 or mb.sum() == 0:
+                    continue
+                rows.append({
+                    "info_scope": SCOPE, "scheme": scheme,
+                    "method": f"{PRIMARY_POLICY}__{lv}", "K": int(k),
+                    "spec_target": PRIMARY_SPEC, "cell": str(lv), "group": "G3_vs_G7",
+                    "N": int(ma.sum() + mb.sum()), "positives": int(ma.sum() + mb.sum()),
+                    "n_G3": int(ma.sum()), "recall_G3": float(pred[ma].mean()),
+                    "n_G7": int(mb.sum()), "recall_G7": float(pred[mb].mean()),
+                    "diff": float(pred[ma].mean() - pred[mb].mean()),
+                    "gate_recall": AB.gate(int(min(ma.sum(), mb.sum()))),
+                    "strata_source": "full90_posthoc",
+                })
+            if not any(r["scheme"] == scheme and r["K"] == k for r in rows):
+                rows.append({
+                    "info_scope": SCOPE, "scheme": scheme,
+                    "method": f"{PRIMARY_POLICY}__no_shared_cell", "K": int(k),
+                    "spec_target": PRIMARY_SPEC, "cell": "", "group": "G3_vs_G7",
+                    "N": 0, "positives": 0, "n_G3": 0, "recall_G3": np.nan,
+                    "n_G7": 0, "recall_G7": np.nan, "diff": np.nan,
+                    "gate_recall": "count_only", "strata_source": "full90_posthoc",
+                })
+    return pd.DataFrame(rows)
+
+
+def common_support(ctx):
+    """G3 与 G7 在各分层方案下的共同支撑覆盖（提醒读者分组比较的外推范围）。"""
+    st = ctx.strata.iloc[ctx.ids["val"]].reset_index(drop=True)
+    group = st["group"].to_numpy(dtype=object)
+    schemes = {
+        "flip_bin": _levels(st["flip_bin"]),
+        "severity": _levels(st["severity_quintile"]),
+        "flip_x_severity": np.asarray([f"{a}|sev{b}" for a, b in
+                                       zip(_levels(st["flip_bin"]),
+                                           _levels(st["severity_quintile"]))], dtype=object),
+        "flip_bin_(6-10/11-20)": np.where(
+            np.isin(_levels(st["flip_bin"]), ["6-10", "11-20"]), "overlap", "outside"),
+    }
+    rows = []
+    for scheme, cells in schemes.items():
+        shared = [lv for lv in pd.unique(cells)
+                  if ((cells == lv) & (group == "G3")).any()
+                  and ((cells == lv) & (group == "G7")).any()]
+        m3 = np.isin(cells, shared) & (group == "G3")
+        m7 = np.isin(cells, shared) & (group == "G7")
+        rows.append({
+            "info_scope": SCOPE, "scheme": scheme,
+            "n_cells_shared": int(len(shared)),
+            "n_G3_total": int((group == "G3").sum()),
+            "n_G3_in_shared": int(m3.sum()),
+            "share_G3_in_shared": float(m3.sum() / max(1, (group == "G3").sum())),
+            "n_G7_total": int((group == "G7").sum()),
+            "n_G7_in_shared": int(m7.sum()),
+            "share_G7_in_shared": float(m7.sum() / max(1, (group == "G7").sum())),
+            "shared_levels": ";".join(map(str, shared[:8])),
+            "strata_source": "full90_posthoc",
+        })
     return pd.DataFrame(rows)
 
 
@@ -643,7 +764,7 @@ def trend_by_budget(ctx, y_val, pc, thr):
 # ==========================================================================
 # 图
 # ==========================================================================
-def figures(curve: pd.DataFrame, miss: pd.DataFrame, y_val, pc, thr, st):
+def figures(curve: pd.DataFrame, miss: pd.DataFrame, y_val, pc, thr, st, hist: pd.DataFrame):
     import matplotlib.pyplot as plt
     viz.setup_style()
     made = []
@@ -664,8 +785,8 @@ def figures(curve: pd.DataFrame, miss: pd.DataFrame, y_val, pc, thr, st):
         ax.set_ylabel("同特异度 0.90 下召回")
         ax.set_ylim(0, 1.02)
     axes[0, 0].legend(fontsize=6, frameon=False, ncol=2)
-    fig.suptitle("图1 各阳性群体召回随固定题量 K 的变化（val；阈值取自 calib；特异度 0.90）",
-                 fontsize=9)
+    fig.suptitle("图1 各阳性群体召回随固定题量 K 的变化（val；阈值取自 calib；特异度 0.90；"
+                 "info_scope=answered_k）", fontsize=9)
     made.append(viz.save(fig, "a_fig1_recall_by_budget.png", sub="a"))
 
     # 图 2：漏报的群体 / 翻转距离构成
@@ -693,38 +814,35 @@ def figures(curve: pd.DataFrame, miss: pd.DataFrame, y_val, pc, thr, st):
     axes[1].set_title("漏报的翻转距离构成", fontsize=8)
     axes[1].legend(fontsize=6, frameon=False, title="flip_distance（分）", title_fontsize=6)
     axes[1].tick_params(axis="x", labelsize=6)
-    fig.suptitle("图2 各算法漏报样本的群体构成（val，同特异度 0.90）", fontsize=9)
+    fig.suptitle("图2 各算法漏报样本的群体构成（val，同特异度 0.90，"
+                 "info_scope=answered_k；源表 a_miss_composition.csv）", fontsize=9)
     made.append(viz.save(fig, "a_fig2_miss_composition.png", sub="a"))
 
-    # 图 3：漏报样本的翻转距离分布
-    fd = st["flip_distance"].to_numpy(float)
-    pos = y_val == 1
+    # 图 3：漏报样本的翻转距离分布（严格由 a_miss_flip_hist.csv 生成）
     fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.6))
-    bins = np.arange(0, 46, 2)
     for policy in (C.STATIC_GREEDY, C.DYNAMIC_GREEDY, C.FIXED_HIGH_VALUE):
-        pr = pred_at(pc, thr, policy, C.SPLIT_SEED, PRIMARY_K)
-        miss_m = pos & (pr == 0)
-        axes[0].hist(np.clip(fd[miss_m], 0, 44), bins=bins, alpha=0.5,
-                     label=f"漏报 · {policy}", density=True)
-    axes[0].hist(np.clip(fd[pos], 0, 44), bins=bins, histtype="step", lw=1.6,
-                 label="全部阳性", density=True, color="#111")
-    axes[0].set_xlabel("flip_distance（分，截断到 44）")
-    axes[0].set_ylabel("密度")
+        part = hist[hist["policy"] == policy].sort_values("bin_lo")
+        centers = (part["bin_lo"] + part["bin_hi"]) / 2
+        axes[0].step(centers, part["density_missed"], where="mid", lw=1.3,
+                     label=f"漏报 · {policy}")
+    part = hist[hist["policy"] == C.STATIC_GREEDY].sort_values("bin_lo")
+    axes[0].step((part["bin_lo"] + part["bin_hi"]) / 2, part["density_all_positive"],
+                 where="mid", lw=1.8, color="#111", label="全部阳性（同表）")
+    axes[0].set_xlabel("flip_distance（分，截断到 45）")
+    axes[0].set_ylabel("占比")
     axes[0].legend(fontsize=6, frameon=False)
-    axes[0].set_title(f"漏报 vs 全部阳性（K={PRIMARY_K}）", fontsize=8)
-    pr = pred_at(pc, thr, C.STATIC_GREEDY, C.SPLIT_SEED, PRIMARY_K)
-    rng = np.random.default_rng(0)
-    for lab, m in (("识别", pos & (pr == 1)), ("漏报", pos & (pr == 0))):
-        axes[1].scatter(fd[m], np.full(int(m.sum()), 1.0 if lab == "识别" else 0.0)
-                        + rng.normal(0, 0.03, int(m.sum())),
-                        s=4, alpha=0.45, label=f"{lab} · {C.STATIC_GREEDY}")
-    axes[1].set_xscale("symlog", linthresh=1)
-    axes[1].set_yticks([0, 1])
-    axes[1].set_yticklabels(["漏报", "识别"])
-    axes[1].set_xlabel("flip_distance（分，symlog）")
-    axes[1].set_title(f"同一批阳性的边界距离（{C.STATIC_GREEDY}，K={PRIMARY_K}）", fontsize=8)
+    axes[0].set_title(f"漏报 vs 全部阳性的翻转距离分布（K={PRIMARY_K}）", fontsize=8)
+    part = hist[hist["policy"] == C.STATIC_GREEDY].sort_values("bin_lo")
+    axes[1].bar(part["bin_lo"] + 1, part["n_missed"], width=1.7, color="#c0392b",
+                label="漏报")
+    axes[1].bar(part["bin_lo"] + 1, part["n_all_positive"], width=1.7, alpha=0.28,
+                color="#2980b9", label="全部阳性")
+    axes[1].set_xlabel("flip_distance（分）")
+    axes[1].set_ylabel("人数")
     axes[1].legend(fontsize=6, frameon=False)
-    fig.suptitle("图3 漏报样本的翻转距离分布（val，同特异度 0.90）", fontsize=9)
+    axes[1].set_title(f"计数（{C.STATIC_GREEDY}，K={PRIMARY_K}）", fontsize=8)
+    fig.suptitle("图3 漏报样本的翻转距离分布（val，同特异度 0.90，"
+                 "info_scope=answered_k）", fontsize=9)
     made.append(viz.save(fig, "a_fig3_flip_distance_missed.png", sub="a"))
     return made
 
@@ -737,7 +855,8 @@ def check_table(df: pd.DataFrame, kind: str, path: str) -> None:
             "subgroup": ["group", "N", "positives", "recall"],
             "paired": ["point", "lo", "hi", "p_value_recommended", "info_scope"],
             "workpoint": ["threshold_from_calib", "degenerate", "info_scope"],
-            "other": ["info_scope"]}[kind]
+            "other": ["info_scope"],
+            "full90": ["info_scope", "usable_for_deployment"]}[kind]
     miss = [c for c in need if c not in df.columns]
     assert not miss, f"{path}: 缺列 {miss}"
     assert "p_two_sided" not in df.columns, f"{path}: 用了已删除的 p_two_sided"
@@ -761,7 +880,8 @@ def main() -> int:
     M = AB.boot_multiplicity(boot, y_val.size)
     print(f"[boot] {len(boot)} 轮聚类重抽样 / {len(pd.unique(clusters))} 个簇")
 
-    overall, group_df, curve = metric_and_group_tables(ctx, y_val, pc, thr, M)
+    overall, group_all, curve_all = metric_and_group_tables(ctx, y_val, pc, thr, M)
+    group_df, curve = split_group_tables(group_all)
     print(f"[1/8] 总体+分组 {time.time() - t0:.1f}s")
     miss = miss_composition(ctx, y_val, pc, thr)
     topmiss = top_strata_misses(ctx, y_val, pc, thr)
@@ -773,11 +893,13 @@ def main() -> int:
     models = control_models(ctx, y_val, pc, thr, boot)
     print(f"[5/8] 控制模型 {time.time() - t0:.1f}s")
     exact = exact_match_table(ctx, y_val, pc, thr)
+    support = common_support(ctx)
     pairs = paired_tests(ctx, y_val, pc, thr, boot)
     print(f"[6/8] 精确匹配 + 配对 {time.time() - t0:.1f}s")
     trend = trend_by_budget(ctx, y_val, pc, thr)
     part = AB.partition_report(ctx)
-    print(f"[7/8] 趋势 + 分区 {time.time() - t0:.1f}s")
+    hist = miss_flip_hist(ctx, y_val, pc, thr)
+    print(f"[7/8] 趋势 + 分区 + 图3源表 {time.time() - t0:.1f}s")
 
     files = [
         ("a_overall_by_budget.csv", overall, "metric"),
@@ -787,16 +909,18 @@ def main() -> int:
         ("a_miss_by_stratum.csv", topmiss, "other"),
         ("a_g3_substrata.csv", g3sub, "subgroup"),
         ("a_severity_controlled.csv", gaps, "paired"),
-        ("a_exact_match_strata.csv", exact, "subgroup"),
+        ("a_exact_match_strata.csv", exact, "other"),
+        ("a_common_support.csv", support, "other"),
         ("a_control_models_full90.csv", models, "full90"),
         ("a_paired_tests.csv", pairs, "paired"),
         ("a_trend_by_budget.csv", trend, "other"),
         ("a_partition_power.csv", part, "other"),
+        ("a_miss_flip_hist.csv", hist, "other"),
     ]
     for name, df, kind in files:
         check_table(df, kind, f"outputs/a/{name}")
         AB.write_csv(df, OUT / name)
-    figs = figures(curve, miss, y_val, pc, thr, st)
+    figs = figures(curve, miss, y_val, pc, thr, st, hist)
     print(f"[8/8] 图 {time.time() - t0:.1f}s")
 
     AB.write_json({

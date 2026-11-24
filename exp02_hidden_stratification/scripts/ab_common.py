@@ -516,6 +516,7 @@ def partition_report(ctx: Ctx) -> pd.DataFrame:
         for g, part in st.groupby("group"):
             m = (st["group"] == g).to_numpy()
             rows.append({
+                "info_scope": "answered_k",
                 "split": split, "group": g, "N": int(len(part)),
                 "positives": int(part["y"].sum()),
                 "hard_positive": int(part["hard_positive"].sum()),

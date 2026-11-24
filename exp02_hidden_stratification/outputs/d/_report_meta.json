@@ -1,5 +1,7 @@
 {
-  "tau_plan": 0.33605570893996056,
+  "tau_cost": 0.16666666666666666,
+  "lam_fn": 5.0,
+  "lam_fp": 1.0,
   "calib_n": 3018,
   "val_n": 2156,
   "n_clusters_val": 2156,
@@ -15,7 +17,14 @@
     "plan3",
     "plan2_hardrisk"
   ],
+  "rules": [
+    "cost_tau",
+    "matched_spec90",
+    "matched_spec95"
+  ],
   "historical_rl": "not_comparable",
   "evaluate_py_sha256": "12ac43cdc509c6a68ff484a8e635d9da8d543b5c1ed09a10ff7d90f81d3f7da6",
-  "generated_at": "2026-11-24T19:29:59"
+  "d_planning_algo": "beam-value-ranked-v3（阈值无关 Bayes 代价目标）",
+  "degenerate_threshold_points": 0,
+  "generated_at": "2026-11-24T20:29:52"
 }
