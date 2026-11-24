@@ -1,0 +1,297 @@
+layer,target,check,result,detail,verdict
+tracked_file,exp01_revision/.gitignore,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/README.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/figures/r5/r5_fig1_delta_distribution.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/figures/r5/r5_fig2_baseline_confound.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/figures/r6/r6_boundary_vs_flip.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/figures/r6/r6_flip_distance_by_group.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r1/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/_baseline_recipe_probe.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/_pooling_probe.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/_run_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/_selftest_calib.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/figures/r2_confusion.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/figures/r2_perclass_baselines.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_baseline_recipe_sensitivity.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_baselines.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=27; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_calibration.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=21; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_confusion.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=10; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_crossfile_audit.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_fused_invalidated.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_multiclass_metrics.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=41; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_per_class.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=21; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_pooling_contrast.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_pooling_coverage.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=10; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2/r2_run_meta.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/INDEP_REPORT.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/_run_meta.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_baseline_ceiling.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_baseline_contrast.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=24; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_binning_grid.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=3; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_metrics.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=30; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_recipe_grid.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=13; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_sensitivity.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r2_indep/r2_indep_valmask_scheme.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=6; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/_run_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/figures/r3_calibration.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/figures/r3_eig_agreement.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/figures/r3_reliability.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/r3_calibration.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=60; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/r3_ece.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=13; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/r3_eig_recheck.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=29; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/r3_reliability.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=17; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r3/r3_run_meta.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/r4_claim_audit.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=5; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/_run_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/d_representative_cases.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=21; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/e_SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/e_group_performance.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/e_leakage_checks.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/e_order_definition.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r4/renamed_artifacts/e_overall_performance.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=25; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/_r5_summary.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/_run_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/_run_log_mi.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/r5_confound_check.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=13; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/r5_delta_distribution.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=25; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/r5_matched_contrast.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=20; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r5/r5_mi_explanations.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/R6_修正记录.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/r6_boundary_crosstab.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/r6_flip_distance_agg.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/r6_group_summary.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/r6_standardization.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r6/r6_validation.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/_run_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_audit.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_detail.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_fusion_r2_surface.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=10; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_fusion_r2_surface.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_fusion_r2_union.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_reconcile_with_artifacts.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=8; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_repeat_fusion_metrics.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=19; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/r7/r7_stratum_top1.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/x1/_scripts/x1_r2_recompute.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/outputs/x1/_scripts/x1_r3_recompute.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r1_fix_implication.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r2_indep_multiclass.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r2_indep_recipe_grid.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r2_indep_sensitivity.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r2_multiclass.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r3_calibration.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r4_build_claim_audit.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r4_rename_artifacts.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r5_common.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r5_mi_explanations.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r5_pair_reanalysis.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r6_bench.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r6_flip_distance.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r7_audit.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r7_fusion_surface.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r_baseline_recipe_probe.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r_metrics_lib.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r_pooling_probe.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/r_selftest.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/scripts/run_all_r57.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/src/exp01_revision/__init__.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp01_revision/src/exp01_revision/flip_distance.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/.gitignore,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/OUTPUT_CONVENTIONS.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/README.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/_x_c_log.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/_x_c_log2.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/_x_c_log3.txt,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_analysis_manifest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_common_support.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_control_models_full90.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=50; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_exact_match_strata.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=16; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_g3_substrata.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=16; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_group_curve.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=31; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_group_recall.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=31; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_miss_by_stratum.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_miss_composition.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=14; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_miss_flip_hist.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_overall_by_budget.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=38; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_paired_tests.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=29; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_partition_power.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_prefix_check.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_run_manifest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_severity_controlled.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=27; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/a_trend_by_budget.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=15; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/a/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_analysis_manifest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_component_attribution.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=33; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_counterfactual_items.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=6; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_counterfactual_recovery.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=21; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_grid_results.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=34; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_group_earlystop.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=26; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_run_manifest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_stop_point_dist.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=10; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/b_who_stopped_early.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/b/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_confound_c6_pairs.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=50; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_confound_controls.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=16; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_cost_efficiency.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=28; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_gate_x_item_pairs.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=31; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_item_signal_pairs.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=40; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_matched_operating_points.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=15; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_protocol.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_recovery_by_group.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=21; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_replay_validation.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=16; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_review_pool.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_risk_curve.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=10; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_strategy_comparison.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=53; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/c_threshold_sensitivity.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=12; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c/deviations.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/RECOVERY_QUALITY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/SUMMARY.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/c_robust_pools.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=19; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/c_robust_recovery_composition.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=26; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/c_robust_stoprule.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=46; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/c_robust/c_robust_threshold.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=46; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/_plan_declaration.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/_plan_params.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/_report_meta.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/_run_log.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_candidate_pool_effect.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=28; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_equivalence.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=47; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_group_recall.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=20; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_horizon_contrast.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=35; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_horizon_paired.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=57; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/d/d_policy_comparison.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=43; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_calib_config_digest.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=18; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_eval_meta.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_workpoints_declared.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_workpoints_declared_v1_before_refine.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_workpoints_frozen.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_workpoints_frozen.sha256,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/_workpoints_frozen_v1_before_info_scope.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_budget_dist.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=12; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_compare.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=15; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_frontier.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=40; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_group_budget.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=15; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_pareto.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=15; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/e/e_workpoints.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=44; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/a/a_fig1_recall_by_budget.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/a/a_fig2_miss_composition.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/a/a_fig3_flip_distance_missed.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/b/b_fig4_fixed_vs_earlystop.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/b/b_fig5_risk_after_stop.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/b/b_fig6_stop_and_recovery.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/c/_manifest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/c/c_fig5_risk_curve.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/c/c_fig6_recovery_efficiency.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/figures/c/c_fig7_cost_per_recovery.png,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/d_e_selftest.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/evaluate_version.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/fig_manifests/a.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/fig_manifests/b.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/fig_manifests/c.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/historical_rl_status.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/privacy_final.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x/sanity_report.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/AUDIT_C.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_checks.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_contrasts.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=13; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_gate_structure.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=14; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_gate_x_item_interaction.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=9; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_item_signal.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_recompute.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=6; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_subset_rank.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_verify_c6.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=17; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_c/audit_c_verify_ties.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=11; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_stat/VALIDATION.md,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_stat/validation_checks.csv,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=7; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/outputs/x_stat/validation_summary.json,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/a_00_run.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/a_01_analyze.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/ab_common.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/ab_verify.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/b_00_run.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/b_01_analyze.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_01_pool.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_02_arms.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_03_confounds.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_04_replay_validation.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_05_figures.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_06_selfcheck.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_15_robust_ab.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_16_recovery_quality.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_17_robust_selfcheck.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_18_c6_fair.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_19_item_signal.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_20_gate_x_item.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_lib.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/c_robust_lib.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/d_00_declare.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/d_01_runs.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/d_02_report.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/demo_env_smoke.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/e_01_declare.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/e_02_calib_select.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/e_03_val_evaluate.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/lead_test_confirm.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/run_00_sanity.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/run_01_d_e_selftest.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_c_audit.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_c_audit2_contrasts.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_c_verify_c6.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_c_verify_c6_extra.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_c_verify_ties.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_fig_manifest.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_privacy_scan.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_stat_synthetic_validation.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/scripts/x_table_lint.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/__init__.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/config.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/d_harness.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/d_planning.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/data.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/env.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/evaluate.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/policies.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/probe.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+tracked_file,exp02_hidden_stratification/src/exp02/viz.py,header/内容扫描（禁用列 + 真实 pattern_hash token）,clean,cols=0; hash_hits=0; S_item_cols=nan,pass
+gitignore_rule,exp01_revision/outputs/_traces/x.csv,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp01_revision/outputs/r6/_detail/flip_distance.csv,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp01_revision/outputs/x1/_detail/a.json,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp01_revision/outputs/cache/a.npz,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp02_hidden_stratification/outputs/_traces/a.csv,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp02_hidden_stratification/outputs/b/_traces/a.csv,git check-ignore --no-index,ignored,,pass
+gitignore_rule,exp02_hidden_stratification/outputs/cache/a.npz,git check-ignore --no-index,ignored,,pass
+summary,exp01_revision+exp02_hidden_stratification,入库文件数 / 命中数,"269 tracked, 0 forbidden-col, 0 hash-hit","detail_files=208 (143.36 MB, all ignored)",pass
+untracked,exp01_revision/outputs/x1/_scripts/x1_leakage.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp01_revision/outputs/x1/_scripts/x1_r4_claim_check.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp01_revision/outputs/x1/_scripts/x1_r4_diag.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp01_revision/outputs/x1/_scripts/x1_r5_verify.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp01_revision/outputs/x1/_scripts/x1_r7_probe.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/d/SUMMARY.md,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/d/deviations.md,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/e/SUMMARY.md,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/e/_refreeze_check.txt,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/e/deviations.md,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/figures/d/d_fig1_horizon_contrast.png,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/figures/d/d_fig2_policy_comparison.png,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/figures/e/e_fig1_frontier_recall_items.png,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/figures/e/e_fig2_budget_distribution.png,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/figures/e/e_fig3_pareto_frontier.png,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/x/fig_manifests/d.json,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/outputs/x/fig_manifests/e.json,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/scripts/d_03_figures.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note
+untracked,exp02_hidden_stratification/scripts/e_04_figures.py,未跟踪且未被忽略（需提交或忽略）,pending_commit,聚合层产物/审计脚本，非逐人数据,note

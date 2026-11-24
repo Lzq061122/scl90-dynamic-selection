@@ -1,7 +1,7 @@
 # 隐私与入库审查（privacy_final）
 
 - 阶段：**终审（Lead 汇总前）**
-- 生成时间：2026-11-24T20:51:45
+- 生成时间：2026-11-24T20:53:17
 - 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**（枚举方式 `git ls-files --cached --others --exclude-standard`，与 git 索引状态无关）
 
 ## 1. 会入库的 CSV（header 扫描）
@@ -154,11 +154,11 @@
 
 ## 结论（一行为准）
 
-> 隐私预审 **PASS**（逐人字段维度）；图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）
+> 隐私终审 **PASS**（逐人字段维度）；图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）
 
 | 维度 | 判定 | 依据 |
 |---|---|---|
-| 逐人字段（CSV/JSON/ignore/源表） | PASS | 会入库 181 文件（CSV 62 / JSON 27）；BLOCK 0 / WARN 0 |
+| 逐人字段（CSV/JSON/ignore/源表） | PASS | 会入库 184 文件（CSV 62 / JSON 27）；BLOCK 0 / WARN 0 |
 | 图内容（像素级） | UNVERIFIED | 模型无图像输入；仅完成代码级代理检查 |
 
 

@@ -318,7 +318,7 @@ def main() -> int:
     # 6) 结论（两维，分开写）
     status_files = "BLOCK" if blocks else ("WARN" if warns else "PASS")
     verdict = (
-        f"隐私预审 **{status_files}**（逐人字段维度）；"
+        f"隐私{'终审' if args.stage == 'final' else '预审'} **{status_files}**（逐人字段维度）；"
         f"图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）"
     )
     lines += ["## 结论（一行为准）", "", f"> {verdict}", ""]
