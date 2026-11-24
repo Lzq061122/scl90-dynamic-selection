@@ -17,7 +17,7 @@
 | **数据** | 14,371 份 SCL-90 历史答卷 × 90 题，0–4 计分，无缺失 |
 | **标签口径** | 冻结 R0：`total≥70` ∨ `pst>43` ∨ `任一因子均分≥1`（未改动） |
 | **五个子实验** | A 群体结构 / B 作答特征 / C 题目价值异质性 / D 条件依赖与互补 / E 部分作答风险 |
-| **产出** | 96 个结构化结果文件、15 张图、11 个可重跑脚本、2 份独立复核报告 |
+| **产出** | 83 个结构化结果文件 + 15 张图 + 17 个可重跑脚本 + 2 份独立复核报告 |
 | **核心判断** | "识别阳性"很容易（10–20 题饱和）；"识别是哪种阳性"很难（答满 90 题也只有 40%）；"按答案换题"在小预算下没有空间 |
 | **最硬的三个反直觉结论** | ① 三条判定规则实为"1 条逻辑蕴含 + 2 条软约束"；② 题目间的"强关联"大半是标签结构假象；③ 不存在"某类人的专属好题" |
 | **可信度** | 39/39 关键数字独立重算在 3e-4 内；干净重跑 83/85 产物 bit 级一致；测试集仅读一次 |
@@ -154,16 +154,16 @@ EXP-01 就是把这个前置问题正面回答掉。它的设计原则是**先�
 
 ### 3.5 部分作答风险：识别阳性易，识别模式难（01E）
 
-固定高价值题序（train-only 排序，部署可行）下，验证集 AUC：
+固定高价值题序（train-only 单题 AUC 排序，部署可行）+ logit 探针 + 验证集：
 
-| 预算 K | 5 | 10 | 15 | 20 | 30 | 40 | 90 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| AUC | 0.942 | 0.962 | 0.970 | 0.977 | 0.985 | 0.984 | 0.985 |
+| 预算 K | 5 | 10 | 20 | 40 | 90（参照） |
+|---|---:|---:|---:|---:|---:|
+| AUC | 0.942 | 0.962 | 0.977 | 0.984 | 0.985 |
 
 **但也同时暴露了两个严重问题**：
 
 1. **模式识别几乎不做功**：5 类 top-1 从 K=5 的 **0.335** 只爬到满题量的 **0.401**。
-2. **概率完全没校准**：校准斜率 **0.04–0.19**（理想 = 1）。这意味着输出的概率值**不能直接当风险分用**。
+2. **概率完全没校准**：校准斜率 **0.04–0.19**（理想 = 1；logit 探针，K=5–40）。这意味着输出的概率值**不能直接当风险分用**。
 
 **增量检验（最严的一关）**：
 - 相对"仅凭 P(阳性) 分位数"的基线：模式信息能加 **+2.9 … +10.3 pp**（CI 不含 0）
@@ -293,7 +293,7 @@ test 群体构成与 val 同构（G0 1210 / G2 15 / G3 425 / G5 61 / G6 75 / G7 
 | 分支 | `research/exp01-data-intrinsic`（与 `main` 内容一致） |
 | 提交 | `b25e03a`（`chore(exp01): 数据路径支持 SCL90_ANALYSIS_READY 环境变量覆盖`） |
 | EXP-01 根目录 | [`exp01_intrinsic/`](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic) |
-| 文件数 | **125** 个（含 96 个结果文件、15 张图、11 个脚本、5 个共享模块） |
+| 文件数 | **126** 个（83 个结果文件 · 15 张图 · 17 个脚本 · 6 个共享模块 · 5 个根文档） |
 
 > **注意**：原始数据 `analysis_ready.csv` **不在仓库内**（数据不出库）。复现需本地提供，见 §9。
 
@@ -338,20 +338,20 @@ test 群体构成与 val 同构（G0 1210 / G2 15 / G3 425 / G5 61 / G6 75 / G7 
 - `outputs/x/audit_leakage.csv`（12 行泄漏审计）
 
 **第 7 站：Lead 汇总与测试集一次性确认**
-- [`outputs/lead/digest.md`](https://github.com/Lzq061122/scl90-dynamic-selection/blob/research/exp01-data-intrinsic/exp01_intrinsic/outputs/lead/digest.md) — 全部 96 个结果文件的行数/列名/前 6 行预览（106 KB，速查用）
+- [`outputs/lead/digest.md`](https://github.com/Lzq061122/scl90-dynamic-selection/blob/research/exp01-data-intrinsic/exp01_intrinsic/outputs/lead/digest.md) — 79 个结果文件的可读预览（行数 / 列名 / 前 6 行）+ 图表清单（106 KB，速查用）
 - [`outputs/lead/test_confirm.json`](https://github.com/Lzq061122/scl90-dynamic-selection/blob/research/exp01-data-intrinsic/exp01_intrinsic/outputs/lead/test_confirm.json) — val vs test 一次性复核
 - [`outputs/lead/kfold_sensitivity.json`](https://github.com/Lzq061122/scl90-dynamic-selection/blob/research/exp01-data-intrinsic/exp01_intrinsic/outputs/lead/kfold_sensitivity.json) — 分折方式敏感性抽检
 
-### 8.3 结构化结果（96 个文件，按子实验分类）
+### 8.3 结构化结果（83 个文件 + 15 张图，按子实验分类）
 
 | 目录 | 文件数 | 内容 | 直达 |
 |---|---:|---|---|
 | `outputs/a/` | 9 | 群体分布、条件重叠、描述统计、C3 触发因子、边界裕度、样本充足性、规则见证 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/a) |
-| `outputs/b/` | 10 | 题目×群体剖面、群体汇总、严重度匹配、形状 vs 程度、规则底面、种子稳定性 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/b) |
-| `outputs/c/` | 11 | 逐题 AUC（全局/组内/两两）、MI 与信息增益、排序一致性、专家题、覆盖、稳定性 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/c) |
-| `outputs/d/` | 19 | 90×90 MI 矩阵（全局/train/分组）、MI 差、成对 ΔAUC（含随机对照双列）、信息协同、冗余簇、序贯增益、代表案例 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/d) |
+| `outputs/b/` | 12 | 题目×群体剖面、群体汇总、严重度匹配、形状 vs 程度、规则底面、种子稳定性 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/b) |
+| `outputs/c/` | 12 | 逐题 AUC（全局/组内/两两）、MI 与信息增益、排序一致性、专家题、覆盖、稳定性 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/c) |
+| `outputs/d/` | 22 | 90×90 MI 矩阵（全局/train/分组）、MI 差、成对 ΔAUC（含随机对照双列）、信息协同、冗余簇、序贯增益、代表案例 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/d) |
 | `outputs/e/` | 11 | 预算曲线、群体性能、同层对比、下一题收益、题序定义、泄漏自检 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/e) |
-| `outputs/x/` | 11 | 两轮独立复核的全部检查表与结论 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/x) |
+| `outputs/x/` | 12 | 两轮独立复核的全部检查表与结论 | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/x) |
 | `outputs/lead/` | 5 | digest / index / test_confirm / kfold_sensitivity | [目录](https://github.com/Lzq061122/scl90-dynamic-selection/tree/research/exp01-data-intrinsic/exp01_intrinsic/outputs/lead) |
 
 **最值得抽查的 6 个明细文件**（数据量大、结论直接依赖它们）：
@@ -396,7 +396,8 @@ test 群体构成与 val 同构（G0 1210 / G2 15 / G3 425 / G5 61 / G6 75 / G7 
 | `scripts/a_group_structure.py` | EXP-01A |
 | `scripts/b_profiles.py` | EXP-01B |
 | `scripts/c_item_value.py` | EXP-01C |
-| `scripts/d_dependence.py` + `d_l1_/d_l2_/d_l3_/d_l4_` | EXP-01D（四层证据拆分） |
+| `scripts/d_dependence.py` + `d_l1_association.py` / `d_l2_synergy.py` / `d_l3_sequential.py` / `d_l4_redundancy.py` | EXP-01D（四层证据拆分） |
+| `scripts/d_common.py` / `d_check.py` | D 的共享工具与自检 |
 | `scripts/e_probe.py` | EXP-01E |
 | `scripts/x_audit_part1.py` / `x_audit_part2.py` | 两轮独立复核 |
 | `scripts/lead_test_confirm.py` | 测试集一次性确认 |
@@ -487,7 +488,7 @@ A：所有脚本可从干净进程重跑，产物 bit 级可复现（83/85 逐�
 | 序贯 oracle 增益均值 | +0.0032 | 同上 |
 | AUC @ K=5/10/20/40（固定高价值序） | 0.942 / 0.962 / 0.977 / 0.984 | `outputs/lead/test_confirm.json` |
 | 5 类模式 top-1（K=5 → 90） | 0.335 → 0.401 | `outputs/e/e_group_performance.csv` |
-| 校准斜率范围 | 0.04–0.19 | `outputs/e/e_overall_performance.csv` |
+| 校准斜率范围（logit 行） | 0.04–0.19 | `outputs/e/e_overall_performance.csv` |
 | test − val AUC 差（最大） | 0.0027 | `outputs/lead/test_confirm.json` |
 | 数字对账通过 | 39 / 39（最大偏差 3e-4） | `outputs/x/audit_reconcile.csv` |
 | 重跑 bit 一致 | 83 / 85 | `outputs/x/audit_reproduce.csv` |
