@@ -117,6 +117,13 @@ def main() -> int:
           str(worst_rows["n_groups_used"].unique().tolist()))
     check(set(worst_rows["worst_group"].dropna()) == {"G3"}, "最差主要亚组恒为 G3",
           str(sorted(worst_rows["worst_group"].dropna().unique().tolist())))
+    check({"groups_used", "gate_metric_worst_group"} <= set(a_overall.columns),
+          "a_overall 有 groups_used / gate_metric_worst_group（表内自证哪两组可比）")
+    check(set(a_overall["groups_used"].dropna()) == {"G3;G7"},
+          "groups_used 恒为 G3;G7（96/96）",
+          str(sorted(set(a_overall["groups_used"].dropna()))))
+    check(set(a_overall["gate_metric_worst_group"].dropna()) == {"positives"},
+          "worst_group 的门槛按阳性数施加")
 
     # ---------------------------------------------------------------- 3 数字自洽
     r = a_overall[(a_overall.policy == "static_greedy") & (a_overall.seed == C.SPLIT_SEED)

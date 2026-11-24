@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-24T20:16:34",
+  "generated_at": "2026-11-24T21:03:46",
   "budgets": [
     5,
     10,
@@ -53,5 +53,5 @@
     "a_partition_power.csv": 18,
     "a_miss_flip_hist.csv": 69
   },
-  "seconds": 254.1
+  "seconds": 246.2
 }

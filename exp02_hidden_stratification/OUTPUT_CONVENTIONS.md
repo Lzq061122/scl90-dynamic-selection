@@ -18,6 +18,11 @@
 
 ## 2. 其余必须项（不达标会被 Lead 打回）
 
+- **报哈希必须连口径一起写**：同一文件在 Windows + pandas(`utf-8-sig`) + `Path.write_text` 下会同时有
+  **三个都"正确"却不相等**的 sha256 —— `raw`（`sha256sum`，含 BOM/CRLF）、`no_bom`、`no_bom_lf`。
+  报告里引用哈希时必须写明是哪一种（例：`sha256(raw)=4184a9e0…`），否则核验方会得出"文件被改"的错误结论
+  （本轮真实发生过一次，见 `deviations.md` D21；`outputs/e/_hash_manifest.txt` 是现成范例）。
+
 - **阈值来源必须可追溯**：正式表里的判定阈值/停止参数**只能在 `calib` 上定**，在 `val` 上报。
   任何 `metrics_at_specificity(threshold=None)` 出来的行带 `threshold_selected_in_sample=True`
   → **不得进主表**（只能进"开发期自检"附录）。

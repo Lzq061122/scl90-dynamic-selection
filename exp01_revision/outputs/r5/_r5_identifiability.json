@@ -1,0 +1,56 @@
+{
+  "candidate_auc_max_range": [
+    0.7209001262675911,
+    0.8315791313314022
+  ],
+  "n_original_inside_candidate_range": 12,
+  "n_original": 20,
+  "frac_original_inside": 0.6,
+  "bins": [
+    {
+      "bin": "B0",
+      "lo": 0.597365419156502,
+      "hi": 0.67339249122899,
+      "n_candidate": 0,
+      "n_ctrl_original": 3,
+      "n_ctrl_extended": 141
+    },
+    {
+      "bin": "B1",
+      "lo": 0.67339249122899,
+      "hi": 0.7372039374516666,
+      "n_candidate": 1,
+      "n_ctrl_original": 8,
+      "n_ctrl_extended": 130
+    },
+    {
+      "bin": "B2",
+      "lo": 0.7372039374516666,
+      "hi": 0.7706351390909607,
+      "n_candidate": 30,
+      "n_ctrl_original": 6,
+      "n_ctrl_extended": 100
+    },
+    {
+      "bin": "B3",
+      "lo": 0.7706351390909607,
+      "hi": 0.8004447764976254,
+      "n_candidate": 93,
+      "n_ctrl_original": 2,
+      "n_ctrl_extended": 64
+    },
+    {
+      "bin": "B4",
+      "lo": 0.8004447764976254,
+      "hi": 0.8315791323314021,
+      "n_candidate": 72,
+      "n_ctrl_original": 1,
+      "n_ctrl_extended": 45
+    }
+  ],
+  "weight_on_bins_with_le2_controls": 0.8418367346938775,
+  "n_bins_with_le2_controls": 2,
+  "n_usable_bins": 4,
+  "n_min_effective_controls": 1,
+  "extended_min_controls_per_usable_bin": 45
+}

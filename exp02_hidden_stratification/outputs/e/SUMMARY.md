@@ -38,6 +38,12 @@ spec≥0.95 时只有 **0.8815** —— 即 **97/98/99% 结构性不可达**，9
 | `selected` 但 val 未达标 | **1**（`static_greedy`｜95%@90%） |
 | val 达标 | **0** |
 
+> **判据口径（不要混读）**：本表判"不可行"以 **`degenerate`** 为准，`feasible` 列**不用于**此判断
+> （`feasible` 现在恒与返回阈值的真实特异度一致）。这 39 行的 `degenerate` 均为 **False**，
+> 因为它们属于 `infeasible_on_calib`——**连"全判阴"都达不到召回目标**（recall=0 也 < 95%），
+> 不是"只有全判阴才达标"的退化点；后者会写 `degenerate=True` + `verdict="不可行（退化点）"`。
+> 两种不可行的机器可读标记都在 `infeasible_reason` 列。
+
 唯一被选中的工作点（配置在冻结文件里，val 只报告）：
 
 | 臂 | 目标 | 停止配置 | calib（recall / spec / 平均题量） | val（recall / spec / 平均题量） | 判定 |

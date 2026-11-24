@@ -146,8 +146,16 @@ def main() -> int:
                 digest.append({"arm": arm, "spec_target": float(spec), "tag": tag,
                                 "info_scope": "answered_k", **r.to_dict()})
     df_digest = pd.DataFrame(digest)
-    H.write_csv(df_digest, C.SUB_DIRS["e"] / "_calib_config_digest.csv")
-    cfg_hash = hashlib.sha256(df_digest.to_csv(index=False).encode()).hexdigest()
+    digest_path = C.SUB_DIRS["e"] / "_calib_config_digest.csv"
+    H.write_csv(df_digest, digest_path)
+    # 三种指纹都要记：pandas 以 utf-8-sig 写出（带 BOM）、Windows 下换行是 CRLF，
+    # 所以"内存里的文本哈希"与"文件字节哈希"天然不同（见 _hash_manifest.txt）。
+    raw = digest_path.read_bytes()
+    no_bom = raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw
+    cfg_hash = hashlib.sha256(no_bom).hexdigest()            # 与已交付 frozen 同口径
+    cfg_hash_raw = hashlib.sha256(raw).hexdigest()           # sha256sum 可直接核验
+    (digest_path.with_suffix(".sha256")).write_text(
+        f"{cfg_hash_raw}  {digest_path.name}\n", encoding="utf-8", newline="")
     (C.SUB_DIRS["e"] / "_calib_config_table.csv").unlink(missing_ok=True)
 
     frozen = {
@@ -155,6 +163,8 @@ def main() -> int:
         "declared_at": DECL["declared_at"],
         "grid_sha256": DECL["grid_sha256"],
         "calib_config_table_sha256": cfg_hash,
+        "calib_config_table_sha256_recipe": "sha256(文件字节去掉 UTF-8 BOM)；见 _hash_manifest.txt 的 no_bom 列",
+        "calib_config_digest_file_sha256": cfg_hash_raw,
         "calib_n": int(ids.size),
         "calib_positives": int(y.sum()),
         "selection_rule": DECL["selection_rule"],
@@ -207,7 +217,7 @@ def main() -> int:
 
     out = C.SUB_DIRS["e"] / "_workpoints_frozen.json"
     payload = json.dumps(frozen, ensure_ascii=False, indent=2)
-    out.write_text(payload, encoding="utf-8")
+    out.write_text(payload, encoding="utf-8", newline="")
     frozen_hash = hashlib.sha256(payload.encode()).hexdigest()
     (C.SUB_DIRS["e"] / "_workpoints_frozen.sha256").write_text(
         f"{frozen_hash}  {out.name}\n", encoding="utf-8")

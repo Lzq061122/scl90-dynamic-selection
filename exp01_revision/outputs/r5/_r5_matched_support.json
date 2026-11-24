@@ -1,0 +1,18 @@
+{
+  "vs_original20": {
+    "identifiability": "weak",
+    "inside": 12,
+    "of": 20,
+    "weight_on_le2_bins": 0.8418367346938775,
+    "support_bins": 2
+  },
+  "vs_extended500": {
+    "identifiability": "ok",
+    "controls_per_usable_bin": [
+      130,
+      100,
+      64,
+      45
+    ]
+  }
+}

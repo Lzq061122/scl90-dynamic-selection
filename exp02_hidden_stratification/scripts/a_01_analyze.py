@@ -175,6 +175,10 @@ def metric_and_group_tables(ctx, y_val, pc, thr, M):
                 "spec_within_tol": bool(abs(spec_val - spec) <= AB.SPEC_MATCH_TOL),
                 "worst_group_recall": wg["worst_recall"], "worst_group": wg["worst_group"],
                 "n_groups_used": wg["n_groups_used"],
+                # 真正进入 min 的组名（evaluate v1.1.1 的 groups_used）：有这一列，
+                # "预声明门槛内只有 G3/G7 可比、最差者恒为 G3" 就能在表内自证。
+                "groups_used": wg.get("groups_used", ""),
+                "gate_metric_worst_group": wg.get("gate_metric", ""),
                 "route": "rule_informed" if p == C.RULE_AWARE_REF else "pure_data",
             })
             # 逐组（直接用 group_metrics 的输出，保证有 positives / gate_recall）

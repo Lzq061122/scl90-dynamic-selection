@@ -135,7 +135,8 @@ def main() -> int:
         arm = str(row.get("contrast_arm", ""))
         rt = str(row.get("row_type", ""))
         if arm == "vs_original20":
-            return "weak"          # 候选范围只覆盖 17/20、且权重压在 1-2 个对照对上
+            # 只有"分桶"依赖共同支撑；未匹配的原始差不需要
+            return "weak" if rt in ("bin", "matched_overall") else "ok(未匹配，无需共同支撑)"
         if arm == "vs_extended500":
             return "ok"
         return "n/a"
@@ -143,7 +144,8 @@ def main() -> int:
     note = (f"仅参考、不可识别：候选 auc_max 范围 [{cmin:.3f},{cmax:.3f}] 只覆盖原对照 "
             f"{inside}/{int(is_o.sum())}；候选权重 {w_le2:.0%} 压在'≤2 个对照'的桶上"
             f"（{support_bins}/{len(usable)} 个可用桶）→ 该行 CI 不可按字面精度解读")
-    mc.loc[mc["contrast_arm"] == "vs_original20", "note"] = note
+    weak_mask = (mc["contrast_arm"] == "vs_original20") & mc["row_type"].isin(["bin", "matched_overall"])
+    mc.loc[weak_mask, "note"] = note
     R.write_csv(mc, OUT / "r5_matched_contrast.csv")
 
     # ---- 供 SUMMARY 引用的数字 ----

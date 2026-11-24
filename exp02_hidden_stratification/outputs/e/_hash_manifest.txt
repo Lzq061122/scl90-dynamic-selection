@@ -1,0 +1,34 @@
+EXP-02E 证据文件哈希清单（sha256）｜由 scripts/e_05_hash_manifest.py 生成
+
+三种指纹，含义不同，都能用来判『文件有没有被改』，但必须说清用的是哪一种：
+  raw        sha256sum <file>                    —— 文件原始字节（推荐；与 sha256sum 一致）
+  no_bom     去掉 UTF-8 BOM 后的字节（CSV 由 pandas 以 utf-8-sig 写出，带 BOM）
+  no_bom_lf  在 no_bom 基础上把 CRLF 换成 LF（JSON 由 Path.write_text 写出，Windows 下是 CRLF）
+
+★ `_workpoints_frozen.json` 里的 `calib_config_table_sha256` 对应 **no_bom** 列
+  （该字段在 CSV 落盘前于内存中计算）。核验它请用 `scripts/e_05_hash_manifest.py`
+  或手工：`python -c "import hashlib,sys;b=open(f,'rb').read();print(hashlib.sha256(b[3:] if b[:3]==b'\xef\xbb\xbf' else b).hexdigest())"`。
+
+file                                              bytes    BOM  raw                                                               no_bom                                                            no_bom_lf
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+_workpoints_declared.json                          6285     no  c4052e4efcfd68c9c00e3a14b0241eff0a77b69532316b2b14a83971b5d7acd9  c4052e4efcfd68c9c00e3a14b0241eff0a77b69532316b2b14a83971b5d7acd9  2956a78b7ce7dbbb5eec3b669a2c85e9884bcd9a15134b72657ad48285997301
+_workpoints_declared_v1_before_refine.json         5502     no  c4378563c714eaa20461e0e106c941acc46c6557c87b7e6f804283ffe09e083c  c4378563c714eaa20461e0e106c941acc46c6557c87b7e6f804283ffe09e083c  d77499f72a7759b589ec546b3bf7dd7ea05796c31821b403113dced113d8bd1a
+_workpoints_frozen.json                           36608     no  009579458be8c941d786ec2fd804f0b71859ebd1e59857fba793e16f4643780c  009579458be8c941d786ec2fd804f0b71859ebd1e59857fba793e16f4643780c  5179c02eedcb61385dfeb66cd5ee04788160a533d7adc20603e4da33b0c33ab1
+_workpoints_frozen_v1_before_info_scope.json      36608     no  e73eb6c3cc367ed0cbe55d771f63d20e7a55da1c060dd073c4ad4cdd2b4385a5  e73eb6c3cc367ed0cbe55d771f63d20e7a55da1c060dd073c4ad4cdd2b4385a5  c6ecfe19b800533e142655c6b791812e7855f3be09457321020b8ea6dcbf98b6
+_calib_config_digest.csv                          25795    yes  4184a9e065b51e3a0ebc9a1c9cf01b5a5e5811bfa510ca9fbf53832dd6125697  d0093902bb7fc8afa07b64ef1bd86792eca681f6137ab3e7a8c2baabd93a5943  e97375a9712db626713dd9bbce52e32b7ac484346e2fa855a2ed30348764e934
+e_workpoints.csv                                  11556    yes  89d9fb1df35011cbaed2dabeda59b5f418165692a707a2ae6be84fc39e73f5d4  82fda90321d502437c42bd3a592542dde5360ebe313fa7751935d636b6bfbc3f  0cd2bff14d22de29f04e1a5a25a5195eb4b22433cb862979547afffe4d5754ca
+e_frontier.csv                                    67437    yes  492283e421f718eaa267b11228d380f0857a8cfe2cf779a0845dfdfb0a661c5b  9c72ca23f0fd65ebc51a81ebdbc9d49f4ab46b3deb049522250afb8a2fcb3e82  e21960445255ce57f45f7b8b3a079173a3ab8343487feee9bc5cd02c3dc0965d
+e_pareto.csv                                      11320    yes  e7a90b585e4a657863f7bc16e79880119f96de0bdfa8368dfd7a0c7b27d55b79  73619f25f87bd6f3e73164652baf84890aeb7c14f181e0c6987c8729133d4593  6641044657323700c2e419820ce8d20340d0af63248020b8564d61c860f2152b
+e_budget_dist.csv                                  4006    yes  aeaf9b29d6336b35ea7371592fdf26bb3e8e6c133d6ee72c223b23a8a1ddd31d  6df482751a53ea18ce94bac9d257636587abe383809f3a5860a5fc27bc4d6161  c5b79f6f3c94aee0846cd0701311a7ea824d1b7297bc953ea57ac4a597b38262
+e_group_budget.csv                                24307    yes  c8a24d7dbde84111217ffaf102c932dc4d2513c84bdacd7467e45aefb84c08e2  87f70ad3d97e1dbc89ed1e23b169e77f8db2a106eb3476311e198baaf391b608  ab7d4e663501fd960298b5e0d98f7c1353eccf20a16158cd0b100cf9f69d319b
+e_compare.csv                                     24988    yes  f53e60fa04290bd0895d6613e513815d72c6f6a1b26829a66b7672cba7f890cf  3cdc50714ca217f96f761d121dd0fc99237bc53193521a57f88a379647d56588  330475b24d3ab45a38210bfca6755b47783c451fac4c126cdd9a9860a45983f4
+_eval_meta.json                                     657     no  c2b3952622bc11c74b84447feba888e388d4322abe4132defb2ccb2a06d98fec  c2b3952622bc11c74b84447feba888e388d4322abe4132defb2ccb2a06d98fec  6b8e3cc3c939078b2c51a4f8387f9ab5fb65f8c5c48e7fdf390442aa9bd70d0a
+_refreeze_check.txt                                 387     no  77b06c97333eb63c838cbd354ef66e957d6b31418416940ffdd38dce511536ed  77b06c97333eb63c838cbd354ef66e957d6b31418416940ffdd38dce511536ed  63b5cc043242030b85804e405bfec86c420b4bdc61b0567ead0241d866ee19a3
+
+sidecar（`sha256sum -c` 兼容，内容为 raw 指纹）：
+  _workpoints_frozen.sha256                -> 009579458be8c941d786ec2fd804f0b71859ebd1e59857fba793e16f4643780c
+  _calib_config_digest.sha256              -> 4184a9e065b51e3a0ebc9a1c9cf01b5a5e5811bfa510ca9fbf53832dd6125697
+
+注：`grid_sha256`（在 `_workpoints_frozen.json` 里）**不是**任何文件的哈希，
+    它是**搜索空间定义**的哈希（arms / recall targets / spec 约束 / tau,delta,k_min,k_max 网格取值），
+    由 `e_01_declare.py` 计算，用来证明网格在评价前已固定。

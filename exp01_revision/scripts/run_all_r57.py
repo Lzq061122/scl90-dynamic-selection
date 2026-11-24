@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEPS = ("r5_pair_reanalysis.py", "r5_mi_explanations.py",
+STEPS = ("r5_pair_reanalysis.py", "r5_mi_explanations.py", "r5_supplement.py",
          "r7_fusion_surface.py", "r7_audit.py")
 
 

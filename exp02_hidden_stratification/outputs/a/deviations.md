@@ -138,3 +138,15 @@ cache 里 npz ≥10 个且全部位于不入库区域，02B 的 `_traces/b_*` �
 `a_control_models_full90.csv`（`info_scope=full90`、`usable_for_deployment=False`）。
 两份内容高度重叠，会被 Lead 当成两个独立结果 → **已删除前者**。
 `outputs/a/` 下与控制模型相关的文件现在只有 `a_control_models_full90.csv`。
+
+## D-A14 增列 `groups_used`（env 终审建议，让"最差亚组只有两组可比"在表内自证）
+
+env 终审指出：`a_overall_by_budget.csv` 只有 `n_groups_used=2`，读者得自己推断是哪两组。
+现按建议增列（`evaluate` v1.1.1 已返回该字段，`worst_group_recall_checked` 之前把它丢了）：
+
+- `groups_used`：真正进入 min 的组名，逐行 `G3;G7`（96/96）；
+- `gate_metric_worst_group`：门槛按什么量施加，逐行 `positives`。
+
+**影响**：只增列，**不改任何数值**（`ab_verify.py` 仍校验原有关键数字）。
+SUMMARY §1/§3 措辞同步改为"在预声明门槛内只有 G3/G7 可比较、最差者恒为 G3"，
+`ab_verify.py` 另加断言（`groups_used` 恒为 `G3;G7`），防止将来门槛或分区变化时这句话悄悄失效。

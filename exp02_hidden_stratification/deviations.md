@@ -245,3 +245,28 @@ C1c-iid 与 C6a 属"实现正确但需在报告里注明"的 NOTE：
 - **教训（写给后续维护者）**：审计脚本里凡是"枚举待提交文件"的地方，都不要用
   `git add -An` / `git status --porcelain` 的未暂存子集；用 `git ls-files` 的三件套。
   另外：**审计工具本身也要被审计**——这条是下游成员发现的，不是自查出来的。
+
+## D21｜哈希口径必须声明：我误判了一次"文件被改"（BOM/CRLF）
+
+- **我做了什么（含错误）**：终审时我复算 `outputs/e/_calib_config_digest.csv` 的
+  `sha256(raw) = 4184a9e0…`，与 `_workpoints_frozen.json` 的 `calib_config_table_sha256
+  = d0093902…` 不一致，于是判定"补 `info_scope` 列导致哈希变了、文档过期"，并要 e02de 改文档。
+- **实际根因（e02de 反证，我复核确认）**：该 CSV 由 pandas 以 `utf-8-sig` 写出，**带 3 字节 UTF-8 BOM**；
+  frozen 里的字段是**去 BOM 后**在内存里算的。三种口径实测：
+  ```
+  raw        = 4184a9e0…125697      ← 文件原始字节（sha256sum）
+  no_bom     = d0093902…3a5943      ← 与 frozen 字段一致
+  no_bom_lf  = e97375a9…64e934
+  ```
+  即 **frozen 的字段一直是对的**；我拿 raw 去比 no_bom，才得出"不一致"。
+  同源问题还有 `_workpoints_frozen.sha256`（旧值是 `no_bom_lf = 5179c02e…`，文件 raw 是 `00957945…`）。
+- **e02de 的修复**（已核）：sidecar 改为 **raw**（`sha256sum -c` 兼容）；新增
+  `outputs/e/_hash_manifest.txt`（13 个证据文件 × `bytes/raw/no_bom/no_bom_lf` 四列，
+  并标明 frozen 里那个字段对应 **no_bom** 列）；`e_02_calib_select.py` 记账改为双口径 + `newline=""`。
+  我逐项复算，三者完全对上。
+- **教训（写进给 Lead 的口径）**：
+  1. **任何哈希都必须连口径一起写**：`raw` / `no_bom` / `no_bom_lf` 三者可同时"正确"却互不相等；
+     Windows + pandas `utf-8-sig` + `Path.write_text` 会同时引入 BOM 与 CRLF，**必然产生三个不同的指纹**。
+  2. **审计方也要先对齐口径再报缺陷**：我这次差点把"口径不同"错报成"文件被改"，
+     若 e02de 没反证，e/ 会被要求重跑一次冻结核验——那是纯粹的时间损失。
+  3. 与 D20 同类：**都是"同一概念、两种默认口径"的静默分歧**（D20 是 git 索引状态，D21 是文件编码规范化）。

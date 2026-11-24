@@ -477,6 +477,10 @@ def worst_group_recall_checked(df: pd.DataFrame, groups=C.PRIMARY_GROUPS,
         "min_n": int(min_n),
     }
     ref = V.worst_group_recall(df, groups=groups, min_n=min_n)
+    # 参与取 min 的组名（evaluate v1.1.1 新增字段）。写进表里，
+    # "最差亚组只有这几组可比"这件事在表内自证，而不是只给一个 n_groups_used=2。
+    mine["groups_used"] = ";".join(sorted(str(v) for v in ref.get("groups_used", [])))
+    mine["gate_metric"] = str(ref.get("gate_metric", ""))
     same_n = int(ref.get("n_groups_used", -1)) == mine["n_groups_used"]
     same_v = bool(np.isclose(float(ref.get("worst_recall", np.nan)),
                              mine["worst_recall"], equal_nan=True))

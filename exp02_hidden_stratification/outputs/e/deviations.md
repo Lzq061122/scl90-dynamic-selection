@@ -1,4 +1,4 @@
-# deviations — EXP-02E（统一性能前沿）
+﻿# deviations — EXP-02E（统一性能前沿）
 
 > 只记录与 `RESEARCH_SPEC_ROUND2.md`（2.11）/ 派单原文 / `OUTPUT_CONVENTIONS.md` 有出入的地方。
 > 全部时间为本机 2026-11-24（UTC+8）。
@@ -44,8 +44,45 @@
   ② `tag=max_recall_at_spec`：同一约束下 `recall` 最大者。
   即"每个 (臂, spec 目标) 的**可达上限**与**最省题量点**"，覆盖全部 5 臂 × 15 个 spec 目标
   （无可行配置的组合会缺行并在计数上体现）。
-- `_workpoints_frozen.json` 里 `calib_config_table_sha256` 记的是 **digest** 的哈希
-  （`d0093902…5943`），不是已删除的全量表；全量表不再有哈希留存，但其复现方式如上。
+
+### E3.1｜哈希口径（**机器可核验**，见 `_hash_manifest.txt`）
+
+同一份文件有三种 sha256，含义不同，**必须说清用哪一种**（否则会被误判"文件被改过"）：
+
+| 指纹 | 算法 | 用途 |
+|---|---|---|
+| `raw` | `sha256(文件原始字节)` | 与 `sha256sum <file>` 一致，**推荐核验方式** |
+| `no_bom` | `sha256(字节去掉 UTF-8 BOM)` | CSV 由 pandas 以 `utf-8-sig` 写出（带 BOM，便于 Excel 中文） |
+| `no_bom_lf` | `no_bom` 再把 CRLF→LF | JSON 由 `Path.write_text` 写出，Windows 下换行是 CRLF |
+
+- `_workpoints_frozen.json` 的 `calib_config_table_sha256 = d0093902…3a5943`
+  **= `_calib_config_digest.csv` 的 `no_bom` 指纹**（该字段在 CSV 落盘前于内存中计算）。
+  同一文件的 `raw` 指纹是 `4184a9e0…125697`（差 3 字节 BOM）——两者都对，只是口径不同。
+- **不是**"补 `info_scope` 导致哈希变化"：`_refreeze_check.txt` 已证明两次冻结的配置逐字节相同；
+  哈希差异纯粹来自 BOM/CRLF，与内容无关。
+- 已加 sidecar：`_calib_config_digest.sha256`、`_workpoints_frozen.sha256`，
+  内容均为 **raw** 指纹（`sha256sum -c` 兼容）。
+- 复现命令：`python exp02_hidden_stratification/scripts/e_05_hash_manifest.py`
+  （只读文件、不读数据，输出 `_hash_manifest.txt`）。
+
+### E3.2｜`grid_sha256` 是什么（避免被读成"全量表的哈希"）
+
+- `grid_sha256 = fa88005ec438…` 是**搜索空间定义**的哈希：arms / recall 目标 / spec 约束 /
+  τ,Δ,k_min,k_max 网格取值 / 固定题量 K 网格，由 `e_01_declare.py` 计算。
+  它证明"网格在评价前已固定"，**不是任何 CSV 文件的哈希**。
+- 措辞更正：原 E3 写"全量表不再有哈希留存"不准确。准确说法是——
+  **全量表的文件未入库、其文件哈希也未留存**；留存的只有①搜索空间定义哈希 `grid_sha256`、
+  ②入库 digest 的哈希、③`_workpoints_frozen.json` 里被选配置与 calib 指标。
+  全量表可由 `e_02_calib_select.py` 确定性重建（同上 seed/参数）。
+
+### E3.3｜脚本在交付后有两处**非逻辑**改动（供审计对照）
+
+- `e_02_calib_select.py` 增加了"三种指纹 + sidecar"的记账代码；**选择逻辑与阈值网格未变**，
+  因此已交付的 `_workpoints_frozen.json`（20:44:41）与当前重跑结果在 `workpoints`/`curve_cells`
+  上应当一致（`_refreeze_check.txt` 已用 20:37 与 20:44 两次冻结证明了这一点）。
+- 未重新冻结，`_workpoints_frozen.json` 仍是 20:44:41 那一份（**val 评价之前**）；
+  其 `calib_config_table_sha256` 字段按旧口径写成 `no_bom`
+  （原写 `in-memory` 文本哈希，实测与 `no_bom` 相同），新脚本同时记 `raw` 指纹。
 
 ## E4｜`degenerate` 与"不可行"的两种情形分开记
 

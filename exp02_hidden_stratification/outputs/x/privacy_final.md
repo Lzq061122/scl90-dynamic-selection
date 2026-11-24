@@ -1,7 +1,7 @@
 # 隐私与入库审查（privacy_final）
 
 - 阶段：**终审（Lead 汇总前）**
-- 生成时间：2026-11-24T20:58:23
+- 生成时间：2026-11-24T21:04:15
 - 扫描范围：`exp02_hidden_stratification/**` 中**会入库的全部文件**（枚举方式 `git ls-files --cached --others --exclude-standard`，与 git 索引状态无关）
 
 ## 1. 会入库的 CSV（header 扫描）
@@ -60,6 +60,13 @@
 | `exp02_hidden_stratification/outputs/e/e_pareto.csv` | `﻿method,spec_target,stop_family,mean_items,recall,specificity,g3_recall,worst_recall,hard_recall,share_full90,` | ok |
 | `exp02_hidden_stratification/outputs/e/e_workpoints.csv` | `﻿method,arm_label_zh,recall_target,spec_target,stop_family,tau_judge,delta,k_min,k_max,fixed_k,threshold_from_` | ok |
 | `exp02_hidden_stratification/outputs/lead/test_confirm.csv` | `split,policy,budget,n,n_pos,auc,recall,specificity,balanced_acc,brier,recall_G3,n_G3,recall_G5,n_G5,recall_G6,` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02a_mh_recomputed.csv` | `policy,K,unadj_point,unadj_p,n_clusters,mh_flip_point,mh_flip_strata_used,mh_flip_coverage_G3,mh_flip_coverage` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02a_recomputed.csv` | `policy,K,threshold,spec_calib,spec_val,spec_dev,spec_within_tol,recall_all,G3,G7,G5,G6,G2,worst_group,worst_re` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02a_reconcile.csv` | `table,key,metric,claimed,recomputed,diff,tolerance,verdict` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02a_support_recomputed.csv` | `scheme,n_levels,n_cells_shared,share_G3_in_shared,share_G7_in_shared,levels` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02b_component_check.csv` | `swap,method_a,method_b,policy_a,policy_b,clf_a,clf_b,mode_a,mode_b,n_changed,changed,self_consistent` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02b_counterfactual_check.csv` | `row,stop_step,n_added,added_is_suffix,added_is_prefix,no_reanswer` | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_env_trace_reconcile.csv` | `table,key,metric,claimed,recomputed,diff,tolerance,verdict` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_checks.csv` | `﻿check_id,category,expectation,measured,verdict,severity,evidence` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_contrasts.csv` | `﻿baseline,L,contrast,n_a,n_b,d_per_1000,lo,hi,mcnemar_b,mcnemar_c,p_value,equal_counts,note` | ok |
 | `exp02_hidden_stratification/outputs/x_c/audit_c_gate_structure.csv` | `﻿baseline,L,n_recovered_risk_aware,n_recovered_severity,recovered_sets_identical,symmetric_difference,n_recove` | ok |
@@ -92,6 +99,8 @@
 | `exp02_hidden_stratification/outputs/e/_workpoints_frozen_v1_before_info_scope.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/figures/c/_manifest.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/lead/test_confirm.json` | 无 | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_02a_summary.json` | 无 | ok |
+| `exp02_hidden_stratification/outputs/x/_detail/x2_env_trace_summary.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/d_e_selftest.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/evaluate_version.json` | 无 | ok |
 | `exp02_hidden_stratification/outputs/x/fig_manifests/a.json` | 无 | ok |
@@ -113,7 +122,10 @@
 
 ## 4. `outputs/**` 下不得出现 `.py`
 
-- 无（✔）
+| 文件 | 会入库 |
+|---|---|
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_02a_verify.py` | **是 → BLOCK** |
+| `exp02_hidden_stratification\outputs\x\_scripts\x2_env_trace.py` | **是 → BLOCK** |
 
 ## 5. 图表（可识别信息）
 
@@ -154,13 +166,15 @@
 
 ## 结论（一行为准）
 
-> 隐私终审 **PASS**（逐人字段维度）；图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）
+> 隐私终审 **BLOCK**（逐人字段维度）；图内容维度 **UNVERIFIED**（环境限制：无图像输入能力，见「审计局限」）
 
 | 维度 | 判定 | 依据 |
 |---|---|---|
-| 逐人字段（CSV/JSON/ignore/源表） | PASS | 会入库 184 文件（CSV 62 / JSON 27）；BLOCK 0 / WARN 0 |
+| 逐人字段（CSV/JSON/ignore/源表） | BLOCK | 会入库 198 文件（CSV 69 / JSON 29）；BLOCK 2 / WARN 0 |
 | 图内容（像素级） | UNVERIFIED | 模型无图像输入；仅完成代码级代理检查 |
 
+- BLOCK: E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp02_hidden_stratification\outputs\x\_scripts\x2_02a_verify.py: outputs 下的 .py 会入库
+- BLOCK: E:\lzq的文件\大学\03_竞赛与项目\心理组\scl90-dynamic-selection\exp02_hidden_stratification\outputs\x\_scripts\x2_env_trace.py: outputs 下的 .py 会入库
 
 ### 待办备注（不影响本文件结论）
 - `a_group_recall.csv` 与 `a_group_curve.csv`：**已确认不是别名**（前者 K=20 单预算、144 行、33,820 B；后者 K=5..40 曲线、768 行、183,725 B，sha256 不同），登记于 `outputs/a/deviations.md` D-A3，`scripts/ab_verify.py` 有硬检查防回归。若将来退化为同一份内容，汇总时按**一份**计。

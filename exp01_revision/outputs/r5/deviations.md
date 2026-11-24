@@ -76,3 +76,22 @@
 只写 `exp01_revision/outputs/r5/`、`exp01_revision/outputs/figures/r5/`
 与 `exp01_revision/scripts/r5_*.py`。`exp01_intrinsic/outputs/**` 全程只读
 （仅 `pd.read_csv`），未修改任何原版产物。
+
+## D-R5-10 复核后补充（verifier t8 的 R5-04 / R5-05）
+
+- **R5-04（逐对表入库）**：新增 `r5_control_pairs.csv`（696 行 = 196 候选 + 20 原对照 + 480 扩展对照），
+  只含聚合字段（题号 / 单题 AUC / `auc_max_single` / `auc_min_single` / `auc_joint` / `delta_auc` /
+  `n_val` / `eval_protocol`），**无 `record_id` / `pattern_hash` / 任何原始作答**。
+  与 `d_pair_synergy.csv` 的 216 对逐对核对：`delta_auc` 最大差 **9.71e-17**。
+  脚本 `scripts/r5_supplement.py`（约 37 s，重建交叉拟合后导出），已加入 `run_all_r57.py`。
+- **R5-05（可识别性）**：`vs_original20` 的匹配估计**不可识别**，已在 `r5_matched_contrast.csv`
+  加 `identifiability` 列（该臂的 `bin` / `matched_overall` 行标 `weak`）与 note。
+  诊断数字（`_r5_identifiability.json`）：
+  - 候选 `auc_max_single` 区间 **[0.7209, 0.8316]**；原 20 对照落在该**数值区间**内者 **12/20**；
+  - 若按"含候选的桶"计则为 **17/20**（verifier 报的 17/20 是后一种口径），两种口径都不改变结论；
+  - 候选权重 **84.2%** 压在"桶内对照数 ≤2"的两个桶（B3：93 候选/2 对照；B4：72 候选/1 对照），
+    可用桶仅 4 个 → 该 +0.0294 实质由 **3 个对照对**支撑（verifier 报 88%，量级相同）。
+  - 结论口径：**`vs_extended500`（每可用桶 130/100/64/45 个对照）是唯一可用的匹配结论**；
+    `vs_original20` 只作历史对照，其 CI 不得按字面精度引用。
+- **未改动任何数值**：本次只新增逐对表、加列与加注；`r5_delta_distribution.csv` /
+  `r5_confound_check.csv` / `r5_mi_explanations.csv` 与两张图未变。
