@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # --------------------------------------------------------------------------
@@ -28,15 +29,19 @@ CACHE_DIR = OUTPUT_DIR / "cache"
 SUB_DIRS = {k: OUTPUT_DIR / k for k in ("a", "b", "c", "d", "e", "x")}
 SUB_FIG_DIRS = {k: FIG_DIR / k for k in ("a", "b", "c", "d", "e", "x")}
 
-ANALYSIS_READY = Path(
+# 原始数据不入库。默认指向本机开发时的路径，可用环境变量覆盖：
+#   PowerShell: $env:SCL90_ANALYSIS_READY="D:\path\to\analysis_ready.csv"
+_DEFAULT_ANALYSIS_READY = (
     r"E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\phase1_audit\outputs"
     r"\analysis_ready.csv"
 )
+ANALYSIS_READY = Path(os.environ.get("SCL90_ANALYSIS_READY", _DEFAULT_ANALYSIS_READY))
 ANALYSIS_READY_SHA256 = "0889d014bc969eb8030ff4c30fa3088c304d402c7e8426a20db9f89929ea1f0c"
-RAW_DATA = Path(
+_DEFAULT_RAW = (
     r"E:\lzq的文件\大学\03_竞赛与项目\心理组\个人研究\scl90\scl90-research"
     r"\Data_collegestudent.csv"
 )
+RAW_DATA = Path(os.environ.get("SCL90_RAW_DATA", _DEFAULT_RAW))
 EXPECTED_ROWS = 14371
 
 # --------------------------------------------------------------------------

@@ -15,15 +15,21 @@ R0 阳性在本数据上是"严重度主轴 + 单/多因子形状"的两层结�
 而"按答案换题"在小预算下几乎没有空间（2 题 oracle 上界 +0.0032）。
 值得投入的是"三条件边界状态的联合预测 + 状态相关选题 + 尾部召回 + 概率校准"。
 
-## 数据（只读）
+## 数据（只读，不入库）
 
 | 项 | 值 |
 |---|---|
-| 文件 | `个人研究/scl90/phase1_audit/outputs/analysis_ready.csv` |
-| 规模 | 14,371 × 90 题（`S1..S90`，0–4） |
-| SHA256 | `0889d014…1f0c`（脚本启动时校验） |
+| 文件 | `analysis_ready.csv`（14,371 × 90 题，`S1..S90`，0–4 编码） |
+| SHA256 | `0889d014…1f0c`（脚本启动时校验，不匹配即中止） |
 | 划分 | 按答卷模式分组 70/15/15，主种子 20261021（复用 `p3c.data.frozen_split`） |
 | 测试集 | **只在 `scripts/lead_test_confirm.py` 中读取一次**，不参与任何调参 |
+
+原始数据与派生缓存不入库。默认数据路径写在本机开发环境对应的位置，可用环境变量覆盖：
+
+```powershell
+$env:SCL90_ANALYSIS_READY = "D:\path\to\analysis_ready.csv"
+# 可选：$env:SCL90_RAW_DATA = "D:\path\to\Data_collegestudent.csv"
+```
 
 ## 目录
 
