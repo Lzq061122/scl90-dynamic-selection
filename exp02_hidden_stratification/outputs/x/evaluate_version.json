@@ -46,5 +46,7 @@
     "cluster_bootstrap_paired": "p_value_recommended = p_mcnemar（正式）；p_boot_descriptive 仅描述",
     "gate_fields": "gate_recall（阳性数）/ gate_records（记录数）；裸 gate 已移除",
     "length_checks": "clusters/y/pred 等长断言，不等即 ValueError"
-  }
+  },
+  "sha256_recipe": "raw（sha256sum；该 .py 无 BOM、CRLF=0，因此 raw == no_bom == no_bom_lf）",
+  "sha256_recipe_note": "与隐私审计同一口径：报哈希必须写明 raw / no_bom / no_bom_lf；参见 exp02_hidden_stratification/deviations.md D21 与 outputs/e/_hash_manifest.txt"
 }

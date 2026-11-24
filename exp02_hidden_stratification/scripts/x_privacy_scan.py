@@ -140,6 +140,7 @@ def main() -> int:
     added, enum_method = git_committable()
     blocks: list[str] = []
     warns: list[str] = []
+    infos: list[str] = []          # 已声明且已被 ignore 的例外：只提示，不影响判定
     stamp = __import__("datetime").datetime.now().isoformat(timespec="seconds")
     stage_zh = {"pre": "预审（产物未齐，需在 02A–02E 出齐后重跑 `--stage final`）",
                 "final": "终审（Lead 汇总前）"}[args.stage]
@@ -238,9 +239,9 @@ def main() -> int:
             blocks.append(f"{rel}: outputs 下的 .py 会入库{hint}")
         if py_all and not py_committable:
             if declared and len(declared) == len(py_all):
-                warns.append(
+                infos.append(
                     f"outputs 下有 {len(py_all)} 个 .py，全部位于已声明的 `_scripts/` 且已被 ignore"
-                    f"（不入库、不影响结论；正式脚本仍建议移到 `scripts/`）"
+                    f"（不入库、无隐私影响；仅作『正式脚本应归档到 scripts/』的提醒，不影响状态）"
                 )
             else:
                 warns.append(f"outputs 下有 {len(py_all)} 个 .py（已被 ignore，但违反『outputs 只放结果』）")
@@ -352,6 +353,8 @@ def main() -> int:
         lines.append(f"- BLOCK: {b}")
     for w in warns:
         lines.append(f"- WARN: {w}")
+    for i in infos:
+        lines.append(f"- INFO: {i}")
     lines += [
         "",
         "### 待办备注（不影响本文件结论）",
