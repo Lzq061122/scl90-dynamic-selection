@@ -1,0 +1,8 @@
+# Frozen digests cover the archived bytes, including their original line endings.
+*.py text eol=lf
+PROTOCOL.md text eol=lf
+ITERATION.md text eol=lf
+results/** -text
+reference/*.json -text
+*.png binary
+*.pdf binary

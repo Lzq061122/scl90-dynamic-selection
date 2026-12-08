@@ -1,4 +1,6 @@
-"""EXP-01E：部分作答状态下的潜在风险推断与下一题预期收益。
+"""历史复现入口。正式的单次 K 题模式指标和 logistic 校准使用 exp01_revision/scripts/r2_multiclass.py、r3_calibration.py。
+
+EXP-01E：部分作答状态下的潜在风险推断与下一题预期收益。
 
 运行（PowerShell，新进程）：
     cd exp01_intrinsic
@@ -915,7 +917,7 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
       f"K=40:{sel[sel.budget == 40]['brier'].iloc[0]:.3f}。")
     A("校准（logit/随机，logit 尺度 OLS 斜率）：" + "，".join(
         f"K={int(r['budget'])} {r['calib_slope']:.2f}" for _, r in sel.iterrows()) +
-      f"，K=90 {fl['calib_slope'].iloc[0]:.2f}。**斜率远小于 1 = 概率偏自信**"
+      f"，K=90 {fl['calib_slope'].iloc[0]:.2f}。历史 OLS 斜率没有校准理想值 1 的解释，正式结果见 EXP-01-R3"
       "（排序/AUC 不受影响）。")
     A("")
     A("**题序说明（重要）**：`fixed_high_value` 前 5 题为 " +
@@ -946,8 +948,8 @@ def write_summary(OUT, df_overall, df_group, df_gvp, df_pair, df_gain, df_agree,
       "多分类 top-1（argmax 限 5 个阳性模式）：" +
       "，".join(f"K={int(r['budget'])} {r['value']:.3f}" for _, r in t1.iterrows()) +
       f"；K=90 {t1f['value'].iloc[0]:.3f}。one-vs-rest AUC 在 K≥20 时普遍 ≥0.96，"
-      "而 top-1 仅 0.37→0.40，"
-      "这个落差是报告应引用的关键对比：**判断是否阳性很容易，判断是哪种阳性很难**"
+      "这里的 top-1 分母含阴性且随机掩码已融合，"
+      "正式阳性内部准确率请引用 R2 的逐次计分结果"
       "（one-vs-rest 的高 AUC 主要来自阳性 vs G0 的差距）。")
     A("")
     A("## 3. 关键假设：风险层相近时是否仍能分辨潜在模式")

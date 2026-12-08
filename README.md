@@ -6,6 +6,12 @@
 - 约束：模型只看到题号与作答分数；不使用题目文本、九维度归属、IRT 参数或人工规则。
 - 结论：动态机制可学、可回放、可解释，但在本数据上**没有优于固定短表**。详见 `SCL90_Dynamic_Selection_PoC_Report.md`。
 
+## EXP-03 判定边界感知的风险学习与序贯决策
+
+在 2,155 份同源留出答卷上，预设严格档的规则知情策略比同权限静态对照平均少答 6.70 题（23.97 → 17.27，配对 95% 区间 5.91–7.48）。总体阳性召回、特异度、临界阳性召回分别为 99.37%、96.53%、98.08%。原定主工作点为 15.06 题，特异度校正下限 89.11%，未达到 90% 主门槛。
+
+[研究报告](exp03_boundary/REPORT.md) · [复现说明与结果索引](exp03_boundary/README.md) · [四维性能前沿](exp03_boundary/results/frontier_test.csv) · [配对消融结果](exp03_boundary/results/paired_test.csv) · [历史勘误](exp03_boundary/CORRECTIONS.md) · [EXP-04 建议](exp03_boundary/EXP04.md)
+
 ## 环境
 
 - Python 3.14（实测 3.14.7）

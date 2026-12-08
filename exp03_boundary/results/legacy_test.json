@@ -1,0 +1,22 @@
+{
+  "n": 2155,
+  "positive": 945,
+  "negative": 1210,
+  "boundary": 260,
+  "tp": 899,
+  "tn": 1109,
+  "fp": 101,
+  "fn": 46,
+  "boundary_fn": 32,
+  "recall": 0.9513227513227513,
+  "specificity": 0.9165289256198347,
+  "boundary_recall": 0.8769230769230769,
+  "items": 20.919257540603247,
+  "median": 20.0,
+  "p90": 22.600000000000136,
+  "p95": 30.0,
+  "full90": 0.0,
+  "lower_recall": 0.9319382445421193,
+  "lower_specificity": 0.8956080407772584,
+  "lower_boundary_recall": 0.8200744968085509
+}

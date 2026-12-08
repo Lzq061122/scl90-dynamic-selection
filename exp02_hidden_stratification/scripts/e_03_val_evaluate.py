@@ -161,6 +161,8 @@ def main() -> int:
             "g3_recall": res["g3_recall"], "worst_recall": res["worst_recall"],
             "worst_group": res["worst_group"], "n_groups_used": res["n_groups_used"],
             "hard_recall": res["hard_recall"], "hard_missing": res["hard_missing"],
+            "near_recall": res["near_recall"], "near_missing": res["near_missing"],
+            "near_positives": int(D.hard_positive_mask(ds, "near_boundary", strata)[ids_val].sum()),
         })
         rows.append(base)
     df_wp = pd.DataFrame(rows)

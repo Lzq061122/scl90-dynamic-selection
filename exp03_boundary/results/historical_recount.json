@@ -1,0 +1,41 @@
+{
+  "exp01_per_repeat_random5": 0.6903703703703703,
+  "exp01_fused5": 0.765079365079365,
+  "exp01_severity5": 0.6717460317460316,
+  "exp01_paired_gain": 0.0186243386243386,
+  "exp01_gain_ci": [
+    0.0082958688570042,
+    0.029149379432624
+  ],
+  "exp01_positive_denominator": 945,
+  "exp02_flip1_FN": 38,
+  "exp02_flip1_positive_denominator": 94,
+  "exp02_flip1_negative_decisions": 117,
+  "exp02_flip1_miss_rate": 0.4042553191489361,
+  "exp02_flip1_mean_k_negative_decisions": 18.99145299145299,
+  "exp02_original_gate_val": {
+    "n": 2156,
+    "positive": 945,
+    "negative": 1211,
+    "boundary": 275,
+    "tp": 897,
+    "tn": 1100,
+    "fp": 111,
+    "fn": 48,
+    "boundary_fn": 36,
+    "recall": 0.9492063492063492,
+    "specificity": 0.9083402146985962,
+    "boundary_recall": 0.8690909090909091,
+    "items": 20.911410018552875,
+    "median": 20.0,
+    "p90": 23.0,
+    "p95": 30.0,
+    "full90": 0.0,
+    "lower_recall": 0.9294942380471805,
+    "lower_specificity": 0.8866405677196638,
+    "lower_boundary_recall": 0.8129160713130439
+  },
+  "published_val_cells_reproduced": true,
+  "historical_order_n_fit_plus_calib": 10060,
+  "earlier_test_reference": "exp02_hidden_stratification/outputs/lead/test_confirm.json"
+}

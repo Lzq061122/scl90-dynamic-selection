@@ -1,0 +1,15 @@
+{
+  "cohort_denominators_and_confusions": true,
+  "histograms_match_means": true,
+  "all_frozen_winners_match_lock": true,
+  "certificate_resolution_errors": 0,
+  "development_configurations": 499788,
+  "distinct_arms": 26,
+  "targets": 6,
+  "simultaneous_sensitivity_tests": 468,
+  "retraining_development_tables_byte_equal": {
+    "frozen_workpoints.csv": "9320301d126686e2563b6f72b39ed03812990f9ec88a96b14b74f2dfa099f0bc",
+    "fixed_val.csv": "c905931d52da6fc7000f77a60bc7a8ff3dc610d3f766938dd9078bdc820abe39"
+  },
+  "pattern_singletons_in_holdout": true
+}

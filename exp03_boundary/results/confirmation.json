@@ -1,0 +1,17 @@
+{
+  "lock_sha256": "73d751ad098d93fdc984ee732271ceb14c28cde7abf9dde2f00f57a4158b5d04",
+  "cohort": {
+    "split": "test",
+    "records": 2155,
+    "patterns": 2155,
+    "positive": 945,
+    "negative": 1210,
+    "boundary": 260,
+    "zero_forms": 0
+  },
+  "paired_draws": 5000,
+  "familywise_endpoints": 6,
+  "outcome_scope": "full R0 agreement",
+  "score_scope": "answered prefix",
+  "n_frozen_arm_targets": 156
+}
