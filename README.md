@@ -12,6 +12,8 @@
 
 [研究报告](exp03_boundary/REPORT.md) · [复现说明与结果索引](exp03_boundary/README.md) · [四维性能前沿](exp03_boundary/results/frontier_test.csv) · [配对消融结果](exp03_boundary/results/paired_test.csv) · [历史勘误](exp03_boundary/CORRECTIONS.md) · [EXP-04 建议](exp03_boundary/EXP04.md)
 
+[下载研究报告 PDF](exp03_boundary/REPORT.pdf) · [下载独立复现包 ZIP](exp03_boundary/EXP-03-repro.zip)
+
 ## 环境
 
 - Python 3.14（实测 3.14.7）

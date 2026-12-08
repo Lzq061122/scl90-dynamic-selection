@@ -2,6 +2,8 @@
 
 研究问题、三指标前沿、消融和解释见 [研究报告](REPORT.md)。历史勘误见 [CORRECTIONS.md](CORRECTIONS.md)，下一阶段抽样及预设判据见 [EXP04.md](EXP04.md)。所有表均为群体汇总结果。
 
+[研究报告 PDF（8 页）](REPORT.pdf) · [独立复现包 ZIP](EXP-03-repro.zip)。复现包对应研究提交 `126f1b3`。解压后从《阅读说明》开始，`SHA256SUMS.txt` 可用于核对包内的 97 个研究文件。
+
 ## 从公开结果核对
 
 | 文件 | 读法 |
