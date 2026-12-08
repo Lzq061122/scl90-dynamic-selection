@@ -1,0 +1,9 @@
+start,stage,search_n,fit_n,attempts,accepted,search_items,fit_items
+predictive,initial,1024,7042,0,0,55.7246094,55.9021585
+predictive,optimized,1024,7042,480,86,49.8232422,49.9633627
+factor_interleave,initial,1024,7042,0,0,67.5712891,67.6837546
+factor_interleave,optimized,1024,7042,480,113,54.1201172,54.2693837
+legacy,initial,1024,7042,0,0,58.2744141,58.4397898
+legacy,optimized,1024,7042,480,97,49.3515625,49.6586197
+mean_answer,initial,1024,7042,0,0,56.7919922,57.27904
+mean_answer,optimized,1024,7042,480,88,51.0214844,51.3118432

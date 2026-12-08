@@ -1,0 +1,3 @@
+target,arm,n,positive,negative,boundary,tp,tn,fp,fn,boundary_fn,recall,specificity,boundary_recall,items,median,p90,p95,full90,lower_recall,lower_specificity,lower_boundary_recall
+primary,latent_adaptive_bound,2156,945,1211,275,919,1127,84,26,18,0.972486772,0.930635838,0.934545455,14.3093692,12,32,32,0,0.95696347,0.91121313,0.889985039
+strict,latent_adaptive_bound,2156,945,1211,275,917,1150,61,28,19,0.97037037,0.949628406,0.930909091,13.5269017,10,32,32,0,0.954399089,0.932550909,0.885528737

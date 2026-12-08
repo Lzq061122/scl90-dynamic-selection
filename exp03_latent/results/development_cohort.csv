@@ -1,0 +1,4 @@
+split,records,patterns,positive,negative,boundary,zero_forms
+fit,7042,5951,2947,4095,863,726
+risk,1509,1509,738,771,229,0
+value,1509,1509,727,782,212,0

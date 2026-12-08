@@ -1,0 +1,6 @@
+{
+  "counterfactual_pairs": 67433,
+  "mean_brier_gain": 0.0016957008768066534,
+  "target_sd": 0.07923752338711741,
+  "min_predicted_gain": 0.002
+}

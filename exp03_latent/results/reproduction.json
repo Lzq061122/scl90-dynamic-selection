@@ -1,0 +1,27 @@
+{
+  "independent_full_development_run": true,
+  "matched_tables": {
+    "structure_sweep": "ebf139d1bd3e8ee04195d0d18b015756b16fd76c2813d373aac97bb1670ef564",
+    "stability": "7b959c125e677403c17e6af782fb1e258db9fbbc46429e1d485376e05dcea36b",
+    "value_workpoints": "9b171419227c2c5d764cf3bf5c30c524a248b1557db760077adf908c2b315fb6",
+    "certificate_search": "db60f21cb3fd868bf16ae8e630890c0b169a1d423defa7edbf98e2f96d24fdb6",
+    "audit_workpoints": "c238be37186f97143bf17bbb32450c52210f72d8a72feba2b1de1b72b3461014",
+    "audit_fixed_budget": "1749d82d5d15e4afb097f43fd3ff15be2447d382753008b2c1c837adbbde04fc",
+    "paired_ablation": "5ab3d4b6bc174cde9794eadce1d295843bec4ccee7f9241b11fc8a6c437fac7e",
+    "direction_weights": "e1b71e1638b6e720495994b9b7d8e66b9583709f86d887f885290c141c5b4276",
+    "direction_summary": "b4e292297d0747ac96b310f8457d605d0fdb4c5555ebe3943fdd144a9478a5c9",
+    "condition_alignment": "74778ee438033f9114c35997ee9cf6a2f20e32e9e5003032409a3da5be1ce2fa",
+    "certificate_audit": "2db0cf1f56daaecb5a790f15ac8287db3e36a54f41e2f1454494a57d19920522",
+    "iteration1_audit": "201a3f94c7fab31ce667ad8d8ed159cf69fa63558594073ca6e70336d66c0ffa",
+    "activation_context": "5458fccc1cea4abaa167e6e81f583afd9113e69fc776f2016818d49a4d1c2fd4",
+    "acquisition_states": "88c6b7f0efbbaf0ca6b24d419c87ae79b22bbdae1941585183200f37276031e8",
+    "r0_subgroups": "e73cd5a9b7f19a4de1fea55ed56b80ae78558d931ef8a23c237fe96e528a79b4",
+    "all_endpoint_sensitivity": "97f719996059a3a074c13be193984263b7496e3b063857b515d62f37dd15845e"
+  },
+  "selected_policies": {
+    "primary": "latent_adaptive_bound",
+    "strict": "latent_global"
+  },
+  "tests_passed": 11,
+  "historical_model_pairing": "verified separately against previous frozen model hashes"
+}

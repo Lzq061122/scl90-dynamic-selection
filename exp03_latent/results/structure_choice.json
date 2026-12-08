@@ -1,0 +1,6 @@
+{
+  "k": 8,
+  "penalty": 0.00015,
+  "minimum_loss_k": 16,
+  "one_se_cutoff": 0.060049360444519334
+}

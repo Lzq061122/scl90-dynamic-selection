@@ -1,0 +1,13 @@
+{
+  "lock_sha256": "80fe769dcaf420bcb1b46b00f51e3ffe19780d91ec2a108606f70bcfeceda3d7",
+  "audit_source_sha256": "d134af258564a15e1296bd66c847ee24d224f7678cb72f194ece1d097b40d3c1",
+  "mechanism_source_sha256": "446cb80148ddf20a242d59afb7f54524ded0ec86a01220f255ca95f1988fe8e2",
+  "development_role": "val",
+  "historical_test_evaluated": false,
+  "rows": 2156,
+  "patterns": 2156,
+  "frozen_workpoints": 22,
+  "value_grid_rows": 72072,
+  "certificate_class_mismatches": 0,
+  "paired_resamples": 5000
+}

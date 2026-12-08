@@ -1,0 +1,9 @@
+a,b,target,metric,difference,low95,high95
+latent_router_bound,previous_latent_conf,primary,items,-7.38821892,-8.01994419,-6.75737476
+latent_router_bound,previous_latent_conf,primary,recall,0.00317460317,-0.00427807495,0.0106159933
+latent_router_bound,previous_latent_conf,primary,specificity,0.00330305533,-0.0103682987,0.0172704477
+latent_router_bound,previous_latent_conf,primary,boundary_recall,0.0145454545,-0.010714286,0.039568346
+latent_adaptive_bound,previous_latent_conf,primary,items,-9.43831169,-9.96987438,-8.911376
+latent_adaptive_bound,previous_latent_conf,primary,recall,-0.00952380952,-0.0193968266,0
+latent_adaptive_bound,previous_latent_conf,primary,specificity,0.00247729149,-0.0126801645,0.0179800484
+latent_adaptive_bound,previous_latent_conf,primary,boundary_recall,-0.0109090909,-0.0373134315,0.0149826817

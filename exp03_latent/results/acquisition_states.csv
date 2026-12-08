@@ -1,0 +1,113 @@
+arm,step,prefix4_group,n,distinct_items,entropy_bits,top_item,top_share,top_three
+latent_static,5,all,2156,1,-0,34,1,34
+latent_static,5,zero,381,1,-0,34,1,34
+latent_static,5,low,857,1,-0,34,1,34
+latent_static,5,high,918,1,-0,34,1,34
+latent_static,10,all,2156,1,-0,3,1,3
+latent_static,10,zero,381,1,-0,3,1,3
+latent_static,10,low,857,1,-0,3,1,3
+latent_static,10,high,918,1,-0,3,1,3
+latent_static,20,all,2156,1,-0,78,1,78
+latent_static,20,zero,381,1,-0,78,1,78
+latent_static,20,low,857,1,-0,78,1,78
+latent_static,20,high,918,1,-0,78,1,78
+latent_static,32,all,2156,1,-0,62,1,62
+latent_static,32,zero,381,1,-0,62,1,62
+latent_static,32,low,857,1,-0,62,1,62
+latent_static,32,high,918,1,-0,62,1,62
+latent_adaptive,5,all,2156,15,2.94181173,9,0.239795918,9 78 46
+latent_adaptive,5,zero,356,1,-0,78,1,78
+latent_adaptive,5,low,1044,8,2.39795042,11,0.257662835,11 55 9
+latent_adaptive,5,high,756,13,2.65668627,9,0.345238095,9 46 21
+latent_adaptive,10,all,2156,41,4.00058268,51,0.180890538,51 38 34
+latent_adaptive,10,zero,356,17,2.22584897,34,0.553370787,34 45 36
+latent_adaptive,10,low,1044,34,3.69756111,51,0.292145594,51 38 34
+latent_adaptive,10,high,756,36,3.70914399,38,0.326719577,38 73 51
+latent_adaptive,20,all,2156,71,4.90160094,90,0.162337662,90 19 70
+latent_adaptive,20,zero,356,35,3.86041449,19,0.33988764,19 52 23
+latent_adaptive,20,low,1044,68,5.14258078,18,0.0795019157,18 90 19
+latent_adaptive,20,high,756,57,3.75204291,90,0.354497354,90 70 5
+latent_adaptive,32,all,2156,80,5.39277894,47,0.143320965,47 57 34
+latent_adaptive,32,zero,356,56,4.99955073,76,0.129213483,76 86 77
+latent_adaptive,32,low,1044,78,5.54833188,47,0.102490421,47 77 32
+latent_adaptive,32,high,756,64,4.20980085,47,0.256613757,47 57 34
+latent_global,5,all,2156,1,-0,10,1,10
+latent_global,5,zero,344,1,-0,10,1,10
+latent_global,5,low,861,1,-0,10,1,10
+latent_global,5,high,951,1,-0,10,1,10
+latent_global,10,all,2156,1,-0,45,1,45
+latent_global,10,zero,344,1,-0,45,1,45
+latent_global,10,low,861,1,-0,45,1,45
+latent_global,10,high,951,1,-0,45,1,45
+latent_global,20,all,2156,1,-0,74,1,74
+latent_global,20,zero,344,1,-0,74,1,74
+latent_global,20,low,861,1,-0,74,1,74
+latent_global,20,high,951,1,-0,74,1,74
+latent_global,32,all,2156,1,-0,76,1,76
+latent_global,32,zero,344,1,-0,76,1,76
+latent_global,32,low,861,1,-0,76,1,76
+latent_global,32,high,951,1,-0,76,1,76
+latent_router,5,all,2156,10,1.97018401,34,0.634508349,34 55 51
+latent_router,5,zero,381,1,-0,34,1,34
+latent_router,5,low,884,7,2.2309356,34,0.488687783,34 55 51
+latent_router,5,high,891,10,1.85522403,34,0.622895623,34 45 51
+latent_router,10,all,2156,24,2.8471927,3,0.464749536,3 79 9
+latent_router,10,zero,381,9,1.03212772,3,0.797900262,3 79 67
+latent_router,10,low,884,23,3.44993583,79,0.254524887,79 3 9
+latent_router,10,high,891,22,2.40811697,3,0.593714927,3 79 38
+latent_router,20,all,2156,35,2.53871269,78,0.512523191,78 65 30
+latent_router,20,zero,381,13,1.83374922,78,0.456692913,78 65 30
+latent_router,20,low,884,30,3.18173541,78,0.264705882,78 30 65
+latent_router,20,high,891,31,1.56993339,78,0.782267116,78 30 65
+latent_router,32,all,2156,49,2.65860075,62,0.485157699,62 54 21
+latent_router,32,zero,381,15,2.26803316,62,0.422572178,62 54 21
+latent_router,32,low,884,41,3.29683392,54,0.269230769,54 62 21
+latent_router,32,high,891,34,1.60267901,62,0.766554433,62 54 21
+single_static,5,all,2156,1,-0,34,1,34
+single_static,5,zero,381,1,-0,34,1,34
+single_static,5,low,857,1,-0,34,1,34
+single_static,5,high,918,1,-0,34,1,34
+single_static,10,all,2156,1,-0,3,1,3
+single_static,10,zero,381,1,-0,3,1,3
+single_static,10,low,857,1,-0,3,1,3
+single_static,10,high,918,1,-0,3,1,3
+single_static,20,all,2156,1,-0,78,1,78
+single_static,20,zero,381,1,-0,78,1,78
+single_static,20,low,857,1,-0,78,1,78
+single_static,20,high,918,1,-0,78,1,78
+single_static,32,all,2156,1,-0,62,1,62
+single_static,32,zero,381,1,-0,62,1,62
+single_static,32,low,857,1,-0,62,1,62
+single_static,32,high,918,1,-0,62,1,62
+rule_static,5,all,2156,1,-0,34,1,34
+rule_static,5,zero,381,1,-0,34,1,34
+rule_static,5,low,857,1,-0,34,1,34
+rule_static,5,high,918,1,-0,34,1,34
+rule_static,10,all,2156,1,-0,3,1,3
+rule_static,10,zero,381,1,-0,3,1,3
+rule_static,10,low,857,1,-0,3,1,3
+rule_static,10,high,918,1,-0,3,1,3
+rule_static,20,all,2156,1,-0,78,1,78
+rule_static,20,zero,381,1,-0,78,1,78
+rule_static,20,low,857,1,-0,78,1,78
+rule_static,20,high,918,1,-0,78,1,78
+rule_static,32,all,2156,1,-0,62,1,62
+rule_static,32,zero,381,1,-0,62,1,62
+rule_static,32,low,857,1,-0,62,1,62
+rule_static,32,high,918,1,-0,62,1,62
+rule_adaptive,5,all,2156,17,2.77145308,46,0.467996289,46 3 9
+rule_adaptive,5,zero,605,1,-0,46,1,46
+rule_adaptive,5,low,839,11,2.73824515,46,0.296781883,46 3 67
+rule_adaptive,5,high,712,17,3.43845408,46,0.217696629,46 9 55
+rule_adaptive,10,all,2156,54,4.45512562,18,0.155844156,18 28 38
+rule_adaptive,10,zero,605,20,2.53814357,18,0.525619835,18 28 65
+rule_adaptive,10,low,839,38,4.28782138,28,0.110846246,28 50 10
+rule_adaptive,10,high,712,48,4.49457546,38,0.181179775,38 51 28
+rule_adaptive,20,all,2156,68,5.30493425,34,0.0830241187,34 9 18
+rule_adaptive,20,zero,605,44,4.20753373,9,0.219834711,9 34 68
+rule_adaptive,20,low,839,62,5.153964,18,0.0858164482,18 34 73
+rule_adaptive,20,high,712,65,5.53853947,21,0.0519662921,21 61 78
+rule_adaptive,32,all,2156,84,5.86300715,87,0.0468460111,87 21 14
+rule_adaptive,32,zero,605,65,5.27467593,23,0.0876033058,23 87 21
+rule_adaptive,32,low,839,73,5.70030299,14,0.052443385,14 21 87
+rule_adaptive,32,high,712,78,5.9745249,32,0.0393258427,32 5 14

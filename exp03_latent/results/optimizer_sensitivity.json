@@ -1,0 +1,7 @@
+{
+  "additional_iterations": 81,
+  "optimizer_converged": true,
+  "value_loss_locked": 0.058992692151103886,
+  "value_loss_extended": 0.05937075648421681,
+  "value_class_disagreement": 0.004638833664678595
+}
